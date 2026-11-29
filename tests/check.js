@@ -11,7 +11,7 @@ const out = process.argv[2] ? path.resolve(process.argv[2]) : null;
 const only = process.argv[3] || "";
 if (out) fs.mkdirSync(out, { recursive: true });
 const PASSWORD = "open-sesame-123";
-let url = "", expecting401 = false; // the wrong-password attempt is meant to be refused
+let url = "", expecting401 = false, expecting502 = false; // the wrong-password attempt is meant to be refused
 const sizes = { phone: [390, 844], tablet: [820, 1180], desktop: [1366, 900] };
 
 async function signIn(p, bad) {
@@ -402,7 +402,7 @@ function makeAudit(p, bad) {
     const p = await ctx.newPage();
     const bad = (m) => problems.push(`${tag} ${m}`);
     await p.route("https://media.forgecdn.net/**", (r) => r.fulfill({ status: 200, contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#888"/></svg>' }));
-    p.on("console", (m) => { if (m.type() === "error" && !(expecting401 && /40[01]/.test(m.text())) && !/registered handler|curseforge:/i.test(m.text())) bad("console: " + m.text()); });
+    p.on("console", (m) => { if (m.type() === "error" && !((expecting401 || expecting502) && /40[01]|502/.test(m.text())) && !/registered handler|curseforge:/i.test(m.text())) bad("console: " + m.text()); });
     p.on("pageerror", (e) => bad("page error: " + e.message));
     const leaked = new Set();
     p.on("response", async (r) => { if (!r.url().startsWith(url)) return; try { if ((await r.text()).includes("pretend-key")) leaked.add(new URL(r.url()).pathname); } catch (e) {} });
@@ -545,6 +545,17 @@ function makeAudit(p, bad) {
         await chooser.setFiles(dir);
         await p.waitForFunction(() => /Checked 2 files/.test(document.querySelector("#have-note").textContent), null, { timeout: 6000 }).catch(async () => bad("the ordinary folder picker did not check the files: " + await p.textContent("#have-note")));
         require("fs").rmSync(dir, { recursive: true, force: true }); // the browser reads the files only when asked
+        // CurseForge not answering is not blamed on the folder, and says the files were not sent
+        await p.route("**/api/mods", (r) => r.request().method() === "POST" ? r.fulfill({ status: 502, contentType: "application/json", body: '{"error":"curseforge"}' }) : r.continue());
+        await p.evaluate((fs) => { window.showDirectoryPicker = async () => ({ values: () => { const list = fs.map(([name, b64]) => ({ kind: "file", name, getFile: async () => new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], name) })); let k = 0; return { next: async () => k < list.length ? { done: false, value: list[k++] } : { done: true } }; } }); }, files.slice(0, 1).map(([n, b]) => [n, b.toString("base64")]));
+        expecting502 = true; await p.click("#inst-have"); await p.waitForFunction(() => /CurseForge did not answer/.test(document.querySelector("#have-note").textContent), null, { timeout: 6000 }).catch(async () => bad("a CurseForge outage is not explained: " + await p.textContent("#have-note")));
+        await p.unroute("**/api/mods"); expecting502 = false;
+        // what was found is kept for one day only, then checked afresh
+        await p.evaluate(() => { const k = "hymeta.have2", v = JSON.parse(localStorage.getItem(k)); v.at -= 2 * 864e5; localStorage.setItem(k, JSON.stringify(v)); });
+        await p.keyboard.press("Escape"); await p.reload(); await p.waitForSelector('.hero-side .chip:has-text("mods")'); await p.click('[data-action="play"]'); await p.click('[data-mode="here"]'); await p.waitForSelector("#inst-list li");
+        if (await count("#inst-list .chip-have, #inst-list .chip-old")) bad("what the folder check found is still shown after a day");
+        await p.evaluate((fs) => { window.showDirectoryPicker = async () => ({ values: () => { const list = fs.map(([name, b64]) => ({ kind: "file", name, getFile: async () => new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], name) })); let k = 0; return { next: async () => k < list.length ? { done: false, value: list[k++] } : { done: true } }; } }); }, files.map(([n, b]) => [n, b.toString("base64")]));
+        await p.click("#inst-have"); await p.waitForSelector("#inst-list .chip-have", { timeout: 6000 }); // checked again
       }
       while (await count("#inst-list input:not(:checked)")) { await p.locator("#inst-list input:not(:checked)").first().click(); await p.waitForTimeout(80); }
       await p.waitForSelector("#inst-done");
