@@ -8,6 +8,22 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
 // A pretend CurseForge with an invented catalog. No real mod data lives in this repository.
 // Besides ordinary mods for every word the recipes search for, it holds "traps": mods that would
 // win a place on downloads alone and must be turned away by one specific rule.
+// A pretend mod file: a small zip holding the mod's own manifest.json ("Name" is what Hytale shows), version 1 or 2.
+const { fingerprint } = require("../lib/fingerprint");
+function crc32(b) { let c, crc = 0xffffffff; for (let i = 0; i < b.length; i++) { c = (crc ^ b[i]) & 0xff; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crc = (crc >>> 8) ^ c; } return (crc ^ 0xffffffff) >>> 0; }
+function zipOf(files) {
+  const parts = [], central = []; let off = 0;
+  for (const [name, text, squeeze] of files) { // squeeze: deflate it, as real mod files (jars) usually are
+    const n = Buffer.from(name), raw = Buffer.from(text), crc = crc32(raw), d = squeeze ? require("zlib").deflateRawSync(raw) : raw, how = squeeze ? 8 : 0, h = Buffer.alloc(30);
+    h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(how, 8); h.writeUInt32LE(crc, 14); h.writeUInt32LE(d.length, 18); h.writeUInt32LE(raw.length, 22); h.writeUInt16LE(n.length, 26);
+    const c = Buffer.alloc(46); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6); c.writeUInt16LE(how, 10); c.writeUInt32LE(crc, 16); c.writeUInt32LE(d.length, 20); c.writeUInt32LE(raw.length, 24); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(off, 42);
+    parts.push(h, n, d); central.push(c, n); off += 30 + n.length + d.length;
+  }
+  const cd = Buffer.concat(central), e = Buffer.alloc(22);
+  e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(files.length, 8); e.writeUInt16LE(files.length, 10); e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(off, 16);
+  return Buffer.concat([...parts, cd, e]);
+}
+const pretendModFile = (id, version) => zipOf([["about.txt", "x"], ["manifest.json", JSON.stringify({ Group: "pretend", Name: "PretendMod" + id, Version: version + ".0.0" }), true], ["notes.txt", "Pretend mod " + id + " version " + version]]);
 function pretendCurseForge() {
   const calls = [], DAY = 24 * 3600 * 1000, HUGE = 9e9;
   const CAT = { farming: [9288, "Food\\Farming", "Crop Patch"], mobs: [9283, "Mobs\\Characters", "Mob Pack"], furniture: [9211, "Furniture", "Furniture Set"], blocks: [9285, "Blocks", "Block Set"],
@@ -64,6 +80,15 @@ function pretendCurseForge() {
       const index = +u.searchParams.get("index") || 0, size = +u.searchParams.get("pageSize") || 50;
       const hits = mods.filter((m) => (!cat || m.primaryCategoryId === cat) && (!q || m.words.includes(q) || m.name.toLowerCase().includes(q))).sort((x, y) => y.downloadCount - x.downloadCount);
       return send({ data: hits.slice(index, index + size), pagination: { totalCount: hits.length } });
+    }
+    if (u.pathname === "/v1/fingerprints/70216" && init.method === "POST") {
+      const want = JSON.parse(init.body).fingerprints, day = 24 * 3600 * 1000, exactMatches = [];
+      for (const m of mods) for (const v of [1, 2]) {
+        const fp = fingerprint(pretendModFile(m.id, v));
+        if (want.includes(fp)) exactMatches.push({ id: m.id, file: { id: m.id * 10 + v, fileFingerprint: fp, fileDate: new Date(Date.now() - (3 - v) * 30 * day).toISOString(), releaseType: 1 },
+          latestFiles: [{ id: m.id * 10 + 2, fileDate: new Date(Date.now() - 30 * day).toISOString(), releaseType: 1 }] });
+      }
+      return send({ data: { exactMatches, unmatchedFingerprints: want.filter((f) => !exactMatches.some((x) => x.file.fileFingerprint === f)) } });
     }
     if (u.pathname === "/v1/mods" && init.method === "POST") { const ids = JSON.parse(init.body).modIds; return send({ data: mods.filter((m) => ids.includes(m.id)) }); }
     return new Response("{}", { status: 404 });
@@ -161,5 +186,5 @@ function start({ port = 0, pretend = false, password, key, accounts, owners, pay
   });
   return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ url: "http://localhost:" + server.address().port + "/", close: () => server.close(), calls, stripe, outbox: post.outbox, mail: post.state })));
 }
-module.exports = { start, pretendCurseForge, pretendMail };
+module.exports = { start, pretendCurseForge, pretendMail, pretendModFile };
 if (require.main === module) start({ port: +process.env.PORT || 3000 }).then((s) => console.log("HyMeta is running at " + s.url));
