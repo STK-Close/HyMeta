@@ -5,13 +5,13 @@
 const { chromium } = require("playwright");
 const path = require("path");
 const fs = require("fs");
-const { start, pretendModFile } = require("../scripts/dev-server");
+const { start } = require("../scripts/dev-server");
 const catalog = require("../lib/catalog"), CARD = catalog.packs, ROTA = catalog.rota, EVERY = catalog.base.length + ROTA.length;
 const out = process.argv[2] ? path.resolve(process.argv[2]) : null;
 const only = process.argv[3] || "";
 if (out) fs.mkdirSync(out, { recursive: true });
 const PASSWORD = "open-sesame-123";
-let url = "", expecting401 = false, expecting502 = false; // the wrong-password attempt is meant to be refused
+let url = "", expecting401 = false; // the wrong-password attempt is meant to be refused
 const sizes = { phone: [390, 844], tablet: [820, 1180], desktop: [1366, 900] };
 
 async function signIn(p, bad) {
@@ -97,7 +97,7 @@ function makeAudit(p, bad) {
         if (face !== "56x56") bad("the front door shows Hex's face at the wrong size beside her words: " + face); }
       if (await count("#view, .mod")) bad("the front door shows parts of the app before the password");
       // the terms and the privacy policy can be read from here, before any password
-      for (const [file, title, words] of [["terms", "Terms of use", "State of Florida"], ["privacy", "Privacy policy", "Only those numbers are sent, through HyMeta, to CurseForge"], ["rules", "Community rules", "Be kind"], ["help", "Help and contact", "real person"]]) {
+      for (const [file, title, words] of [["terms", "Terms of use", "State of Florida"], ["privacy", "Privacy policy", "do not sell"], ["rules", "Community rules", "Be kind"], ["help", "Help and contact", "real person"]]) {
         await p.click(`footer a[href="/${file}.html"]`); await p.waitForSelector("#doc-title");
         if ((await p.textContent("#doc-title")) !== title || !(await p.textContent("main")).includes(words)) bad(`the ${file} page does not show the ${title}`);
         if (await count("#view, #pw")) bad(`the ${file} page is not a plain page of its own`);
@@ -402,7 +402,7 @@ function makeAudit(p, bad) {
     const p = await ctx.newPage();
     const bad = (m) => problems.push(`${tag} ${m}`);
     await p.route("https://media.forgecdn.net/**", (r) => r.fulfill({ status: 200, contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#888"/></svg>' }));
-    p.on("console", (m) => { if (m.type() === "error" && !((expecting401 || expecting502) && /40[01]|502/.test(m.text())) && !/registered handler|curseforge:/i.test(m.text())) bad("console: " + m.text()); });
+    p.on("console", (m) => { if (m.type() === "error" && !(expecting401 && /40[01]/.test(m.text())) && !/registered handler|curseforge:/i.test(m.text())) bad("console: " + m.text()); });
     p.on("pageerror", (e) => bad("page error: " + e.message));
     const leaked = new Set();
     p.on("response", async (r) => { if (!r.url().startsWith(url)) return; try { if ((await r.text()).includes("pretend-key")) leaked.add(new URL(r.url()).pathname); } catch (e) {} });
@@ -423,6 +423,10 @@ function makeAudit(p, bad) {
       await p.evaluate(() => localStorage.setItem("hymeta.sendwait", "3500")); await p.reload(); // the real wait is 8 seconds; shortened here
       await p.waitForSelector('.hero-side .chip:has-text("mods")'); // the free playpack has finished loading
       await p.click('[data-action="play"]'); await p.click('[data-mode="here"]'); await p.waitForSelector("#inst-list li");
+      // Ligia removed the Mods folder check and the Switch these on list (30 November 2026): they must not come back
+      if (await count("#inst-have, #have-note, #switch, #switch-list, #switch-mail, .chip-have, .chip-old")) bad("the removed Mods folder check or Switch these on list is back");
+      const modsPost = await ctx.request.post(url + "api/mods", { data: { op: "have", fingerprints: [1] } });
+      if (modsPost.status() === 200 && /found/.test(await modsPost.text())) bad("the removed Mods folder check endpoint answers again");
       const inPack = await count("#inst-list li"); if (inPack < 6) bad("free playpack has too few mods: " + inPack);
       // real installing: each tap hands one mod to the CurseForge app and moves on to the next
       await audit("install sheet"); if (out) await p.screenshot({ path: `${out}/${tag}-install.png` });
@@ -478,7 +482,7 @@ function makeAudit(p, bad) {
       await p.click('[data-action="autogo"]'); await p.waitForSelector("#inst-auto");
       const prog = async () => [await p.getAttribute("#inst-progress", "value"), await p.getAttribute("#inst-progress", "max"), (await p.textContent("#inst-count")).trim()];
       const [v0, max0, c0] = await prog();
-      if (v0 !== "1" || c0 !== "1 of " + max0 + " ready") bad("send all does not show progress: " + [v0, max0, c0].join(" / "));
+      if (v0 !== "1" || c0 !== "1 of " + max0 + " sent") bad("send all does not show progress: " + [v0, max0, c0].join(" / "));
       if (!(await p.evaluate(() => document.activeElement && document.activeElement.id === "inst-next"))) bad("send all does not put the next mod under the keyboard");
       if (!/^Send /.test((await p.textContent("#inst-next")).trim())) bad("send all does not name the next mod to send");
       await audit("send all, ready"); if (out) await p.screenshot({ path: `${out}/${tag}-auto.png` });
@@ -512,64 +516,8 @@ function makeAudit(p, bad) {
       if (await count("#inst-auto")) bad("send-all did not end after the last mod was sent");
       await p.evaluate(() => { const i = document.querySelector("#inst-list input:checked"); i.checked = false; i.dispatchEvent(new Event("change", { bubbles: true })); }); await p.waitForSelector("#inst-next");
       if (await count("#inst-auto")) bad("send-all came back by itself after it had ended");
-      // C: check the Mods folder. Only fingerprint numbers leave the computer; found mods are skipped or offered as updates
-      if (w < 500) { if (await count("#inst-have")) bad("the Mods folder check is offered on a phone, which has no Hytale folder"); }
-      else {
-        for (let k = 0; k < 3; k++) await p.evaluate(() => { const i = [...document.querySelectorAll("#inst-list input:checked:not(:disabled)")].pop(); i.checked = false; i.dispatchEvent(new Event("change", { bubbles: true })); });
-        const unsent = await p.evaluate(() => [...document.querySelectorAll("#inst-list input:not(:checked)")].map((i) => i.value));
-        const [haveId, oldId] = unsent.slice(-2), num = (x) => +x.replace(/^cf/, "");
-        const files = [["HaveIt-2.0.jar", pretendModFile(num(haveId), 2)], ["OldOne-1.0.jar", pretendModFile(num(oldId), 1)], ["Something-else.zip", Buffer.from("not a mod HyMeta knows")], ["readme.txt", Buffer.from("ignored")]];
-        await p.evaluate((fs) => { // the folder picker of Chrome and Edge, standing in for the player's real Mods folder
-          window.showDirectoryPicker = async () => ({ values: () => { const list = fs.map(([name, b64]) => ({ kind: "file", name, getFile: async () => new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], name) })); let k = 0; return { next: async () => k < list.length ? { done: false, value: list[k++] } : { done: true } }; } });
-        }, files.map(([n, b]) => [n, b.toString("base64")]));
-        const sentBodies = []; const spy = (r) => { if (r.url().includes("api/mods") && r.method() === "POST") sentBodies.push(r.postData()); }; p.on("request", spy);
-        if (!/Your files never leave it/.test(await p.textContent("#have-why"))) bad("the folder check does not say the files stay on the computer");
-        await p.click("#inst-have"); await p.waitForSelector("#inst-list .chip-have", { timeout: 6000 });
-        p.off("request", spy);
-        const note = await p.textContent("#have-note");
-        if (!/Checked 3 files\. 1 of this playpack's mods is already installed, and 1 has an update\./.test(note)) bad("the folder check summary is wrong: " + note);
-        const row = (id) => p.locator(`#inst-list li:has(input[value="${id}"])`);
-        if (!/Already installed/.test(await row(haveId).textContent()) || !(await row(haveId).locator("input").isDisabled()) || !(await row(haveId).locator("input").isChecked())) bad("a mod the player already has is not marked Already installed and skipped");
-        if (!/Update available/.test(await row(oldId).textContent()) || await row(oldId).locator("input").isChecked()) bad("an older copy of a mod is not offered as an update");
-        if (sentBodies.length !== 1) bad("the folder check sent " + sentBodies.length + " requests");
-        else { const b = JSON.parse(sentBodies[0]); if (Object.keys(b).sort().join() !== "fingerprints,op" || b.fingerprints.length !== 3 || !b.fingerprints.every(Number.isInteger) || /jar|zip|Pretend|HaveIt|readme/i.test(sentBodies[0])) bad("the folder check sent more than fingerprint numbers: " + sentBodies[0].slice(0, 160)); }
-        await audit("install, after checking the Mods folder"); if (out) await p.screenshot({ path: `${out}/${tag}-have.png` });
-        // the next mod in line is skipped if the player has it; an update is labelled as one
-        while ((await p.getAttribute("#inst-next", "data-mod")) !== oldId) { if ((await p.getAttribute("#inst-next", "data-mod")) === haveId) { bad("a mod already installed came up to be installed"); break; } await p.evaluate(() => { const i = document.querySelector("#inst-list input:not(:checked):not(:disabled)"); i.checked = true; i.dispatchEvent(new Event("change", { bubbles: true })); }); await p.waitForTimeout(60); }
-        if (!/^Update /.test((await p.textContent("#inst-next")).trim())) bad("the install button does not say Update for a mod with an update");
-        // other browsers: the ordinary folder picker, still read only on this computer
-        await p.evaluate(() => { window.showDirectoryPicker = undefined; });
-        const [chooser] = await Promise.all([p.waitForEvent("filechooser"), p.click("#inst-have")]);
-        const dir = require("fs").mkdtempSync(require("path").join(require("os").tmpdir(), "hymeta-mods-")); // a pretend Mods folder on disk
-        files.slice(0, 2).forEach(([name, buffer]) => require("fs").writeFileSync(require("path").join(dir, name), buffer));
-        await chooser.setFiles(dir);
-        await p.waitForFunction(() => /Checked 2 files/.test(document.querySelector("#have-note").textContent), null, { timeout: 6000 }).catch(async () => bad("the ordinary folder picker did not check the files: " + await p.textContent("#have-note")));
-        require("fs").rmSync(dir, { recursive: true, force: true }); // the browser reads the files only when asked
-        // CurseForge not answering is not blamed on the folder, and says the files were not sent
-        await p.route("**/api/mods", (r) => r.request().method() === "POST" ? r.fulfill({ status: 502, contentType: "application/json", body: '{"error":"curseforge"}' }) : r.continue());
-        await p.evaluate((fs) => { window.showDirectoryPicker = async () => ({ values: () => { const list = fs.map(([name, b64]) => ({ kind: "file", name, getFile: async () => new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], name) })); let k = 0; return { next: async () => k < list.length ? { done: false, value: list[k++] } : { done: true } }; } }); }, files.slice(0, 1).map(([n, b]) => [n, b.toString("base64")]));
-        expecting502 = true; await p.click("#inst-have"); await p.waitForFunction(() => /CurseForge did not answer/.test(document.querySelector("#have-note").textContent), null, { timeout: 6000 }).catch(async () => bad("a CurseForge outage is not explained: " + await p.textContent("#have-note")));
-        await p.unroute("**/api/mods"); expecting502 = false;
-        // what was found is kept for one day only, then checked afresh
-        await p.evaluate(() => { const k = "hymeta.have2", v = JSON.parse(localStorage.getItem(k)); v.at -= 2 * 864e5; localStorage.setItem(k, JSON.stringify(v)); });
-        await p.keyboard.press("Escape"); await p.reload(); await p.waitForSelector('.hero-side .chip:has-text("mods")'); await p.click('[data-action="play"]'); await p.click('[data-mode="here"]'); await p.waitForSelector("#inst-list li");
-        if (await count("#inst-list .chip-have, #inst-list .chip-old")) bad("what the folder check found is still shown after a day");
-        await p.evaluate((fs) => { window.showDirectoryPicker = async () => ({ values: () => { const list = fs.map(([name, b64]) => ({ kind: "file", name, getFile: async () => new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], name) })); let k = 0; return { next: async () => k < list.length ? { done: false, value: list[k++] } : { done: true } }; } }); }, files.map(([n, b]) => [n, b.toString("base64")]));
-        await p.click("#inst-have"); await p.waitForSelector("#inst-list .chip-have", { timeout: 6000 }); // checked again
-      }
       while (await count("#inst-list input:not(:checked)")) { await p.locator("#inst-list input:not(:checked)").first().click(); await p.waitForTimeout(80); }
       await p.waitForSelector("#inst-done");
-      // D: switch these on in Hytale, by the name Hytale shows, with what each is for, to tick off and email to a phone
-      { const sw = await p.textContent("#switch"), rows = await count("#switch-list li");
-        if (rows !== await count("#inst-list li") || !/Switch these on in Hytale/.test(sw) || !/Crops and gardens/.test(sw)) bad("the Switch these on list is missing mods or what they are for");
-        if (w >= 500 && !/listed as PretendMod\d+/.test(sw)) bad("the Switch these on list does not give the name Hytale shows, read from the mod's own file");
-        const mail = await p.getAttribute("#switch-mail", "href");
-        if (!/^mailto:\?subject=/.test(mail) || !decodeURIComponent(mail).includes("Switch these on in Hytale for The cozy farmer")) bad("Email this list to myself does not carry the list");
-        await p.locator("#switch-list input").first().check();
-        await audit("switch these on"); if (out) await p.screenshot({ path: `${out}/${tag}-switch.png`, fullPage: true });
-        await p.keyboard.press("Escape"); await p.reload(); await p.waitForSelector('.hero-side .chip:has-text("mods")'); await p.click('[data-action="play"]'); await p.click('[data-mode="here"]');
-        await p.waitForSelector("#switch-list");
-        if (!(await p.locator("#switch-list input").first().isChecked())) bad("ticks on the Switch these on list are forgotten after reloading"); }
       const lastStep = await p.textContent("#inst-done");
       if (!/switch these mods on/.test(lastStep) || !/Right-click/.test(lastStep) || !/Save World Settings/.test(lastStep)) bad("the last step, switching the mods on in each world, is not explained");
       await audit("install finished");
