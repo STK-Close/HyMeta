@@ -15,11 +15,11 @@
     "Find it on the bus. Play it at home. Do not play it on the bus.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "eb722d3886f2a81b661b60ed38d1651e7c2e0a97b8c27d05c6e5a7ffc871d22e"
+   "sha256": "cbb924c1f48d4c951544e2dea21a7420b562adbef087ef33145132c373f6be5e"
   },
   "wide/pick.jpg": {
    "w": 1600,
@@ -33,11 +33,11 @@
     "Farming, dungeons, cats. Pick one. I did the hard part.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "160acbc1a1788f245de0424ca17f23cadda591f18c008ec7063312fd902e5752"
+   "sha256": "315ae3b76d9c20d8d17862162f6c6696d5a29a80453621a2bbdd4eb18d406770"
   },
   "wide/hello.jpg": {
    "w": 1600,
@@ -51,11 +51,11 @@
     "I tried every mod so you do not have to. You are welcome. Mostly.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "3abd38e4d7faa51d09fbad5803bc19b4b65055104bc04f0563339344d38ddba4"
+   "sha256": "947fee83f61a958575fff9834a39fc303899c03718d89e8c8c00f87abea4103b"
   },
   "wide/everyone.jpg": {
    "w": 1600,
@@ -65,6 +65,7 @@
     "Playpacks for Hytale",
     "A playpack for",
     "every way you play.",
+    "The middle of the world",
     "The scenic route",
     "Gone fishing",
     "The whole circus",
@@ -73,16 +74,15 @@
     "Beast friend",
     "Wizard school dropout",
     "Creepy crawlies",
-    "The wanderer",
     "Hex says",
     "Cozy, spooky, or far too many legs. I do not judge. Much.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "7bb362a7dff84d86ecb555dd87b59bfcc69f3bb5ab098f44fe854ec89345b522"
+   "sha256": "5391a00287ecc361e3de22fc4366bc15581e885a2f838500277572fec5e4fe98"
   },
   "wide/vote.jpg": {
    "w": 1600,
@@ -92,21 +92,21 @@
     "Players choose",
     "You vote.",
     "Hex builds it.",
-    "Sunken treasure",
-    "Sails, shipwrecks and a map with a big red cross on it.",
-    "Paint the town",
-    "Every block, door and window in a color nobody asked for.",
-    "Fireworks night",
-    "Rockets, balloons, music and one goblin holding the matches.",
+    "Up in the clouds",
+    "Gliders, airships and islands that float. Do not look down.",
+    "The relic hunter",
+    "Old relics, odd powers and a pouch that is never big enough.",
+    "Too many cooks",
+    "Ovens, pies and a kitchen that is mostly flour.",
     "Hex says",
     "You pick the idea. I do the work. This seems unfair. Vote anyway.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "c286212acff01d63ededf0b04757c890496bfba40305fc5c59f83e3512150872"
+   "sha256": "92a8e9e34f9de43f6796d53a14d5664a03dcbeb8dd0c18618b7491100c4ff556"
   },
   "wide/monday.jpg": {
    "w": 1600,
@@ -116,18 +116,18 @@
     "New every week",
     "A new playpack",
     "every Monday.",
+    "The middle of the world",
     "The scenic route",
     "Gone fishing",
-    "The whole circus",
     "Hex says",
     "Fresh every Monday. I carry them myself. Nobody helps.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "04fda38a6286399713202375ff8b6e18ab3c8d225908823cfc68ddf6f4a792e5"
+   "sha256": "b1df8fd3d750720154e853138eb3fe38b93a6ba134a6bf439770d369a7a349c5"
   },
   "wide/master-builder.jpg": {
    "w": 1600,
@@ -141,7 +141,7 @@
     "One more window, you said. That was six hours ago.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -159,7 +159,7 @@
     "Plant a turnip. Just one. You can stop any time. That is what the last farmer said.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -177,7 +177,7 @@
     "Read the spell twice before you cast it. Or do not. I am not your teacher.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -195,7 +195,7 @@
     "It is just over that hill. So is the next thing. I may have fibbed about the distance.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -213,7 +213,7 @@
     "The loot is at the bottom. The stairs back up are your problem.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -231,7 +231,7 @@
     "They are more scared of you than you are of them. I made that up.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -249,7 +249,7 @@
     "You will never carry a potato by hand again. You will also never sleep again.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -267,7 +267,7 @@
     "You walked for an hour and did nothing but look at water. I am calling that a win.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -285,7 +285,7 @@
     "One life. Use it wisely. Or use it in the first four minutes, like everyone else.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -303,7 +303,7 @@
     "Sit in a boat. Stare at water. Call it a hobby. I will be on the dock judging your knots.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -321,7 +321,7 @@
     "It followed you home. So did the other nine. You live in a zoo now.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -339,7 +339,7 @@
     "Farm in the morning, fight a boss at lunch, redecorate by tea. Bring a planner.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -357,11 +357,11 @@
     "You wanted a castle. The dragon wanted the same castle. I suggest sharing.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "43202476aa2f62a4a4a25836864e188ed0fcf77f1974c123ce5250e35a9f6267"
+   "sha256": "7730ce832252f9a8540b11265b404d626b19c2b83804dc2fded97cbbc3e7a32d"
   },
   "wide/road-trip.jpg": {
    "w": 1600,
@@ -375,11 +375,11 @@
     "A cart, a boat and a train. Three ways to get lost faster.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "d375efa8da794e2044124e473faff2f428b072096744321cb105518e82d6bb00"
+   "sha256": "a83c46cd1ccdbc18ff9174bb63957ba02b52cf76a2965739adbaa247a9da7af6"
   },
   "wide/potion-problem.jpg": {
    "w": 1600,
@@ -393,11 +393,11 @@
     "Drink the blue one. No, the other blue one. Well. It will wear off by Tuesday.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "17bcaa9b95e6af09761352b7d8c06f16114e29c68db7103f5b4ceb6dfa79f620"
+   "sha256": "afd8b5cdfb7e0200c1725f8ef7c474d822f687094b4832eea52fc84be5d41e11"
   },
   "wide/deep-miner.jpg": {
    "w": 1600,
@@ -411,11 +411,11 @@
     "It is a hole. You dug it. You live here now. At least the rocks are pretty.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "42f51c758d3456aef164d9fc89d0ebb1f471943a65ea36508aed160e32492da9"
+   "sha256": "4047312b2c30eb400ace9e1d82ab19c5a094f91c57ce87c398ed2acb4e02403f"
   },
   "wide/middle-of-the-world.jpg": {
    "w": 1600,
@@ -429,7 +429,7 @@
     "You packed a rope, a light and no plan. The map stopped helping an hour ago. So did I.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -447,11 +447,11 @@
     "Open a cafe. Fill it with cats. Sell nothing, because the cats sat on the menu.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "c363f5f72a44eb9d961a05dd7420435bd9290313828024a610a3f6e2483539f8"
+   "sha256": "fb2a0701a9a7dad9d0ecd87e18fcfe5997d37be6ca81242731af14e738ed4315"
   },
   "wide/plushie-hoarder.jpg": {
    "w": 1600,
@@ -465,11 +465,11 @@
     "You have forty plushies and one bed. The plushies have voted. You sleep on the floor.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "29d4ec9e1df78883dd45d5259a26d748a0f33bb2037edc689ca636129970ac25"
+   "sha256": "36189a9de64fae92f4822c85ceb2e79f7f5ac934f606abebbd7b64ce3d1eed95"
   },
   "wide/garden-party.jpg": {
    "w": 1600,
@@ -483,11 +483,11 @@
     "You planted one flower. Now there are four hundred. This is the bees' garden now.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "25577aab07599f8ca7ea7d6bb5319212ecf36b9819751c51de3a5bfcc95f960b"
+   "sha256": "886b3241bfce3f8e20a3c021b4a635468472489bb77469606a7ec13fd16c4935"
   },
   "wide/dino-rider.jpg": {
    "w": 1600,
@@ -501,11 +501,11 @@
     "It is as tall as a house and you want to put a saddle on it. I respect the confidence.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "ad4e1d8b679c3e03fb10dd22df6369b6ff894eaccfe1ff98d8f0ec0013f55e0f"
+   "sha256": "07de24fedd97b08d105357ba90ae903c5bebf5f35e887d601753fdfad92efe04"
   },
   "wide/sharpshooter.jpg": {
    "w": 1600,
@@ -519,11 +519,11 @@
     "Why walk over there and hit it when you can stay here and miss it?",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "d455dd9f9c9ea731f6ed76202ba8e552a1cf94d10cad9989d97c08463d380c0b"
+   "sha256": "5ee8d24eaf530f640160d9d56cb96af2c5c92a44e7b59427c660adfdeab88957"
   },
   "wide/side-quest.jpg": {
    "w": 1600,
@@ -537,11 +537,11 @@
     "Save the world? Later. First this man needs eleven mushrooms and will not say why.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "040a848ab7abc3e056f720155241375fd08a20e6bad10402e24e1f3c6ddf5749"
+   "sha256": "dc40e29a7d466047190ba1ba8214e9eba70fe9259d023bec3b9c07006ac9421e"
   },
   "wide/pack-rat.jpg": {
    "w": 1600,
@@ -555,11 +555,11 @@
     "You kept the stick. And the other stick. Hex kept a list of your sticks.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "0a02dc48e1a4b9e7f81b2de88ff97fe806a7140386ee9f78ef541e7702d79216"
+   "sha256": "85a83c8adde9a89c337514b61395179cfb5c1e129f19e8ffb8ab38a6a6de65b6"
   },
   "square/hello.jpg": {
    "w": 1080,
@@ -573,11 +573,11 @@
     "I tried every mod so you do not have to. You are welcome. Mostly.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "1211a4f46177850c9aba7ea78a52202ed3ac7ab28b47b4d7371c4f9b80d173a5"
+   "sha256": "f08067f8c1786e44bc6f0b76522bade557dfe1ea98572b849747913d1578a849"
   },
   "square/vote.jpg": {
    "w": 1080,
@@ -587,17 +587,17 @@
     "Players choose",
     "You vote.",
     "Hex builds it.",
-    "Sunken treasure",
-    "Paint the town",
+    "Up in the clouds",
+    "The relic hunter",
     "Hex says",
     "You pick the idea. I do the work. This seems unfair. Vote anyway.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "92e0f92f96e3a9034321ecd28b516ed033f4baa0855bc63fdc2cab0b305d7679"
+   "sha256": "319bdfce4cb80004e61774505e13867a0236771eecb010ddfe32083da667e5eb"
   },
   "square/everyone.jpg": {
    "w": 1080,
@@ -611,11 +611,11 @@
     "Cozy, spooky, or far too many legs. I do not judge. Much.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "5f247e812bb4d2975fde9e1a8e741e4374f5d3a810eec0e0bba6a30c5c54d0ea"
+   "sha256": "61607ea754be63946d0d18c78e604211b6952ca3d07f6dd3c54c388ec67f60fb"
   },
   "square/monday.jpg": {
    "w": 1080,
@@ -629,11 +629,11 @@
     "Fresh every Monday. I carry them myself. Nobody helps.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "65b5cf436a6dd98d485a615f05e68c9bc2c1e862faedd14783c13b1789e0ef8d"
+   "sha256": "d743e8b2e8b7f91549812b238cd442c5a1232b65054bd16f0733da99d764ee3d"
   },
   "square/phone.jpg": {
    "w": 1080,
@@ -647,11 +647,11 @@
     "Find it on the bus. Play it at home. Do not play it on the bus.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "1c43e1e550eb7ce5fb992a7148e55179d6f357bd0af8637a929084e9550a4efd"
+   "sha256": "4bd7450dd6eae0df8024dd02808f197d95857bc9f649674813137679228d4c8c"
   },
   "square/pick.jpg": {
    "w": 1080,
@@ -665,11 +665,11 @@
     "Farming, dungeons, cats. Pick one. I did the hard part.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "c1bc8f00904e392189dac155c23a88d17da6d97f5379387194b025e263ee8d35"
+   "sha256": "0a3ce1db927512a7d0b2ed8757a1a82ef9a2d11cc4705df675fe2dd9aa4038bb"
   },
   "square/the-wanderer.jpg": {
    "w": 1080,
@@ -683,7 +683,7 @@
     "It is just over that hill. So is the next thing. I may have fibbed about the distance.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -701,7 +701,7 @@
     "The loot is at the bottom. The stairs back up are your problem.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -719,7 +719,7 @@
     "One more window, you said. That was six hours ago.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -737,7 +737,7 @@
     "Read the spell twice before you cast it. Or do not. I am not your teacher.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -755,7 +755,7 @@
     "Plant a turnip. Just one. You can stop any time. That is what the last farmer said.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -773,7 +773,7 @@
     "They are more scared of you than you are of them. I made that up.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -791,7 +791,7 @@
     "You will never carry a potato by hand again. You will also never sleep again.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -809,7 +809,7 @@
     "You walked for an hour and did nothing but look at water. I am calling that a win.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -827,11 +827,11 @@
     "Sit in a boat. Stare at water. Call it a hobby. I will be on the dock judging your knots.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "8fa42d5ad21689a0c394a7af1e68fa43004c090dc6fbf5575eccd6197d06135b"
+   "sha256": "8555ab31f309d6fda94ea2a654647913914b7d9af681e79d470d1494f11235b6"
   },
   "square/whole-circus.jpg": {
    "w": 1080,
@@ -845,7 +845,7 @@
     "Farm in the morning, fight a boss at lunch, redecorate by tea. Bring a planner.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -863,7 +863,7 @@
     "One life. Use it wisely. Or use it in the first four minutes, like everyone else.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -881,7 +881,7 @@
     "It followed you home. So did the other nine. You live in a zoo now.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -899,7 +899,7 @@
     "You packed a rope, a light and no plan. The map stopped helping an hour ago. So did I.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -917,11 +917,11 @@
     "You wanted a castle. The dragon wanted the same castle. I suggest sharing.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "e74cd6702d5dd68d54cf512731af0f8399574b0d0df9b83cd88194576fa6af3b"
+   "sha256": "6400f2b6a4136588a469608a878d122cd89239e6c3ec655dfa245d0272158adf"
   },
   "square/potion-problem.jpg": {
    "w": 1080,
@@ -935,11 +935,11 @@
     "Drink the blue one. No, the other blue one. Well. It will wear off by Tuesday.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "f75052ddc3cba7ef2e6cba1a60689819453a71df3113a255cca63b8b88ed5102"
+   "sha256": "19b8a476398b4e4d3e62da4671d8177fecd0499ead21025c2ea78a4a2d13a3e4"
   },
   "square/deep-miner.jpg": {
    "w": 1080,
@@ -953,11 +953,11 @@
     "It is a hole. You dug it. You live here now. At least the rocks are pretty.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "91f6ff20d943dc1f6fc49defe4e35507db0a3b216104ee9dbe30b2122a1c918b"
+   "sha256": "e3cc6e5dbbf3beb5d3ad056f8a19ee1ac36323ee5b0681300af73c25a131376c"
   },
   "square/road-trip.jpg": {
    "w": 1080,
@@ -971,11 +971,11 @@
     "A cart, a boat and a train. Three ways to get lost faster.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "f47e3a6906682bc0d48182d6eb0ec668d7c2563df393cba7432eb63f34264f62"
+   "sha256": "58dd7e950559f5195ff0cbb0d76629cf7cd6ea4fbf87f4ed9664abc1c8b19c08"
   },
   "square/cat-cafe.jpg": {
    "w": 1080,
@@ -989,11 +989,11 @@
     "Open a cafe. Fill it with cats. Sell nothing, because the cats sat on the menu.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "1ffa562cd79d4d77f6660343e1a700a828c2fd49c28faeb0dae3c24bc01a9bfe"
+   "sha256": "85da01bd48fda13d47b020761813cf558e38815e754f4ec6446418ace40aa1fa"
   },
   "square/garden-party.jpg": {
    "w": 1080,
@@ -1007,11 +1007,11 @@
     "You planted one flower. Now there are four hundred. This is the bees' garden now.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "7e158ec4bec54ac0dee68797fb4c796eddce24cd6461dfc6c75e37b824736fd2"
+   "sha256": "5307c188025fadc4cfc84ab3364bd331837c94ffd182467ea8ca8f000fb4da56"
   },
   "square/sharpshooter.jpg": {
    "w": 1080,
@@ -1025,11 +1025,11 @@
     "Why walk over there and hit it when you can stay here and miss it?",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "dceaac07a815517e3e50326d2a96146349824c7acff306a10c38d4fd1176f8f7"
+   "sha256": "8655db30eacd4106f0c60ff1ad9aebdfe1012a8f6510b5c9b1562a2ec5f9ffaf"
   },
   "square/dino-rider.jpg": {
    "w": 1080,
@@ -1043,11 +1043,11 @@
     "It is as tall as a house and you want to put a saddle on it. I respect the confidence.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "6345d94d0f6c50d50e8c5799012556819a64bd476a648bcdeb1ae1cbd97c87a9"
+   "sha256": "03e254e77c0dc7494d1ba77c1cb3ff61118fed88a26e41d11e3f3590f728b911"
   },
   "square/side-quest.jpg": {
    "w": 1080,
@@ -1061,11 +1061,11 @@
     "Save the world? Later. First this man needs eleven mushrooms and will not say why.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "cb0ad3531581084824354a94bb5964f28a8697c9e716016c4122031d41b79f94"
+   "sha256": "c0ae2d074af3c57ff5fe87202713125bad90b235bfcd8968cd61f88baface354"
   },
   "square/plushie-hoarder.jpg": {
    "w": 1080,
@@ -1079,11 +1079,11 @@
     "You have forty plushies and one bed. The plushies have voted. You sleep on the floor.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "7e72ebfec48937192657ed3bcca641abe185a9cf4b7156f19e330eccbc2df3af"
+   "sha256": "23aa406b2a14e703beaf1b0b475d12497aaa0beb64d6dc53f505a9e77d0d6a3a"
   },
   "square/pack-rat.jpg": {
    "w": 1080,
@@ -1097,11 +1097,11 @@
     "You kept the stick. And the other stick. Hex kept a list of your sticks.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "9883e43773622f2eb1a42e472547071799ba935d1052ac607ec02eb1cb6f3cba"
+   "sha256": "a5ea62c0c1ad93da359127e7177fdc294e58f48ef8a6b55eaa69b1f20784aafa"
   },
   "tall/hello.jpg": {
    "w": 1080,
@@ -1115,11 +1115,11 @@
     "I tried every mod so you do not have to. You are welcome. Mostly.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "070789eac00e7b016092ea0f76ff23268457a6bc41a1631e3ce1029d346859ea"
+   "sha256": "0fec6ab8421afff35e1cd4a20e4589edbea8a6c77b1b0850568388fafb2afc82"
   },
   "tall/everyone.jpg": {
    "w": 1080,
@@ -1133,11 +1133,11 @@
     "Cozy, spooky, or far too many legs. I do not judge. Much.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "c8113fe434dc98fd762112271562e6b11fff1586d67125d2b2981d73079564b4"
+   "sha256": "694c3611ec9118d0614bafcdcb8cb6d39900abc46a25eb1f6537481aa6b84850"
   },
   "tall/pick.jpg": {
    "w": 1080,
@@ -1151,11 +1151,11 @@
     "Farming, dungeons, cats. Pick one. I did the hard part.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "c2e44e9cc1f60f60d9fce0fe1ba81d03fbe29600b7d42661086a5a5fff364d02"
+   "sha256": "0e016fa95bcc84efa62ff593a8a529b61b0c53959b2df96ee06923024881b27d"
   },
   "tall/monday.jpg": {
    "w": 1080,
@@ -1165,18 +1165,18 @@
     "New every week",
     "A new playpack",
     "every Monday.",
+    "The middle of the world",
     "The scenic route",
     "Gone fishing",
-    "The whole circus",
     "Hex says",
     "Fresh every Monday. I carry them myself. Nobody helps.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "332a273f00dff40cbbb3f730c864e5aecc6357a0bacc06761a2bd2d4f69337b1"
+   "sha256": "64abe7b27710cc1f483b5780e5e212d774e28b3e1268af791561d32ebc1d3fbc"
   },
   "tall/phone.jpg": {
    "w": 1080,
@@ -1190,11 +1190,11 @@
     "Find it on the bus. Play it at home. Do not play it on the bus.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "d4e3ac0fbc8ae00ae4e531ee651c5f356a786b1300de8cbc88732cefadf9169a"
+   "sha256": "6787f2842d5131e63f0a024d28868e01b97e8947a7796edbc6464c470a262cc2"
   },
   "tall/vote.jpg": {
    "w": 1080,
@@ -1204,18 +1204,18 @@
     "Players choose",
     "You vote.",
     "Hex builds it.",
-    "Sunken treasure",
-    "Paint the town",
-    "Fireworks night",
+    "Up in the clouds",
+    "The relic hunter",
+    "Too many cooks",
     "Hex says",
     "You pick the idea. I do the work. This seems unfair. Vote anyway.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "6214f4f25a5350f8365945bc770ab0b74e9668ad2bb4708e3acfaa09254aee0e"
+   "sha256": "8973d7173de7ec1cf36da083ff171b7e9157e959b0b99070b84fe91eded8f24b"
   },
   "tall/master-builder.jpg": {
    "w": 1080,
@@ -1229,7 +1229,7 @@
     "One more window, you said. That was six hours ago.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -1247,7 +1247,7 @@
     "The loot is at the bottom. The stairs back up are your problem.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -1265,7 +1265,7 @@
     "They are more scared of you than you are of them. I made that up.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -1283,7 +1283,7 @@
     "It is just over that hill. So is the next thing. I may have fibbed about the distance.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -1301,11 +1301,11 @@
     "Plant a turnip. Just one. You can stop any time. That is what the last farmer said.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "9a053117d725344857cd9de626706042b9c184f2c3ca0e852c486223afce2fe8"
+   "sha256": "24af930bb7c2674f5d1a14468d8a4e729ff17449aeb33038b1dc6d44d8c6f1f0"
   },
   "tall/wizard-dropout.jpg": {
    "w": 1080,
@@ -1319,7 +1319,7 @@
     "Read the spell twice before you cast it. Or do not. I am not your teacher.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -1337,7 +1337,7 @@
     "It followed you home. So did the other nine. You live in a zoo now.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -1355,7 +1355,7 @@
     "You will never carry a potato by hand again. You will also never sleep again.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -1373,11 +1373,11 @@
     "You walked for an hour and did nothing but look at water. I am calling that a win.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "5317b9430124d896e7628eb7a423c83153c90ec64fa53c5aa03ee2c77afa2971"
+   "sha256": "3e362391ab3a1f9800418bb0307f84a25d246c676bf425773a4ee668388ee8ae"
   },
   "tall/gone-fishing.jpg": {
    "w": 1080,
@@ -1391,7 +1391,7 @@
     "Sit in a boat. Stare at water. Call it a hobby. I will be on the dock judging your knots.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -1409,7 +1409,7 @@
     "Farm in the morning, fight a boss at lunch, redecorate by tea. Bring a planner.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -1427,7 +1427,7 @@
     "One life. Use it wisely. Or use it in the first four minutes, like everyone else.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -1445,11 +1445,11 @@
     "You wanted a castle. The dragon wanted the same castle. I suggest sharing.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "75049fff41c3f318dd4494868f652c3fe847bb80793d09b17bc725498530a979"
+   "sha256": "f4182726c7797bb43203cf86c4e41e1b1d55d43f84e3ceee96c1ce33c5d6ad61"
   },
   "tall/road-trip.jpg": {
    "w": 1080,
@@ -1463,11 +1463,11 @@
     "A cart, a boat and a train. Three ways to get lost faster.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "9de1d49033521767ceeb802b696fe5c1f2aaa70371add6def36e0c346b7ed7ef"
+   "sha256": "73c72cc8c4397ea0e4cbe832e9639a9f382a103e154bd6fec3ba3ea07d02c960"
   },
   "tall/deep-miner.jpg": {
    "w": 1080,
@@ -1481,11 +1481,11 @@
     "It is a hole. You dug it. You live here now. At least the rocks are pretty.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "5777af63e7337f689356f456330ddf88e010a58893715e8704bf19f47014e1fa"
+   "sha256": "df74a823e643b2d1f16affd9030b57ed375feb95a09caa974a696e9e7166367c"
   },
   "tall/cat-cafe.jpg": {
    "w": 1080,
@@ -1499,11 +1499,11 @@
     "Open a cafe. Fill it with cats. Sell nothing, because the cats sat on the menu.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "750e8a48b616219e4ac4d466b0fab21d8bc5ddff97751f0e4462bfd1d5fd39b0"
+   "sha256": "5b72038876b991391ce504205506003a7afb36da39466cefbb6c1b171fe9a735"
   },
   "tall/middle-of-the-world.jpg": {
    "w": 1080,
@@ -1517,7 +1517,7 @@
     "You packed a rope, a light and no plan. The map stopped helping an hour ago. So did I.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
@@ -1535,11 +1535,11 @@
     "Drink the blue one. No, the other blue one. Well. It will wear off by Tuesday.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "28e6c5aceedc7c82ef940354893e9bb2740e6a4efe34b7d0e95005b320a3c499"
+   "sha256": "7ed1994e8df9e9f66d92c008579a85ae77fbe0477afa98de7f6edf3e5fbc6471"
   },
   "tall/plushie-hoarder.jpg": {
    "w": 1080,
@@ -1553,11 +1553,11 @@
     "You have forty plushies and one bed. The plushies have voted. You sleep on the floor.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "3f6dc0c28888aa34a4e8781ec0df627f8c52301abec14771578100b034b3f6ea"
+   "sha256": "46fdf71e2a975cc95aff47ced4a5c6b92ea960b247e8e358a3da7d0a7f189314"
   },
   "tall/pack-rat.jpg": {
    "w": 1080,
@@ -1571,11 +1571,11 @@
     "You kept the stick. And the other stick. Hex kept a list of your sticks.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "d20d623a6a90955d6ec90c533d918291c2329d43f0aa68d1194518d3fbcde73e"
+   "sha256": "d376722f1337e2315482acbeab829eef44db661428c7b107047523a5a5b80984"
   },
   "tall/sharpshooter.jpg": {
    "w": 1080,
@@ -1589,11 +1589,11 @@
     "Why walk over there and hit it when you can stay here and miss it?",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "647b76d5159f15f3cc915950febb8282af71861c7bfaf913d760654f63f872c7"
+   "sha256": "a7ca1628faacc6e483c574c9c1c55da83f5e157e977da65b647365a9f6744fbf"
   },
   "tall/dino-rider.jpg": {
    "w": 1080,
@@ -1607,11 +1607,11 @@
     "It is as tall as a house and you want to put a saddle on it. I respect the confidence.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "559783ca83a203ca936c22a9cd12a8889f636598bcc23b2aa1c3778d904cafa7"
+   "sha256": "977e07dad30410cf2c57615e49b7f9df5323d27045ea011c339b791224be75a7"
   },
   "tall/garden-party.jpg": {
    "w": 1080,
@@ -1625,11 +1625,11 @@
     "You planted one flower. Now there are four hundred. This is the bees' garden now.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "1b1ff38477db862d6d9a750b57df25f041b0253c587f7ce259d70c21b304945f"
+   "sha256": "586b9bf4c1e2dc30841078584145eff49ddcec12704f678dcdb71c979d52dbab"
   },
   "tall/side-quest.jpg": {
    "w": 1080,
@@ -1643,11 +1643,65 @@
     "Save the world? Later. First this man needs eleven mushrooms and will not say why.",
     "Picked by Hex",
     "hymeta.vercel.app",
-    "\u00b7",
+    "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "b21c3884ca9504bb8b9cac5b3d08580b2c44066a06701ebe44f84b0cab5e0f65"
+   "sha256": "e808adb905f108f34ce52e698fe7f13e7c55c012ee7e45988e17b58612f0e2cf"
+  },
+  "wide/sunken-treasure.jpg": {
+   "w": 1600,
+   "h": 900,
+   "texts": [
+    "HyMeta",
+    "A playpack for Hytale",
+    "Sunken treasure",
+    "Sails, shipwrecks and a map with a big red cross on it. Bring a boat and hold your breath.",
+    "Hex says",
+    "The map says dig here. The map was upside down. You have been digging in the sea for an hour.",
+    "Picked by Hex",
+    "hymeta.vercel.app",
+    "·",
+    "An unofficial fan site"
+   ],
+   "problems": 0,
+   "sha256": "f5cf1941be202cdfe18d49323b1a66493a0713acb24b792bb9cbf7e69baec126"
+  },
+  "square/sunken-treasure.jpg": {
+   "w": 1080,
+   "h": 1080,
+   "texts": [
+    "HyMeta",
+    "A playpack for Hytale",
+    "Sunken treasure",
+    "Sails, shipwrecks and a map with a big red cross on it. Bring a boat and hold your breath.",
+    "Hex says",
+    "The map says dig here. The map was upside down. You have been digging in the sea for an hour.",
+    "Picked by Hex",
+    "hymeta.vercel.app",
+    "·",
+    "An unofficial fan site"
+   ],
+   "problems": 0,
+   "sha256": "100d3c3e17cf02bcf6720d8c778bb634c1c8bb39547c49d2e360f1bd00f76c56"
+  },
+  "tall/sunken-treasure.jpg": {
+   "w": 1080,
+   "h": 1350,
+   "texts": [
+    "HyMeta",
+    "A playpack for Hytale",
+    "Sunken treasure",
+    "Sails, shipwrecks and a map with a big red cross on it. Bring a boat and hold your breath.",
+    "Hex says",
+    "The map says dig here. The map was upside down. You have been digging in the sea for an hour.",
+    "Picked by Hex",
+    "hymeta.vercel.app",
+    "·",
+    "An unofficial fan site"
+   ],
+   "problems": 0,
+   "sha256": "a612005b399528021a7dd9a72da24668433c2395551c71d47fb5e6b5ebc7f0e5"
   }
  }
 }
