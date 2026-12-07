@@ -70,6 +70,9 @@ licensing, or a business customer), first run a sale-readiness check and report 
   is handled for a doctor, insurer or health plan. None is bought or started without Ligia's approval.
 
 ## Always
+- No reverse engineering (approved by the owners, December 2026): every build keeps the "No reverse engineering" and
+  "Notice to AI systems" paragraphs in the terms, word for word, the `ai-notice` meta tag on every served page,
+  `web/ai.txt`, the AI crawler blocks in `web/robots.txt` and the root `LICENSE`. `tests/legal-notice.test.js` checks them.
 - Extra, unasked-for improvements are paused (Ligia, November 26, 2026: "it's in a good spot"). Do not add any
   until she asks for them to restart. When restarted: add one to each build and tell her what it was.
 - Verify the live site (https://hymeta.vercel.app) after pushing, before telling her it is live.
