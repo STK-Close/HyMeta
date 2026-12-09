@@ -26,3 +26,15 @@ The app's rules that protect it still apply in full: confidentiality, privacy, w
 - Leave clear space around the logo, the headline, the picture and the footer. When words are tight, cut or shrink
   the words: do not squeeze the gaps. The check fails when words sit too close to the logo or the footer, and
   passing it is not enough: look at the pictures.
+
+## Instagram layout: stay out of the app's overlays (Jade, December 8, 2026: every Instagram post)
+Learned the hard way on the first Reels: Instagram's bars, buttons and caption covered the words.
+- Reels, Stories and Shorts (1080 by 1920): keep every word and the key picture inside x 120 to 850 and
+  y 288 to 1248. That leaves clear the top 15% (the Reels and Friends bar), the bottom 35% (name, caption,
+  music), the right-hand button column, and about 96 px each side that tall phones crop. Captions sit in the
+  open middle, never along the bottom.
+- App screens in a video sit at about 80% size with margins, starting below the top bar.
+- Feed posts: the profile grid shows a 3:4 crop from the centre, so keep words inside it.
+- Before posting, a separate reviewer checks every frame on a phone mock-up with Instagram's overlays shaded
+  in. A passing media check is not enough.
+- The same zones keep YouTube Shorts clear of its play bar and buttons.
