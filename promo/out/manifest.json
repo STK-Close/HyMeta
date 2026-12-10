@@ -19,7 +19,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "cbb924c1f48d4c951544e2dea21a7420b562adbef087ef33145132c373f6be5e"
+   "sha256": "d26d74e95bd1602101cba8cda4aa11df62ed28141ea505a289c6ff6683a9a2b9"
   },
   "wide/pick.jpg": {
    "w": 1600,
@@ -37,7 +37,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "315ae3b76d9c20d8d17862162f6c6696d5a29a80453621a2bbdd4eb18d406770"
+   "sha256": "b49052ca33e061ab51c406ee2e4ab50a1de3d947842c7b2fcfcfaeaa7c58523c"
   },
   "wide/hello.jpg": {
    "w": 1600,
@@ -55,7 +55,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "947fee83f61a958575fff9834a39fc303899c03718d89e8c8c00f87abea4103b"
+   "sha256": "9a311753f3bd7398b911f26940e91ce20bf3f7183a552a009ee035719bbca16a"
   },
   "wide/everyone.jpg": {
    "w": 1600,
@@ -65,6 +65,7 @@
     "Playpacks for Hytale",
     "A playpack for",
     "every way you play.",
+    "Sunken treasure",
     "The middle of the world",
     "The scenic route",
     "Gone fishing",
@@ -73,7 +74,6 @@
     "Factory goblin",
     "Beast friend",
     "Wizard school dropout",
-    "Creepy crawlies",
     "Hex says",
     "Cozy, spooky, or far too many legs. I do not judge. Much.",
     "Picked by Hex",
@@ -82,7 +82,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "5391a00287ecc361e3de22fc4366bc15581e885a2f838500277572fec5e4fe98"
+   "sha256": "f717ea3361e65c4ac88282835283839145af5bc1b430b93a6d34ed770137e553"
   },
   "wide/vote.jpg": {
    "w": 1600,
@@ -92,12 +92,12 @@
     "Players choose",
     "You vote.",
     "Hex builds it.",
-    "Up in the clouds",
-    "Gliders, airships and islands that float. Do not look down.",
-    "The relic hunter",
-    "Old relics, odd powers and a pouch that is never big enough.",
-    "Too many cooks",
-    "Ovens, pies and a kitchen that is mostly flour.",
+    "Glow in the dark",
+    "Neon blocks, colored lights and a house you can see from very far away.",
+    "The shopkeeper",
+    "A counter, a bell and customers who only want the thing you just sold.",
+    "Saddle up",
+    "Horses, camels and a flute that calls them home. Bring snacks.",
     "Hex says",
     "You pick the idea. I do the work. This seems unfair. Vote anyway.",
     "Picked by Hex",
@@ -106,7 +106,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "92a8e9e34f9de43f6796d53a14d5664a03dcbeb8dd0c18618b7491100c4ff556"
+   "sha256": "8d850bfd3ee5b39de2c622f994852447d3c58ab2b9e237d915ba839cdfdc399a"
   },
   "wide/monday.jpg": {
    "w": 1600,
@@ -116,9 +116,9 @@
     "New every week",
     "A new playpack",
     "every Monday.",
+    "Sunken treasure",
     "The middle of the world",
     "The scenic route",
-    "Gone fishing",
     "Hex says",
     "Fresh every Monday. I carry them myself. Nobody helps.",
     "Picked by Hex",
@@ -127,7 +127,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "b1df8fd3d750720154e853138eb3fe38b93a6ba134a6bf439770d369a7a349c5"
+   "sha256": "877e8846fd4599a51cc1f8de7a6644fb5dccc9e2cc0d82c6330e4c21455899b4"
   },
   "wide/master-builder.jpg": {
    "w": 1600,
@@ -361,7 +361,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "7730ce832252f9a8540b11265b404d626b19c2b83804dc2fded97cbbc3e7a32d"
+   "sha256": "93fce530e4b6b2253459078519a37a628a395084969b0479234ea195b257c2bf"
   },
   "wide/road-trip.jpg": {
    "w": 1600,
@@ -379,7 +379,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "a83c46cd1ccdbc18ff9174bb63957ba02b52cf76a2965739adbaa247a9da7af6"
+   "sha256": "d8138c34aead75b3630027065302029848f7b6ad6eaa1d3530a26f97d962cba4"
   },
   "wide/potion-problem.jpg": {
    "w": 1600,
@@ -397,7 +397,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "afd8b5cdfb7e0200c1725f8ef7c474d822f687094b4832eea52fc84be5d41e11"
+   "sha256": "69655cad99d6f15b7798388a0071e54d4c8db99ab1c507539eee3211775b4799"
   },
   "wide/deep-miner.jpg": {
    "w": 1600,
@@ -415,7 +415,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "4047312b2c30eb400ace9e1d82ab19c5a094f91c57ce87c398ed2acb4e02403f"
+   "sha256": "8ce831c238d7e286f27eb2f4c813c51a5c0de5bc424d167bd5513d94d945d192"
   },
   "wide/middle-of-the-world.jpg": {
    "w": 1600,
@@ -451,7 +451,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "fb2a0701a9a7dad9d0ecd87e18fcfe5997d37be6ca81242731af14e738ed4315"
+   "sha256": "7c9ed1758b830018a1f5abe415924292f0418f8b286c2882b583e7bd956d4c43"
   },
   "wide/plushie-hoarder.jpg": {
    "w": 1600,
@@ -469,7 +469,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "36189a9de64fae92f4822c85ceb2e79f7f5ac934f606abebbd7b64ce3d1eed95"
+   "sha256": "7699b85a2dddd4ae4400affc92358bca14d1856dae77017cd712506c152a6e84"
   },
   "wide/garden-party.jpg": {
    "w": 1600,
@@ -487,7 +487,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "886b3241bfce3f8e20a3c021b4a635468472489bb77469606a7ec13fd16c4935"
+   "sha256": "e917be31277a3794dadd9f19834e41631b350e74f63057c40191379edfcd6af3"
   },
   "wide/dino-rider.jpg": {
    "w": 1600,
@@ -505,7 +505,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "07de24fedd97b08d105357ba90ae903c5bebf5f35e887d601753fdfad92efe04"
+   "sha256": "374d8203720ba2f2c7881e91a820795340e9254b1dc8da643aaf8f5b1e19f0c8"
   },
   "wide/sharpshooter.jpg": {
    "w": 1600,
@@ -523,7 +523,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "5ee8d24eaf530f640160d9d56cb96af2c5c92a44e7b59427c660adfdeab88957"
+   "sha256": "407e4c979e6ce975e20807719dd9b97d3c43051892ff75c6ba4d548e58797e6f"
   },
   "wide/side-quest.jpg": {
    "w": 1600,
@@ -541,7 +541,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "dc40e29a7d466047190ba1ba8214e9eba70fe9259d023bec3b9c07006ac9421e"
+   "sha256": "ed1b8105d69e433a31687eec73f1de503083eb2320ba0f2a830c63e36ca465a6"
   },
   "wide/pack-rat.jpg": {
    "w": 1600,
@@ -559,7 +559,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "85a83c8adde9a89c337514b61395179cfb5c1e129f19e8ffb8ab38a6a6de65b6"
+   "sha256": "4053c25c7682850b251e84107366ab3a9c1eb45799b936f4e0eb8972ac24cc9a"
   },
   "square/hello.jpg": {
    "w": 1080,
@@ -577,7 +577,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "f08067f8c1786e44bc6f0b76522bade557dfe1ea98572b849747913d1578a849"
+   "sha256": "6ac29d0a0a5873313e8ddfb1d092b6b4d971445dcdb88627f697813debe037b9"
   },
   "square/vote.jpg": {
    "w": 1080,
@@ -587,8 +587,8 @@
     "Players choose",
     "You vote.",
     "Hex builds it.",
-    "Up in the clouds",
-    "The relic hunter",
+    "Glow in the dark",
+    "The shopkeeper",
     "Hex says",
     "You pick the idea. I do the work. This seems unfair. Vote anyway.",
     "Picked by Hex",
@@ -597,7 +597,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "319bdfce4cb80004e61774505e13867a0236771eecb010ddfe32083da667e5eb"
+   "sha256": "15f55939d768df1070236a36a9830cdbe1b08785d1298cf316b09412c08dffd2"
   },
   "square/everyone.jpg": {
    "w": 1080,
@@ -615,7 +615,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "61607ea754be63946d0d18c78e604211b6952ca3d07f6dd3c54c388ec67f60fb"
+   "sha256": "487e5043c1bdc7ed02da1a105f3b8ebcee5194f9bc9c89305626ebfeef312706"
   },
   "square/monday.jpg": {
    "w": 1080,
@@ -633,7 +633,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "d743e8b2e8b7f91549812b238cd442c5a1232b65054bd16f0733da99d764ee3d"
+   "sha256": "842e04a92335cfac9e94e60a5db99865da3105ff4b5df9dbef12f5642b050564"
   },
   "square/phone.jpg": {
    "w": 1080,
@@ -651,7 +651,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "4bd7450dd6eae0df8024dd02808f197d95857bc9f649674813137679228d4c8c"
+   "sha256": "6207d406c41c4bfb8deb4dddd71d21cb09f86976dbf21295ce2fa02231ab7a2e"
   },
   "square/pick.jpg": {
    "w": 1080,
@@ -669,7 +669,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "0a3ce1db927512a7d0b2ed8757a1a82ef9a2d11cc4705df675fe2dd9aa4038bb"
+   "sha256": "ff2ef1cf731c42f19c970f9fd9a2369d040744b56677a0067508e09077053ff7"
   },
   "square/the-wanderer.jpg": {
    "w": 1080,
@@ -687,7 +687,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "6e864ea041d1c6fc823b11b12a29faabad4c739354915d33ce6522ae27ce9517"
+   "sha256": "99969e046ec32cb715ad3d60d8f2f57c47565859daa6a0e8e08d01bd56cc5813"
   },
   "square/dungeon-gremlin.jpg": {
    "w": 1080,
@@ -831,7 +831,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "8555ab31f309d6fda94ea2a654647913914b7d9af681e79d470d1494f11235b6"
+   "sha256": "8fa42d5ad21689a0c394a7af1e68fa43004c090dc6fbf5575eccd6197d06135b"
   },
   "square/whole-circus.jpg": {
    "w": 1080,
@@ -921,7 +921,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "6400f2b6a4136588a469608a878d122cd89239e6c3ec655dfa245d0272158adf"
+   "sha256": "6ef4ef539177e6d32e51290ca4e956efb74c71e85965cdcfb02620afffcb0d34"
   },
   "square/potion-problem.jpg": {
    "w": 1080,
@@ -939,7 +939,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "19b8a476398b4e4d3e62da4671d8177fecd0499ead21025c2ea78a4a2d13a3e4"
+   "sha256": "7678cabda9b753c73ea3ef79d3c1485866f06d68e73f4400bb91047315d99531"
   },
   "square/deep-miner.jpg": {
    "w": 1080,
@@ -957,7 +957,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "e3cc6e5dbbf3beb5d3ad056f8a19ee1ac36323ee5b0681300af73c25a131376c"
+   "sha256": "b2223740cef4913e087df7cae12829930c2c8008ed1623e6fde1452004001cfa"
   },
   "square/road-trip.jpg": {
    "w": 1080,
@@ -975,7 +975,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "58dd7e950559f5195ff0cbb0d76629cf7cd6ea4fbf87f4ed9664abc1c8b19c08"
+   "sha256": "80d7eeae9d87ab20a6e7e909a4275e4fbb68a1c869bc88bd9b061934c3c6c20f"
   },
   "square/cat-cafe.jpg": {
    "w": 1080,
@@ -993,7 +993,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "85da01bd48fda13d47b020761813cf558e38815e754f4ec6446418ace40aa1fa"
+   "sha256": "16b787e42ef040b70b760b5ca2731ee845ac2515b3fc23898813cbb94af9039a"
   },
   "square/garden-party.jpg": {
    "w": 1080,
@@ -1011,7 +1011,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "5307c188025fadc4cfc84ab3364bd331837c94ffd182467ea8ca8f000fb4da56"
+   "sha256": "abc3699e9e22dab0b0c828f74b0a7610bccc36f65bfbd4afda094fb1c0e6e7bb"
   },
   "square/sharpshooter.jpg": {
    "w": 1080,
@@ -1029,7 +1029,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "8655db30eacd4106f0c60ff1ad9aebdfe1012a8f6510b5c9b1562a2ec5f9ffaf"
+   "sha256": "32bb76a29ec1dffb14afee44a064be13a00a0b7e68608169168fc8899a59a246"
   },
   "square/dino-rider.jpg": {
    "w": 1080,
@@ -1047,7 +1047,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "03e254e77c0dc7494d1ba77c1cb3ff61118fed88a26e41d11e3f3590f728b911"
+   "sha256": "6add9ace1fcfb60963b012d1330e91d2380ecb253ee8f64358f463b5de1e1d72"
   },
   "square/side-quest.jpg": {
    "w": 1080,
@@ -1065,7 +1065,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "c0ae2d074af3c57ff5fe87202713125bad90b235bfcd8968cd61f88baface354"
+   "sha256": "e42a0960413ce243f6893c0a370a617ba7a3f7b05dd390052a8e52dd367867c2"
   },
   "square/plushie-hoarder.jpg": {
    "w": 1080,
@@ -1083,7 +1083,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "23aa406b2a14e703beaf1b0b475d12497aaa0beb64d6dc53f505a9e77d0d6a3a"
+   "sha256": "c4efb85fcae81a4d1e2c42ebb16ccc8218c10e0b825abec651942e9d7d94c871"
   },
   "square/pack-rat.jpg": {
    "w": 1080,
@@ -1101,7 +1101,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "a5ea62c0c1ad93da359127e7177fdc294e58f48ef8a6b55eaa69b1f20784aafa"
+   "sha256": "f929c4ae6b6ce112677f312c67f5b006caaa1e2927e3e4e73fb2034538718f9d"
   },
   "tall/hello.jpg": {
    "w": 1080,
@@ -1119,7 +1119,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "0fec6ab8421afff35e1cd4a20e4589edbea8a6c77b1b0850568388fafb2afc82"
+   "sha256": "d587e03545f3788afcdec0aa9633e188fed226019343cdf9322a1ce88b0665eb"
   },
   "tall/everyone.jpg": {
    "w": 1080,
@@ -1137,7 +1137,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "694c3611ec9118d0614bafcdcb8cb6d39900abc46a25eb1f6537481aa6b84850"
+   "sha256": "1bf2aa7551a73d55336ba5e0acb56173f4cba6b3ee50ef620e1645744d797db8"
   },
   "tall/pick.jpg": {
    "w": 1080,
@@ -1155,7 +1155,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "0e016fa95bcc84efa62ff593a8a529b61b0c53959b2df96ee06923024881b27d"
+   "sha256": "f067c27ded72b72c6c75a695c574100a78d3286d06e19bf8f41bc0883cce943d"
   },
   "tall/monday.jpg": {
    "w": 1080,
@@ -1165,9 +1165,9 @@
     "New every week",
     "A new playpack",
     "every Monday.",
+    "Sunken treasure",
     "The middle of the world",
     "The scenic route",
-    "Gone fishing",
     "Hex says",
     "Fresh every Monday. I carry them myself. Nobody helps.",
     "Picked by Hex",
@@ -1176,7 +1176,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "64abe7b27710cc1f483b5780e5e212d774e28b3e1268af791561d32ebc1d3fbc"
+   "sha256": "6bfa8c6575480877ae7ce9537dbb415873601b6b5aa8f8bdd1dc10c94c9f5f4a"
   },
   "tall/phone.jpg": {
    "w": 1080,
@@ -1194,7 +1194,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "6787f2842d5131e63f0a024d28868e01b97e8947a7796edbc6464c470a262cc2"
+   "sha256": "f89235f6c2ed5567766ad30115b953ff60f3296867cfb19a86b77463adcdf1f7"
   },
   "tall/vote.jpg": {
    "w": 1080,
@@ -1204,9 +1204,9 @@
     "Players choose",
     "You vote.",
     "Hex builds it.",
-    "Up in the clouds",
-    "The relic hunter",
-    "Too many cooks",
+    "Glow in the dark",
+    "The shopkeeper",
+    "Saddle up",
     "Hex says",
     "You pick the idea. I do the work. This seems unfair. Vote anyway.",
     "Picked by Hex",
@@ -1215,7 +1215,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "8973d7173de7ec1cf36da083ff171b7e9157e959b0b99070b84fe91eded8f24b"
+   "sha256": "2ec2b2797438d0da8e63887eaf064c46745e40eb2359562b4b1bad782fa5babf"
   },
   "tall/master-builder.jpg": {
    "w": 1080,
@@ -1305,7 +1305,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "24af930bb7c2674f5d1a14468d8a4e729ff17449aeb33038b1dc6d44d8c6f1f0"
+   "sha256": "4e5d567c655ad98b0826564401948c817119894e4f7160de5b3ac56d0d1a181e"
   },
   "tall/wizard-dropout.jpg": {
    "w": 1080,
@@ -1449,7 +1449,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "f4182726c7797bb43203cf86c4e41e1b1d55d43f84e3ceee96c1ce33c5d6ad61"
+   "sha256": "e5b77c05d43f6d701b0732aee243fd509a26fe9fb104aa41d3b5628f6b40d23d"
   },
   "tall/road-trip.jpg": {
    "w": 1080,
@@ -1467,7 +1467,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "73c72cc8c4397ea0e4cbe832e9639a9f382a103e154bd6fec3ba3ea07d02c960"
+   "sha256": "9c2942d7b8dd169e659325e52c74777b3928d1798f8520360985edf680444b79"
   },
   "tall/deep-miner.jpg": {
    "w": 1080,
@@ -1485,7 +1485,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "df74a823e643b2d1f16affd9030b57ed375feb95a09caa974a696e9e7166367c"
+   "sha256": "390202f11d4c002b4669f50ae2b4e7b1330093fc1a6e6bf3788f422990b3de7f"
   },
   "tall/cat-cafe.jpg": {
    "w": 1080,
@@ -1503,7 +1503,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "5b72038876b991391ce504205506003a7afb36da39466cefbb6c1b171fe9a735"
+   "sha256": "5b229a0d6f53c412a5cb533660e6d30e922c7c151ecbf1ca556349516999ba6d"
   },
   "tall/middle-of-the-world.jpg": {
    "w": 1080,
@@ -1539,7 +1539,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "7ed1994e8df9e9f66d92c008579a85ae77fbe0477afa98de7f6edf3e5fbc6471"
+   "sha256": "d611077c843e6cf4d2033d4c76b5196dbbd8e55f0cd6b2acc9d20c43395f92c9"
   },
   "tall/plushie-hoarder.jpg": {
    "w": 1080,
@@ -1557,7 +1557,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "46fdf71e2a975cc95aff47ced4a5c6b92ea960b247e8e358a3da7d0a7f189314"
+   "sha256": "672d37a0710523cb369e9e9ff19211f77455fa38d658a0374f37e2cd1ff7fc70"
   },
   "tall/pack-rat.jpg": {
    "w": 1080,
@@ -1575,7 +1575,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "d376722f1337e2315482acbeab829eef44db661428c7b107047523a5a5b80984"
+   "sha256": "f1f3a80c53c6321510cd597349d2c7054b0882eefb5412d8ee2e507436da7186"
   },
   "tall/sharpshooter.jpg": {
    "w": 1080,
@@ -1593,7 +1593,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "a7ca1628faacc6e483c574c9c1c55da83f5e157e977da65b647365a9f6744fbf"
+   "sha256": "84fbf302c24d356733732b031af972ff3f6f28db241ce73b77bf2382e36c195d"
   },
   "tall/dino-rider.jpg": {
    "w": 1080,
@@ -1611,7 +1611,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "977e07dad30410cf2c57615e49b7f9df5323d27045ea011c339b791224be75a7"
+   "sha256": "343641677b52b882e06ad9830dcbc064f50fd2ea7eb3bd1f9bca6f9ac7ccdda4"
   },
   "tall/garden-party.jpg": {
    "w": 1080,
@@ -1629,7 +1629,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "586b9bf4c1e2dc30841078584145eff49ddcec12704f678dcdb71c979d52dbab"
+   "sha256": "7760e83b5b215db69256e8d1a0df10c67f51b0c691ce0e3bf7e01d7689e98b0e"
   },
   "tall/side-quest.jpg": {
    "w": 1080,
@@ -1647,7 +1647,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "e808adb905f108f34ce52e698fe7f13e7c55c012ee7e45988e17b58612f0e2cf"
+   "sha256": "7dbf45a790b6b9c7dbe8541f00ac70d5c97b1e63a21b469e7466d3b0ab61495b"
   },
   "wide/sunken-treasure.jpg": {
    "w": 1600,
@@ -1701,7 +1701,61 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "a612005b399528021a7dd9a72da24668433c2395551c71d47fb5e6b5ebc7f0e5"
+   "sha256": "2a10de3264d82873a4c688ad337758e454ccad5250eb891809e8dff6f6705620"
+  },
+  "wide/up-in-the-clouds.jpg": {
+   "w": 1600,
+   "h": 900,
+   "texts": [
+    "HyMeta",
+    "A playpack for Hytale",
+    "Up in the clouds",
+    "Gliders, airships and islands that float. Do not look down. Pack something soft to land on.",
+    "Hex says",
+    "You built a glider, found a balloon and reached a floating island. You did not build a way down.",
+    "Picked by Hex",
+    "hymeta.vercel.app",
+    "·",
+    "An unofficial fan site"
+   ],
+   "problems": 0,
+   "sha256": "3c4ecc9918d8b88a8b49d77e0697e41e73660776f59e247937315dbf2c41459c"
+  },
+  "square/up-in-the-clouds.jpg": {
+   "w": 1080,
+   "h": 1080,
+   "texts": [
+    "HyMeta",
+    "A playpack for Hytale",
+    "Up in the clouds",
+    "Gliders, airships and islands that float. Do not look down. Pack something soft to land on.",
+    "Hex says",
+    "You built a glider, found a balloon and reached a floating island. You did not build a way down.",
+    "Picked by Hex",
+    "hymeta.vercel.app",
+    "·",
+    "An unofficial fan site"
+   ],
+   "problems": 0,
+   "sha256": "a13908bcde743b644d58998804e75b0f13e6c7a71fb3872f9565d6c44af2b105"
+  },
+  "tall/up-in-the-clouds.jpg": {
+   "w": 1080,
+   "h": 1350,
+   "texts": [
+    "HyMeta",
+    "A playpack for Hytale",
+    "Up in the clouds",
+    "Gliders, airships and islands that float. Do not look down. Pack something soft to land on.",
+    "Hex says",
+    "You built a glider, found a balloon and reached a floating island. You did not build a way down.",
+    "Picked by Hex",
+    "hymeta.vercel.app",
+    "·",
+    "An unofficial fan site"
+   ],
+   "problems": 0,
+   "sha256": "46ea5292e2bd514be3ee3f1e7de95f9706673705679fbf899b1efa0fa2797ad6"
   }
  }
 }

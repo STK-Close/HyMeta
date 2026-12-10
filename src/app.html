@@ -411,7 +411,7 @@ function rng(seed){
   return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 }
 var ART = { combat:"pack-combat", building:"pack-building", survival:"pack-survival", creatures:"pack-creatures", magic:"pack-magic", exploration:"pack-exploration", everything:"pack-everything", hero:"hymeta-hero", crawlies:"pack-crawlies", factory:"pack-factory", hermit:"pack-hermit", farm:"pack-farm",
-  fishing:"pack-fishing", knights:"pack-knights", catcafe:"pack-catcafe", miner:"pack-miner", potions:"pack-potions", roadtrip:"pack-roadtrip", plushies:"pack-plushies", archer:"pack-archer", garden:"pack-garden", quests:"pack-quests", dinos:"pack-dinos", packrat:"pack-packrat", scenic:"pack-scenic", middle:"pack-middle", sunken:"pack-sunken" };
+  fishing:"pack-fishing", knights:"pack-knights", catcafe:"pack-catcafe", miner:"pack-miner", potions:"pack-potions", roadtrip:"pack-roadtrip", plushies:"pack-plushies", archer:"pack-archer", garden:"pack-garden", quests:"pack-quests", dinos:"pack-dinos", packrat:"pack-packrat", scenic:"pack-scenic", middle:"pack-middle", sunken:"pack-sunken", clouds:"pack-clouds" };
 function art(key, big){ return '<img class="art" src="images/' + (big ? "" : "thumb-") + (ART[key] || ART.hero) + '.jpg" alt="" decoding="async"' + (big ? "" : ' loading="lazy"') + ">"; }
 
 /* ---------- sample data (placeholders until CurseForge is connected) ---------- */
@@ -559,6 +559,13 @@ var WEEKLY = [
             cheeky:"The map says dig here. The map was upside down. You have been digging in the sea for an hour.",
             unhinged:"TREASURE. Under the WATER. In a SHIP. That SANK. I packed nine shovels and no boat. WHY IS IT WET." },
     hint:"X marks the spot. Bring a boat.", core:["atlas","sort","camp","far"], spice:["trail"] },
+  { id:"up-in-the-clouds", family:"exploration", art:"clouds", name:"Up in the clouds", kind:"Standard", dare:1, icon:"star", sky:NIGHT, moon:"#ffe2a0", hills:HILLS,
+    blurb:"Gliders, airships and islands that float. Do not look down. Pack something soft to land on.",
+    warning:"Gliding is easy. Landing is a skill. Nobody here has learned it yet.",
+    pitch:{ gentle:"Step off the edge, open your wings and drift over the treetops. The clouds are soft. Probably.",
+            cheeky:"You built a glider, found a balloon and reached a floating island. You did not build a way down.",
+            unhinged:"HIGHER. The birds are BELOW us now. A cloud bumped into me and said sorry. I said sorry BACK." },
+    hint:"Look up. Then a bit higher.", core:["atlas","sort","camp","far"], spice:["trail"] },
   { id:"knights-and-dragons", family:"combat", art:"knights", name:"Knights and dragons", kind:"Standard", dare:2, icon:"crown", sky:NIGHT, moon:"#ffe2a0", hills:HILLS,
     blurb:"Shiny armor, a proper castle and something large asleep on the roof.",
     warning:"The dragon is friendly until someone touches its gold. Do not touch its gold.",
@@ -640,7 +647,7 @@ var WEEKLY = [
 // The vote: three ideas for a playpack that has not been built yet. Each Thursday the weekly run
 // builds the one with the most votes for the following Monday, and puts three new ideas here.
 // (One line, rewritten by scripts/add-weekly.js.)
-var POLL = {"id":"w4","week":4,"ideas":[{"id":"up-in-the-clouds","name":"Up in the clouds","line":"Gliders, airships and islands that float. Do not look down."},{"id":"relic-hunter","name":"The relic hunter","line":"Old relics, odd powers and a pouch that is never big enough."},{"id":"too-many-cooks","name":"Too many cooks","line":"Ovens, pies and a kitchen that is mostly flour."}]};
+var POLL = {"id":"w5","week":5,"ideas":[{"id":"glow-in-the-dark","name":"Glow in the dark","line":"Neon blocks, colored lights and a house you can see from very far away."},{"id":"shopkeeper","name":"The shopkeeper","line":"A counter, a bell and customers who only want the thing you just sold."},{"id":"saddle-up","name":"Saddle up","line":"Horses, camels and a flute that calls them home. Bring snacks."}]};
 // ---- the weekly switch ----
 // Week 0 began Monday 16 November 2026 at 09:00 UTC. Each week one playpack is free: a brand-new one
 // while the weekly list lasts, then every playpack takes a turn. The server works out the same thing
