@@ -38,3 +38,12 @@ Learned the hard way on the first Reels: Instagram's bars, buttons and caption c
 - Before posting, a separate reviewer checks every frame on a phone mock-up with Instagram's overlays shaded
   in. A passing media check is not enough.
 - The same zones keep YouTube Shorts clear of its play bar and buttons.
+
+## Every advert gets its own music (Jade, December 10, 2026: every app, every advert)
+"We can't have all the same music on each thing as well."
+- No two adverts share a track, within an app or across apps. Before making a new clip, list the tracks the
+  app's posted adverts already use, and pick one that is not on that list.
+- Free, licensed music only (Pixabay or similar), with its source and licence written in the music folder's
+  LICENSE.md, the same way as the first track. Choosing or downloading a new track costs nothing, so it needs
+  no approval; anything paid does.
+- Adverts already posted keep their music. This applies from the next advert on.
