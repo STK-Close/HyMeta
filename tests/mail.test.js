@@ -13,7 +13,7 @@ const call = (method, url, body, headers) => new Promise((done) => {
 (async () => {
   const problems = [], bad = (m) => problems.push(m);
   const SITE = "https://hymeta.test";
-  const good = { email: "kid@example.test", password: "correct-horse-9", name: "Moss Goblin", over13: true };
+  const good = { email: "kid@example.test", password: "correct-horse-9", name: "Moss Goblin", birthMonth: 1, birthYear: 1990 };
   const cookie = (await a.signUp(good)).split(";")[0];
   const linkIn = (m, kind) => (m.text.match(new RegExp("https://hymeta\\.test/api/mail\\?" + kind + "=([a-f0-9]+)")) || [])[1];
 

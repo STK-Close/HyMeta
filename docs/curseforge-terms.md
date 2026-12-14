@@ -19,3 +19,9 @@ Read on November 18, 2026, as a summary with quoted clauses. This is not legal a
 1. That a paid subscription app is acceptable.
 2. That HyMeta may store mod details on its own server and refresh them weekly.
 3. That curated playpacks which link every download back to CurseForge are not treated as competing.
+
+## CurseForge's answer
+
+CurseForge answered that they are fine with everything asked above (recorded by the owner, December 13, 2026).
+Keep their written reply with the company's records. HyMeta still stores nothing from CurseForge: mod pictures
+pass through HyMeta's own server (`api/mods.js`, `?pic=`) without being saved, so visitors never contact CurseForge directly.

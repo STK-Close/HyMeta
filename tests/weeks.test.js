@@ -78,8 +78,8 @@ const weeks = require("../lib/weeks"), catalog = require("../lib/catalog"), { PA
     if (!door.includes('id="free-name">Gone fishing<') || !door.includes("/images/pack-fishing.jpg") || !door.includes("New and free this week") || door.includes("/images/pack-farm.jpg")) bad("week 0: the front door does not show Gone fishing as new and free");
     if (door.includes(catalog.packs[rota[1]].name)) bad("week 0: the front door gives away next week's playpack");
     await call("api/login", { password: pw });
-    await call("api/account", { op: "signup", email: "owner@example.test", password: "correct-horse-9", name: "The Owner", over13: true }); await call("api/account", { op: "logout" });
-    await call("api/account", { op: "signup", email: "fan@example.test", password: "correct-horse-9", name: "Free Fan", over13: true, news: true });
+    await call("api/account", { op: "signup", email: "owner@example.test", password: "correct-horse-9", name: "The Owner", birthMonth: 1, birthYear: 1990 }); await call("api/account", { op: "logout" });
+    await call("api/account", { op: "signup", email: "fan@example.test", password: "correct-horse-9", name: "Free Fan", birthMonth: 1, birthYear: 1990, news: true });
     const health = (await call("api/health")).data;
     if (!health.week || health.week.free !== "gone-fishing" || health.week.index !== 0) bad("week 0: the app is not told which week it is");
     const free = await call("api/pack?id=gone-fishing");

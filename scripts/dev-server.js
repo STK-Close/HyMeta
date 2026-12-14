@@ -3,7 +3,7 @@
 // Tests start it with a pretend CurseForge instead, so they never depend on the real service.
 const http = require("http"), fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json", ".txt": "text/plain" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json", ".txt": "text/plain", ".woff2": "font/woff2" };
 
 // A pretend CurseForge with an invented catalog. No real mod data lives in this repository.
 // Besides ordinary mods for every word the recipes search for, it holds "traps": mods that would
@@ -55,6 +55,7 @@ function pretendCurseForge() {
   const real = global.__realFetch || (global.__realFetch = global.fetch);
   global.fetch = async (url, init) => {
     const u = new URL(String(url));
+    if (u.hostname === "media.forgecdn.net") return pretendPicture(u, init);
     if (u.hostname !== "api.curseforge.com") return real(url, init);
     calls.push(((init && init.method) || "GET") + " " + u.pathname + u.search);
     const send = (o) => new Response(JSON.stringify(o), { status: 200, headers: { "Content-Type": "application/json" } });
@@ -71,9 +72,25 @@ function pretendCurseForge() {
   return calls;
 }
 
+// A pretend picture host, standing in for CurseForge's. Every picture is a tiny PNG, apart from a few
+// traps the picture route must refuse: a page that is not a picture, an SVG, a huge file, a redirect.
+const TINY_PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mN8sOFBPQAH4gLUEZ3mUgAAAABJRU5ErkJggg==", "base64");
+const pictureCalls = [];
+function pretendPicture(u, init) {
+  pictureCalls.push({ path: u.pathname, headers: { ...((init && init.headers) || {}) }, redirect: init && init.redirect });
+  if (u.pathname === "/pretend/page.png") return new Response("<html>not a picture</html>", { status: 200, headers: { "Content-Type": "text/html" } });
+  if (u.pathname === "/pretend/drawing.svg") return new Response("<svg xmlns='http://www.w3.org/2000/svg'/>", { status: 200, headers: { "Content-Type": "image/svg+xml" } });
+  if (u.pathname === "/pretend/moved.png") return new Response(null, { status: 302, headers: { Location: "https://elsewhere.example/x.png" } });
+  if (u.pathname === "/pretend/huge.png") return new Response(Buffer.alloc(3 * 1024 * 1024), { status: 200, headers: { "Content-Type": "image/png" } }); // no size given up front
+  if (u.pathname === "/pretend/missing.png") return new Response("", { status: 404 });
+  return new Response(TINY_PNG, { status: 200, headers: { "Content-Type": "image/png", "Content-Length": String(TINY_PNG.length) } });
+}
+
 // A pretend Stripe, so payments can be checked without a real account or real money.
 function pretendStripe() {
-  const st = { prices: [], customers: [], sessions: {}, subs: {}, events: {}, webhooks: [], portalReady: false, n: 0, calls: [] };
+  // `fail` switches: { cancel: true } makes cancelling a subscription fail, { terms: true } answers checkout
+  // the way Stripe does while no terms of use address is saved in the account's public details.
+  const st = { prices: [], customers: [], sessions: {}, subs: {}, events: {}, webhooks: [], portalReady: false, n: 0, calls: [], fail: {} };
   const inner = global.fetch;
   global.fetch = async (url, init) => {
     const u = new URL(String(url));
@@ -87,19 +104,29 @@ function pretendStripe() {
     if (path === "/webhook_endpoints" && method === "GET") return send({ data: st.webhooks });
     if (path === "/webhook_endpoints") { const w = { id: "we_" + ++st.n, url: body.get("url"), status: "enabled" }; st.webhooks.push(w); return send(w); }
     if (path === "/customers") { const c = { id: "cus_" + ++st.n, email: body.get("email") }; st.customers.push(c); return send(c); }
-    if (path === "/checkout/sessions") { const id = "cs_" + ++st.n; st.sessions[id] = { id, url: "https://checkout.stripe.test/pay/" + id, customer: body.get("customer"), client_reference_id: body.get("client_reference_id"), price: body.get("line_items[0][price]"), mode: body.get("mode"), success_url: body.get("success_url") }; return send(st.sessions[id]); }
+    if (path === "/checkout/sessions") {
+      if (st.fail.terms && body.get("consent_collection[terms_of_service]")) return send({ error: { message: "You cannot collect consent to your terms of service unless a URL is set in the Stripe Dashboard. Update your public business details to set your terms of service URL." } }, 400);
+      const id = "cs_" + ++st.n; st.sessions[id] = { id, url: "https://checkout.stripe.test/pay/" + id, customer: body.get("customer"), client_reference_id: body.get("client_reference_id"), price: body.get("line_items[0][price]"), mode: body.get("mode"), success_url: body.get("success_url"),
+        consent: body.get("consent_collection[terms_of_service]"), consentText: body.get("custom_text[terms_of_service_acceptance][message]") }; return send(st.sessions[id]);
+    }
     if (path === "/billing_portal/configurations") { st.portalReady = true; return send({ id: "bpc_1" }); }
     if (path === "/billing_portal/sessions") return st.portalReady ? send({ url: "https://billing.stripe.test/p/" + body.get("customer") }) : send({ error: { message: "No configuration provided and your default configuration has not been created." } }, 400);
     if (path.startsWith("/events/")) { const e = st.events[path.slice(8)]; return e ? send(e) : send({ error: { message: "No such event" } }, 404); }
     if (path === "/subscriptions") return send({ data: Object.values(st.subs).filter((x) => x.customer === u.searchParams.get("customer")) });
-    if (path.startsWith("/subscriptions/")) { const x = st.subs[path.slice(15)]; return x ? send(x) : send({ error: { message: "No such subscription" } }, 404); }
+    if (path.startsWith("/subscriptions/")) {
+      const x = st.subs[decodeURIComponent(path.slice(15))];
+      if (!x) return send({ error: { message: "No such subscription" } }, 404);
+      if (method === "DELETE") { if (st.fail.cancel) return send({ error: { message: "Stripe is having trouble" } }, 500); x.status = "canceled"; }
+      return send(x);
+    }
     return send({ error: { message: "Unknown route " + path } }, 404);
   };
   const event = (type, object) => { const e = { id: "evt_" + ++st.n, object: "event", type, data: { object } }; st.events[e.id] = e; return e; };
   return {
     state: st,
     // what Stripe does when a member finishes paying: starts the subscription and tells HyMeta
-    pay(sessionId) { const s = st.sessions[sessionId], sub = { id: "sub_" + ++st.n, customer: s.customer, status: "active" }; st.subs[sub.id] = sub; return event("checkout.session.completed", { mode: "subscription", subscription: sub.id, customer: s.customer, client_reference_id: s.client_reference_id }); },
+    pay(sessionId) { const s = st.sessions[sessionId], price = st.prices.find((p) => p.id === s.price) || {};
+      const sub = { id: "sub_" + ++st.n, customer: s.customer, status: "active", items: { data: [{ price: { id: price.id, lookup_key: price.lookup_key, unit_amount: price.unit_amount, recurring: { interval: price.interval } } }] } }; st.subs[sub.id] = sub; return event("checkout.session.completed", { mode: "subscription", subscription: sub.id, customer: s.customer, client_reference_id: s.client_reference_id }); },
     // what Stripe does when a membership ends
     end(customer) { const sub = Object.values(st.subs).find((x) => x.customer === customer); sub.status = "canceled"; return event("customer.subscription.deleted", { id: sub.id, customer }); },
   };
@@ -161,5 +188,5 @@ function start({ port = 0, pretend = false, password, key, accounts, owners, pay
   });
   return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ url: "http://localhost:" + server.address().port + "/", close: () => server.close(), calls, stripe, outbox: post.outbox, mail: post.state })));
 }
-module.exports = { start, pretendCurseForge, pretendMail };
+module.exports = { start, pretendCurseForge, pretendMail, pictureCalls };
 if (require.main === module) start({ port: +process.env.PORT || 3000 }).then((s) => console.log("HyMeta is running at " + s.url));

@@ -25,6 +25,30 @@ async function signIn(p, bad) {
   await p.fill("#pw", PASSWORD); await p.click('button[type="submit"]'); await p.waitForSelector("#view .page");
 }
 
+// The renewal terms beside the pay button: in full, matched to the plan chosen, normal size, full contrast.
+const RENEW = { year: "Renews automatically at $24.99 every year until you cancel. Cancel any time under You, Membership. You keep access until the end of the time you paid for.",
+  month: "Renews automatically at $3.99 every month until you cancel. Cancel any time under You, Membership. You keep access until the end of the time you paid for." };
+async function checkRenewal(p, bad) {
+  if (!(await p.locator("#renew").count())) { bad("membership sheet: no renewal terms beside the pay button"); return; }
+  const look = () => p.evaluate(() => {
+    const el = document.querySelector("#renew"), cs = getComputedStyle(el), next = el.nextElementSibling;
+    const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+    let bg = null; for (let n = el; n && !bg; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length === 3 || c[3] > 0.9) bg = c; }
+    const lum = (c) => { const [r, g, b] = c.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const a = lum(rgb(cs.color)), b = lum(bg || [255, 255, 255]);
+    return { text: el.textContent, size: parseFloat(cs.fontSize), ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), besideButton: !!(next && next.querySelector('[data-action="pay"], [data-action="gate"]')), whole: document.querySelector("#sheet").textContent };
+  });
+  const y = await look();
+  if (y.text !== RENEW.year) bad("membership sheet: the yearly renewal terms are wrong: " + y.text);
+  if (y.size < 16) bad("membership sheet: the renewal terms are small print (" + y.size + "px)");
+  if (y.ratio < 4.5) bad("membership sheet: the renewal terms are too faint (contrast " + y.ratio.toFixed(2) + ")");
+  if (!y.besideButton) bad("membership sheet: the renewal terms are not right beside the pay button");
+  if (/two taps/.test(y.whole)) bad("membership sheet still promises cancelling in two taps");
+  await p.check('input[name="plan"][value="month"]');
+  if ((await p.textContent("#renew")) !== RENEW.month) bad("membership sheet: choosing monthly does not change the renewal terms: " + (await p.textContent("#renew")));
+  await p.check('input[name="plan"][value="year"]');
+}
+
 function makeAudit(p, bad) {
   return async (view) => {
       const found = await p.evaluate(() => {
@@ -248,7 +272,8 @@ function makeAudit(p, bad) {
     // membership: disclosure, grown-up gate, then member view
     await p.click('.actions [data-action="join"]');
     const joinText = await p.textContent("#sheet");
-    for (const need of ["$3.99", "$24.99", "renews automatically", "Apple Pay", "Terms of use", "Privacy policy"]) if (!joinText.includes(need)) bad("membership sheet is missing: " + need);
+    for (const need of ["$3.99", "$24.99", "Renews automatically", "Apple Pay", "Terms of use", "Privacy policy"]) if (!joinText.includes(need)) bad("membership sheet is missing: " + need);
+    await checkRenewal(p, bad);
     await audit("membership sheet");
     await p.click('[data-action="gate"]'); await audit("gate");
     await p.fill("#gate-in", "1"); await p.click('#gate button[type="submit"]');
@@ -404,7 +429,8 @@ function makeAudit(p, bad) {
     await p.route("https://media.forgecdn.net/**", (r) => r.fulfill({ status: 200, contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#888"/></svg>' }));
     p.on("console", (m) => { if (m.type() === "error" && !(expecting401 && /40[01]/.test(m.text())) && !/registered handler|curseforge:/i.test(m.text())) bad("console: " + m.text()); });
     p.on("pageerror", (e) => bad("page error: " + e.message));
-    const leaked = new Set();
+    const leaked = new Set(), outside = new Set(); // nothing on the page may contact another company
+    p.on("request", (r) => { const u = new URL(r.url()); if (/^https?:$/.test(u.protocol) && !["localhost", "127.0.0.1"].includes(u.hostname)) outside.add(u.hostname); });
     p.on("response", async (r) => { if (!r.url().startsWith(url)) return; try { if ((await r.text()).includes("pretend-key")) leaked.add(new URL(r.url()).pathname); } catch (e) {} });
     p.setDefaultTimeout(6000);
     const audit = makeAudit(p, bad), count = (sel) => p.locator(sel).count();
@@ -584,18 +610,37 @@ function makeAudit(p, bad) {
       const boss = await bossCtx.newPage(); boss.setDefaultTimeout(6000);
       await boss.route("https://media.forgecdn.net/**", (r) => r.fulfill({ status: 200, contentType: "image/svg+xml", body: "<svg xmlns='http://www.w3.org/2000/svg'/>" }));
       await boss.goto(url); await boss.fill("#pw", PASSWORD); await boss.click('button[type="submit"]'); await boss.waitForSelector("#view .page");
-      const made = await bossCtx.request.post(url + "api/account", { data: { op: "signup", email: "owner@example.test", password: pass, name: "The Owner", over13: true } });
+      const made = await bossCtx.request.post(url + "api/account", { data: { op: "signup", email: "owner@example.test", password: pass, name: "The Owner", birthMonth: 1, birthYear: 1990 } });
+      { // a child is turned away kindly, nothing is sent or stored, and trying again straight away is turned away too
+        const kidCtx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: scheme }), kid = await kidCtx.newPage(); kid.setDefaultTimeout(6000);
+        const sent = []; kid.on("request", (r) => { if (/api\/account/.test(r.url()) && r.method() === "POST") sent.push(r.postData() || ""); });
+        await kid.goto(url); await kid.fill("#pw", PASSWORD); await kid.click('button[type="submit"]'); await kid.waitForSelector("#view .page");
+        await kid.goto(url + "#you"); await kid.waitForSelector("#f-acct"); await kid.click("#f-acct > summary"); await kid.click('[data-action="signup"]');
+        await kid.fill("#a-name", "Little One"); await kid.fill("#a-email", "kid-" + email); await kid.fill("#a-pass", pass);
+        await kid.selectOption("#a-month", "1"); await kid.selectOption("#a-year", String(new Date().getUTCFullYear() - 9)); await kid.click('#acct button[type="submit"]');
+        await kid.waitForSelector("#a-young");
+        if (!/Sorry, we cannot make an account for you right now/.test(await kid.textContent("#sheet")) || /\d/.test(await kid.textContent("#a-young"))) bad("a child is not turned away with the plain, kind message (and no age named)");
+        if (out && tag === "phone-light") await kid.screenshot({ path: `${out}/${tag}-signup-refused.png` });
+        await kid.click('[data-action="close"]'); await kid.click('[data-action="signup"]'); await kid.waitForSelector("#a-young");
+        if (await kid.locator("#a-month").count()) bad("straight after being turned away, the age question could be answered again");
+        if (sent.some((d) => /Little One/.test(d))) bad("a child's sign-up was sent to the server");
+        await kidCtx.close();
+      }
       if (!made.ok()) await bossCtx.request.post(url + "api/account", { data: { op: "login", email: "owner@example.test", password: pass } });
       const refused = await ctx.request.post(url + "api/account", { data: { op: "keep", list: "saved", id: "cozy-farmer", on: true } });
       if (refused.status() !== 401) bad("an item was saved to an account without signing in (status " + refused.status() + ")");
       await go("you"); await p.waitForSelector("#f-acct");
       await p.click("#f-acct > summary"); await p.click('[data-action="signup"]');
       await audit("make an account");
+      // the age question: birth month and year with nothing chosen at first, and no age named on the form
+      if ((await p.inputValue("#a-month")) !== "" || (await p.inputValue("#a-year")) !== "") bad("the birth month or year starts with an answer already chosen");
+      if (await p.locator("#a-age").count()) bad("the old 'I am 13 or older' tick box is still on the form");
+      if (/\b1[0-9]\b|or older|and up/.test((await p.textContent("#acct")).replace(/\b(19|20)\d\d\b/g, ""))) bad("the sign-up form names an age: " + (await p.textContent("#acct")).replace(/\s+/g, " ").slice(0, 200));
       await p.fill("#a-name", "Test Player"); await p.fill("#a-email", email); await p.fill("#a-pass", pass);
       expecting401 = true; // refused sign-ups and sign-ins are meant to be refused
       await p.click('#acct button[type="submit"]'); await p.waitForSelector("#a-err:not([hidden])");
-      if (!/13 and up/.test(await p.textContent("#a-err"))) bad("an account was allowed without confirming age 13 or older");
-      await p.check("#a-age"); await p.fill("#a-pass", "short"); await p.click('#acct button[type="submit"]'); await p.waitForFunction(() => /8 characters/.test(document.querySelector("#a-err").textContent));
+      if (!/month and year/.test(await p.textContent("#a-err"))) bad("an account was allowed without a birth month and year");
+      await p.selectOption("#a-month", "1"); await p.selectOption("#a-year", "1990"); await p.fill("#a-pass", "short"); await p.click('#acct button[type="submit"]'); await p.waitForFunction(() => /8 characters/.test(document.querySelector("#a-err").textContent));
       await p.fill("#a-name", "call 5551234567"); await p.fill("#a-pass", pass); await p.click('#acct button[type="submit"]'); await p.waitForFunction(() => /friendlier/.test(document.querySelector("#a-err").textContent));
       expecting401 = false;
       await p.fill("#a-name", "Test Player"); await p.click('#acct button[type="submit"]'); await p.waitForSelector("#acct-who");
@@ -697,6 +742,7 @@ function makeAudit(p, bad) {
       if (again.status() !== 400) bad("a deleted account can still sign in (status " + again.status() + ")");
       await other.close();
       if (leaked.size) bad("the CurseForge key was sent to the browser by " + [...leaked].join(", "));
+      if (outside.size) bad("the browser contacted another company: " + [...outside].join(", "));
     } catch (e) { if (process.env.HYMETA_DEBUG) console.log("DEBUG", p.url(), (await p.textContent("#view").catch(() => "")).slice(0, 300)); bad("stopped early, a step could not be done: " + e.message.split("\n").slice(0, 4).join(" ").replace(/\s+/g, " ").slice(0, 260)); }
     await ctx.close();
   }
@@ -760,7 +806,7 @@ function makeAudit(p, bad) {
         if (await count("#poll .vote") !== 3 || !(await p.textContent("#poll")).includes(ideas[0].name) || !(await p.textContent("#poll")).includes(ideas[2].line)) bad("home: the vote does not show its three ideas");
         await p.click(`.vote[data-id="${ideas[0].id}"]`); await p.waitForSelector("#acct"); // signed out: asked to make an account first
         if ((await ctx.request.post(url + "api/account", { data: { op: "vote", idea: ideas[0].id } })).status() !== 401) bad("a vote was counted without an account");
-        await p.fill("#a-name", "Keen Voter"); await p.fill("#a-email", email); await p.fill("#a-pass", "correct-horse-9"); await p.check("#a-age"); await p.click('#acct button[type="submit"]'); await p.waitForSelector("#poll");
+        await p.fill("#a-name", "Keen Voter"); await p.fill("#a-email", email); await p.fill("#a-pass", "correct-horse-9"); await p.selectOption("#a-month", "1"); await p.selectOption("#a-year", "1990"); await p.click('#acct button[type="submit"]'); await p.waitForSelector("#poll");
         const before = (await (await b.newContext()).request.get(url + "api/mail?poll=1").then((r) => r.json())).ideas.reduce((a, i) => a + i.votes, 0), had = before + 1;
         // voting: Hex says thank you, once, and the vote goes away until the next one opens
         await p.click(`.vote[data-id="${ideas[0].id}"]`); await p.waitForSelector("#poll-thanks");
@@ -816,7 +862,7 @@ function makeAudit(p, bad) {
     try {
       await signIn(p, bad);
       await p.goto(url + "#you"); await p.waitForSelector("#f-acct"); await p.click("#f-acct > summary"); await p.click('[data-action="signup"]');
-      await p.fill("#a-name", "Mail Tester"); await p.fill("#a-email", email); await p.fill("#a-pass", "first-password-1"); await p.check("#a-age");
+      await p.fill("#a-name", "Mail Tester"); await p.fill("#a-email", email); await p.fill("#a-pass", "first-password-1"); await p.selectOption("#a-month", "1"); await p.selectOption("#a-year", "1990");
       if (await p.isChecked("#a-news")) bad("the weekly email box is ticked before the member chooses it");
       await p.check("#a-news"); await audit("sign up with weekly email"); await p.click('#acct button[type="submit"]'); await p.waitForSelector("#acct-who");
       if (!(await p.isChecked("#news-on"))) bad("the weekly email choice made at sign-up is not shown under Account");
@@ -866,16 +912,17 @@ function makeAudit(p, bad) {
     try {
       await signIn(p, bad);
       const post = (data) => ctx.request.post(url + "api/account", { data });
-      if (!(await post({ op: "signup", email: "owner@example.test", password: "correct-horse-9", name: "The Owner", over13: true })).ok()) {} // the first account is the owner
+      if (!(await post({ op: "signup", email: "owner@example.test", password: "correct-horse-9", name: "The Owner", birthMonth: 1, birthYear: 1990 })).ok()) {} // the first account is the owner
       await post({ op: "logout" });
-      const email = tag + "@example.test"; await post({ op: "signup", email, password: "correct-horse-9", name: "Paying Player", over13: true });
+      const email = tag + "@example.test"; await post({ op: "signup", email, password: "correct-horse-9", name: "Paying Player", birthMonth: 1, birthYear: 1990 });
       await p.reload(); await p.waitForSelector(".notice:has-text('live mods')"); await p.waitForFunction(() => document.querySelector(".viewas").hidden);
       // free: other playpacks are locked, and there is no preview switch to flip
       await p.goto(url + "#pack-dungeon-gremlin"); await p.waitForSelector('.actions [data-action="join"]');
       if (await count(".mod")) bad("a free account sees a members-only playpack");
       await p.click('.actions [data-action="join"]'); await audit("membership sheet, payments on");
       const sheetText = await p.textContent("#sheet");
-      for (const need of ["$3.99", "$24.99", "renews automatically", "Apple Pay", "secure Stripe page"]) if (!sheetText.includes(need)) bad("membership sheet is missing: " + need);
+      for (const need of ["$3.99", "$24.99", "Renews automatically", "Apple Pay", "secure Stripe page"]) if (!sheetText.includes(need)) bad("membership sheet is missing: " + need);
+      await checkRenewal(p, bad);
       if (/Preview only/.test(sheetText)) bad("the membership sheet still says no payment is taken");
       // pay: grown-up question, then off to Stripe's page
       await p.click('[data-action="pay"]');

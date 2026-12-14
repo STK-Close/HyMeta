@@ -1,6 +1,6 @@
 <title>HyMeta</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 /* Layout: a game storefront at night. One cinematic key-art banner per screen, compact rows on
    phones and a tight grid on wide screens, white (or lifted navy) cards on a tinted page so
@@ -96,6 +96,8 @@ input[type="text"],input[type="search"],input[type="password"],select{font:400 1
 .search .clear{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:var(--fg);cursor:pointer;display:grid;place-items:center}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .toolbar select{width:auto;flex:0 1 auto}
+.dob{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;gap:6px}.dob legend{padding:0;margin-bottom:6px}
+.dob-row{display:flex;gap:10px}.dob-row .field{flex:1 1 0}.dob-row .field:last-child{flex:0 1 8.5em}
 .check{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:700}
 .check input,.pickrow input,.moods input,.radios input{width:22px;height:22px;flex:none}
 .err{color:var(--pink-text);font-weight:700}
@@ -242,7 +244,7 @@ a.busy{cursor:progress}
 .vote strong{font:700 1.125rem var(--display)}
 @media (min-width:720px){.votes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .brokenbtn{gap:6px}
-.doc a[href^="tel:"]{display:inline-flex;align-items:center;min-height:44px}
+.doc a[href^="tel:"],.doc a[href^="mailto:"]{display:inline-flex;align-items:center;min-height:44px}
 .badge-pic{width:240px;max-width:100%;height:auto;display:block}
 textarea{font:400 .875rem/1.4 ui-monospace,Menlo,Consolas,monospace;width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);resize:vertical}
 .caution{color:var(--pink-text);font-weight:700;display:flex;gap:6px;align-items:flex-start;margin-top:2px}
@@ -771,10 +773,12 @@ function api(path){ return fetch(path, { credentials:"same-origin" }).then(funct
 function fmtNum(n){ return n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1) + "K" : String(n); }
 function fmtDate(iso){ var d = new Date(iso); return isNaN(d) ? "" : ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()] + " " + d.getDate() + ", " + String(d.getFullYear()).slice(2); }
 function safeUrl(u, prefix){ return typeof u === "string" && u.indexOf(prefix) === 0 ? u : ""; }
+// Mod pictures come through HyMeta's own server, so the browser never contacts CurseForge.
+function picUrl(u){ return u ? "api/mods?pic=" + encodeURIComponent(u.slice("https://media.forgecdn.net".length)) : ""; }
 function isLiveId(i){ return /^cf\d+$/.test(i); }
 function adopt(m){
   MOD[m.id] = { id:m.id, live:true, name:String(m.name || ""), by:String(m.by || ""), blurb:String(m.blurb || ""), tags:(m.tags || []).slice(0, 3).map(String),
-    dl:fmtNum(+m.downloads || 0), upd:fmtDate(m.updated), logo:safeUrl(m.logo, "https://media.forgecdn.net/"), url:safeUrl(m.url, "https://www.curseforge.com/"), version:String(m.version || ""), icon:"star", hue:215 };
+    dl:fmtNum(+m.downloads || 0), upd:fmtDate(m.updated), logo:picUrl(safeUrl(m.logo, "https://media.forgecdn.net/")), url:safeUrl(m.url, "https://www.curseforge.com/"), version:String(m.version || ""), icon:"star", hue:215 };
   return m.id;
 }
 function ready(p){ return !LIVE || !!p.ready || !!p.by; }
@@ -805,7 +809,7 @@ function liveSearch(){
 var KEPT = ["saved", "savedMods", "upnext"];
 function post(body, route){
   return fetch(route || "api/account", { method:"POST", credentials:"same-origin", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) })
-    .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d.message || "Something went wrong. Try again."); return d; }); });
+    .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw Object.assign(new Error(d.message || "Something went wrong. Try again."), { code:d.error }); return d; }); });
 }
 // merge: on signing in, anything saved on this device before is added to the account
 function loadAccount(merge){
@@ -858,14 +862,35 @@ function remember(list, id, on){
   if (S.user) post({ op:"keep", list:list, id:id, on:on }).catch(function(){ toast("That did not reach your account. Check your connection."); });
 }
 function forgetLocal(){ S.brokenMine = []; S.pollMine = null; S.user = null; if (S.billing) S.tier = "free"; S.queue = null; S.blockedMembers = []; S.mine = []; COMMUNITY.length = 0; KEPT.forEach(function(k){ S[k] = []; store.set(k, []); }); }
+// The age question: birth month and year, with nothing chosen at first and no age named on the form.
+// The answer is checked here and again on the server, and never kept. A device that is turned away
+// keeps a note for a day (no birth date in it), so going back and choosing an older year does not work.
+var YOUNG = "Sorry, we cannot make an account for you right now. You can still explore HyMeta and play the free playpacks without one.";
+var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+function ageStopped(){ return Date.now() - (+store.get("agestop", 0) || 0) < 864e5 || /(?:^|;\s*)hymeta_agecheck=1/.test(document.cookie); }
+function stopAge(){
+  store.set("agestop", Date.now());
+  try { document.cookie = "hymeta_agecheck=1; Path=/; Max-Age=86400; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); } catch (e) {}
+}
+function oldEnough(m, y){ var d = new Date(); return (d.getUTCFullYear() * 12 + d.getUTCMonth() + 1) - (y * 12 + m) > 156; }
+function openYoung(){ openSheet("Make an account", '<p id="a-young">' + YOUNG + '</p><div><button type="button" class="btn btn-ghost" data-action="close">Done</button></div>'); }
+function dobFields(){
+  var y = new Date().getUTCFullYear(), years = "";
+  for (var i = y; i >= y - 100; i--) years += '<option value="' + i + '">' + i + "</option>";
+  return '<fieldset class="dob"><legend class="legend">Date of birth</legend><div class="dob-row">' +
+    '<div class="field"><label for="a-month" class="small">Month</label><select id="a-month" autocomplete="off"><option value="" selected>Month</option>' + MONTHS.map(function(n, i){ return '<option value="' + (i + 1) + '">' + n + "</option>"; }).join("") + "</select></div>" +
+    '<div class="field"><label for="a-year" class="small">Year</label><select id="a-year" autocomplete="off"><option value="" selected>Year</option>' + years + "</select></div></div>" +
+    '<span class="small muted">We check it once and do not keep it.</span></fieldset>';
+}
 function openAccount(mode){
   var up = mode === "signup";
+  if (up && ageStopped()){ openYoung(); return; }
   openSheet(up ? "Make an account" : "Sign in",
     '<form id="acct" data-mode="' + (up ? "signup" : "login") + '" class="sec" novalidate>' +
     (up ? '<div class="field"><label for="a-name">Display name</label><input type="text" id="a-name" maxlength="24" autocomplete="nickname"><span class="small muted">Other members see this. Do not use your real name.</span></div>' : "") +
     '<div class="field"><label for="a-email">Email</label><input type="text" inputmode="email" id="a-email" autocomplete="email" autocapitalize="none"></div>' +
     '<div class="field"><label for="a-pass">Password</label><input type="password" id="a-pass" autocomplete="' + (up ? "new-password" : "current-password") + '">' + (up ? '<span class="small muted">At least 8 characters.</span>' : "") + "</div>" +
-    (up ? '<label class="check"><input type="checkbox" id="a-age">I am 13 or older</label>' : "") +
+    (up ? dobFields() : "") +
     (up && S.news ? '<label class="check"><input type="checkbox" id="a-news">Email me the new playpacks each week</label>' : "") +
     '<p id="a-err" class="err" role="alert" hidden></p>' +
     '<div class="row"><button type="submit" class="btn btn-primary">' + (up ? "Make my account" : "Sign in") + "</button>" +
@@ -1416,12 +1441,20 @@ function openJoin(){
     '<div class="radios" role="radiogroup" aria-label="Choose a plan">' +
     '<label><input type="radio" name="plan" value="year" checked><span><strong>Yearly, $24.99</strong><br><span class="small muted">About $2.08 a month. Saves 48% compared with paying monthly.</span></span></label>' +
     '<label><input type="radio" name="plan" value="month"><span><strong>Monthly, $3.99</strong><br><span class="small muted">Billed every month.</span></span></label></div>' +
-    '<p class="small muted">Pay by card, Apple Pay or Google Pay. Membership renews automatically until you cancel, and you can cancel in two taps under You.</p>' +
+    '<p class="small muted">Pay by card, Apple Pay or Google Pay.</p>' +
+    (member ? "" : '<p id="renew" class="renew">' + renewText("year") + "</p>") +
     '<div class="row">' + (member
       ? (S.billing ? '<p><strong>You are already a member.</strong></p>' : '<button type="button" class="btn btn-ghost" data-action="tier" data-tier="free">Switch to the free view</button>')
       : '<button type="button" class="btn btn-primary" data-action="' + (S.billing ? "pay" : "gate") + '">' + (S.billing ? "Continue to payment" : "Continue") + "</button>") + "</div>" +
     '<div class="row"><button type="button" class="linkbtn" data-action="doc" data-doc="terms">Terms of use</button><button type="button" class="linkbtn" data-action="doc" data-doc="privacy">Privacy policy</button></div>' +
     (S.billing ? '<p class="small muted">You pay on a secure Stripe page. HyMeta never sees your card.</p>' : '<p class="small muted">Preview only. No payment is taken.</p>'));
+}
+// The renewal terms, shown in full beside the pay button and matched to the plan chosen.
+// The same words are written beside the terms box on Stripe's checkout page (lib/billing.js).
+function renewText(plan){
+  return plan === "month"
+    ? "Renews automatically at $3.99 every month until you cancel. Cancel any time under You, Membership. You keep access until the end of the time you paid for."
+    : "Renews automatically at $24.99 every year until you cancel. Cancel any time under You, Membership. You keep access until the end of the time you paid for.";
 }
 function startCheckout(){
   return post({ op:"checkout", plan:S.plan }, "api/billing").then(function(d){ if (d.url) location.href = d.url; else throw new Error("Payments are not switched on yet."); });
@@ -1433,11 +1466,11 @@ function openGate(){
     '<p id="gate-err" class="err" role="alert" hidden></p><div class="row"><button type="submit" class="btn btn-primary">Continue</button></div></form>');
 }
 var DOCS = {
-  support:["Help and contact", "<p>Stuck, or spotted something wrong? Write to us or call, and a real person will answer.</p><p><strong>Phone:</strong> <a href=\"tel:+18137032981\">(813) 703-2981</a></p><p><strong>Email:</strong> to be added before release.</p><p>To report a shared playpack, open it and tap Report this playpack. We review every report within 24 hours.</p>"],
-  privacy:["Privacy policy", "<p class=\"small muted\">Draft for review. Last updated November 2026.</p><h3>What we keep</h3><p>If you make an account we keep your sign-in email, the playpacks and mods you save, your vote, any mod you report as not working, and anything you choose to share. Payments are handled by Stripe. We never see your card details.</p><h3>Email</h3><p>We email you only to reset a password you asked to reset, and, if you ask for it, once a week about new playpacks. Every weekly email has a link that stops them. A sending service delivers these emails for us and is given your email address for that purpose only.</p><h3>What we never do</h3><p>We do not sell or share your data. We do not show ads. We do not track you across other apps or websites.</p><h3>Children</h3><p>HyMeta is kept clean so it is safe for younger players to browse. Accounts and sharing are for ages 13 and up. We do not knowingly collect personal information from children under 13, and we delete it if we find any.</p><h3>Your choices</h3><p>You can delete your account, and everything in it, at any time from You, Account, Delete my account. Deleted data is removed within 30 days.</p><h3>Contact</h3><p>Lumina Art House, LLC. Contact email to be added before release.</p>"],
-  terms:["Terms of use", "<p class=\"small muted\">Draft for review. Last updated November 2026.</p><h3>What HyMeta is</h3><p>HyMeta is an unofficial guide to Hytale mods. It suggests sets of mods and links to their CurseForge pages. It is not made, endorsed or supported by Hypixel Studios, CurseForge or Overwolf.</p><h3>Mods belong to their creators</h3><p>Every mod, name and logo shown belongs to the person who made it. Mods are downloaded from CurseForge under its own terms. We cannot promise that any mod works, or that mods work together.</p><h3>Membership</h3><p>Membership is an auto-renewing subscription at $3.99 a month or $24.99 a year, paid through Stripe. It renews until you cancel, which you can do at any time under You.</p><h3>Accounts</h3><p>You must be 13 or older to make an account or share a playpack.</p><h3>Sharing</h3><p>Anything you share must follow the community rules. A person reviews every playpack before other members see it. We may remove content or close accounts that break the rules.</p><h3>Governing law</h3><p>These terms are governed by the laws of the State of Florida, United States.</p><h3>Owner</h3><p>HyMeta is owned and run by Lumina Art House, LLC. &copy; 2026 Lumina Art House, LLC. All rights reserved.</p>"],
+  support:["Help and contact", "<p>Stuck, or spotted something wrong? Write to us or call, and a real person will answer.</p><p><strong>Email:</strong> <a href=\"mailto:hello@luminaarthouse.com\">hello@luminaarthouse.com</a></p><p><strong>Phone:</strong> <a href=\"tel:+18137032981\">(813) 703-2981</a></p><p>To cancel a membership, go to You, Membership. To see or delete what we keep about you, read the privacy policy or write to us.</p><p>To report a shared playpack, open it and tap Report this playpack. We review every report within 24 hours.</p>"],
+  privacy:["Privacy policy", "<p class=\"small muted\">Effective December 14, 2026.</p><p>This policy explains what HyMeta keeps about you, who helps us run the site, and the choices you have. HyMeta is run by Lumina Art House, LLC.</p><h3>What we keep</h3><p>You can look around HyMeta without an account. If you make one, we keep:</p><ul class=\"perks\"><li>Your email address and the display name you choose. Other members see your display name, never your email.</li><li>Your password, scrambled so that no one, not even us, can read it.</li><li>A note that you are 13 or older. We ask for your birth month and year when you sign up, check it once, and do not keep it.</li><li>The playpacks and mods you save, your vote, any mod you report as not working, any playpack you report, members you block, and anything you choose to share.</li><li>Whether you are a member, and the codes Stripe gives us to match your payments to your account.</li><li>Whether you asked for the weekly email.</li></ul><h3>What we never do</h3><p>We do not sell or share your personal information, and we do not show ads. We do not track you across other apps or websites, and we use no analytics or advertising tools.</p><h3>Who helps us run HyMeta</h3><p>These companies handle data for us, only to run HyMeta:</p><ul class=\"perks\"><li><strong>Vercel</strong> hosts the site. Like every web host, it keeps server logs that include your IP address and browser type for a short time, to run the site and keep it safe.</li><li><strong>Neon</strong> runs the database that holds accounts.</li><li><strong>Stripe</strong> takes membership payments. You pay on Stripe&#39;s own page and we never see your card. Stripe keeps its own payment records, as the law requires, even after you delete your account.</li><li><strong>Our email service</strong> (Brevo or Resend) delivers our emails and is given your email address for that only.</li><li><strong>CurseForge</strong> supplies mod details and pictures. Our own server fetches them for you, so CurseForge never sees your IP address or browser. Mod downloads happen on CurseForge&#39;s own site, under its own privacy policy.</li></ul><p>Our fonts are kept on our own site, so loading a page does not contact any other company.</p><h3>Cookies and your device</h3><p>We use two sign-in cookies: one lets you into the site, and one keeps you signed in to your account. If the age question at sign-up turns someone away, we leave a note on that device for one day so the question is not simply tried again. It holds no birth date. Your settings, such as light or dark, are kept in your own browser on your device. We use no advertising or tracking cookies.</p><h3>Email</h3><p>We email you only to reset a password you asked to reset, to welcome you and explain your membership when you join, and, if you ask for it, once a week about new playpacks. Every weekly email has a link that stops them.</p><h3>Children</h3><p>HyMeta is kept clean so it is safe for younger players to browse. Accounts and sharing are for ages 13 and up. We do not knowingly collect personal information from children under 13. If someone under 13 tries to sign up, we make no account and store nothing about them. If we find that we hold information from a child under 13, we delete it. A parent can write to us at any time.</p><h3>Seeing, changing or deleting your data</h3><p>Your saved playpacks, saved mods and email choice are under You. To get a copy of what we hold about you, or to correct it, write to <a href=\"mailto:hello@luminaarthouse.com\">hello@luminaarthouse.com</a> and we will answer within 30 days. You can delete your account and everything in it at any time under You, Account, Delete my account. Any membership is cancelled at the same time. Deleting removes your account from our database straight away, and any copies in our database backups are gone within 30 days.</p><p>Wherever you live, including California, you can ask to know, correct or delete your personal information, and we will not treat you differently for asking.</p><h3>Do Not Track</h3><p>Some browsers can send a Do Not Track signal. HyMeta does not track you, so there is nothing for the signal to switch off, and the site works the same either way.</p><h3>Keeping data safe</h3><p>Everything travels over a secure connection. Passwords and reset links are stored only in scrambled form, and only the people who run HyMeta can reach the database.</p><h3>Changes to this policy</h3><p>When we change this policy, we update the date at the top. For an important change, we tell members by email or in the app before it takes effect.</p><h3>Contact</h3><p>Lumina Art House, LLC. Email <a href=\"mailto:hello@luminaarthouse.com\">hello@luminaarthouse.com</a>.</p>"],
+  terms:["Terms of use", "<p class=\"small muted\">Effective December 14, 2026.</p><h3>What HyMeta is</h3><p>HyMeta is an unofficial guide to Hytale mods. It suggests sets of mods and links to their CurseForge pages. It is not made, endorsed or supported by Hypixel Studios, CurseForge or Overwolf.</p><h3>Mods belong to their creators</h3><p>Every mod, name and logo shown belongs to the person who made it. Mods are downloaded from CurseForge under its own terms. We cannot promise that any mod works, or that mods work together.</p><h3>Membership</h3><p>Membership is an auto-renewing subscription at $3.99 a month or $24.99 a year, paid through Stripe. It renews automatically at the same price, every month or every year, until you cancel. You agree to these terms when you pay.</p><h3>Cancelling and refunds</h3><ul class=\"perks\"><li>You can cancel at any time under You, Membership.</li><li>Cancelling stops the next renewal. You keep access until the end of the time you have already paid for.</li><li>We do not give refunds for part of a month or year.</li><li>We may give a refund at our discretion, and we always give one where the law requires it.</li><li>If you delete your account, your membership is cancelled at once and access ends then.</li><li>If HyMeta stops for good, we refund members for any paid time they have not used.</li></ul><h3>Accounts</h3><p>You must be 13 or older to make an account or share a playpack. Keep your password to yourself.</p><h3>Sharing</h3><p>Anything you share must follow the community rules. A person reviews every playpack before other members see it. We may remove content or close accounts that break the rules.</p><h3>Changes to these terms</h3><p>When we change these terms, we update the date at the top. For an important change, we tell members by email or in the app before it takes effect.</p><h3>Governing law</h3><p>These terms are governed by the laws of the State of Florida, United States.</p><h3>Contact and owner</h3><p>HyMeta is owned and run by Lumina Art House, LLC. Questions? Write to <a href=\"mailto:hello@luminaarthouse.com\">hello@luminaarthouse.com</a>. &copy; 2026 Lumina Art House, LLC. All rights reserved.</p>"],
   rules:["Community rules", "<p>Shared playpacks are seen by other players, including children. Keep it friendly.</p><ul class=\"perks\"><li>Be kind. No insults, bullying or hate.</li><li>Keep it clean. No swearing or grown-up content.</li><li>Stay private. No real names, links, emails, phone numbers or addresses.</li><li>Be honest. No scams, spam or pretending to be someone else.</li></ul><p>A person checks every playpack before other members can see it. Break the rules and your playpack is removed. Do it again and your account is closed.</p><p>See something wrong? Open the playpack and tap Report this playpack, or block the member who shared it. We review every report within 24 hours.</p>"],
-  credits:["Copyright and credits", "<p>&copy; 2026 Lumina Art House, LLC. All rights reserved.</p><p>HyMeta is an unofficial fan app. Hytale is a trademark of Hypixel Studios. CurseForge is a trademark of Overwolf. HyMeta is not affiliated with or endorsed by either company.</p><p>Every mod belongs to its creator. Mod names, logos and details come from CurseForge.</p><p>In this preview, all mods, authors, download counts and artwork are placeholders.</p>"]
+  credits:["Copyright and credits", "<p>&copy; 2026 Lumina Art House, LLC. All rights reserved.</p><p>HyMeta is an unofficial fan app. Hytale is a trademark of Hypixel Studios. CurseForge is a trademark of Overwolf. HyMeta is not affiliated with or endorsed by either company.</p><p>Every mod belongs to its creator. Mod names, logos and details come from CurseForge.</p><p>The fonts are Grandstander and Atkinson Hyperlegible, used under the SIL Open Font License.</p><p>In this preview, all mods, authors, download counts and artwork are placeholders.</p>"]
 };
 /* ---------- share cards: a picture of a playpack to post or send, drawn here in the browser ---------- */
 var PUBLIC_SITE = "https://hymeta.vercel.app";
@@ -1619,7 +1652,8 @@ document.addEventListener("click", function(e){
   else if (a === "unblock"){ S.blocked = S.blocked.filter(function(x){ return x !== b.getAttribute("data-by"); }); store.set("blocked", S.blocked); render(false); toast("Member unblocked"); }
   else if (a === "delacct" && S.user){
     if (!twoTap(b, "Tap again to delete everything")) return;
-    post({ op:"delete" }).then(function(){ forgetLocal(); render(false); toast("Your account and everything in it has been deleted"); }, function(e){ toast(e.message); });
+    post({ op:"delete" }).then(function(){ forgetLocal(); render(false); toast("Your account and everything in it has been deleted"); },
+      function(e){ openSheet("Your account was not deleted", '<p id="del-err" role="alert">' + esc(e.message) + '</p><div><button type="button" class="btn btn-ghost" data-action="close">OK</button></div>'); });
   }
   else if (a === "delacct"){ if (!twoTap(b, "Tap again to delete everything")) return; b.removeAttribute("data-armed"); b.innerHTML = b.getAttribute("data-label"); toast("In the real app this deletes your account and all its data"); }
   else if (a === "reset"){
@@ -1642,7 +1676,8 @@ document.addEventListener("input", function(e){
 });
 document.addEventListener("change", function(e){
   var t = e.target;
-  if (t.id === "filter"){ S.filter = t.value; $("#results").innerHTML = resultsHtml(); }
+  if (t.name === "plan" && $("#renew")){ $("#renew").textContent = renewText(t.value); }
+  else if (t.id === "filter"){ S.filter = t.value; $("#results").innerHTML = resultsHtml(); }
   else if (t.id === "fam"){ S.fam = t.value; $("#results").innerHTML = resultsHtml(); }
   else if (t.id === "bcat"){ S.bcat = t.value; $("#b-list").innerHTML = pickList(); }
   else if (t.id === "bonly"){ S.bonly = t.checked; $("#b-list").innerHTML = pickList(); }
@@ -1671,10 +1706,15 @@ document.addEventListener("submit", function(e){
   else if (f.id === "acct"){
     var aerr = $("#a-err"), up = f.getAttribute("data-mode") === "signup", btn = f.querySelector('button[type="submit"]');
     var body = { op: up ? "signup" : "login", email: $("#a-email").value, password: $("#a-pass").value };
-    if (up){ body.name = $("#a-name").value; body.over13 = $("#a-age").checked; body.news = !!($("#a-news") && $("#a-news").checked); }
+    if (up){
+      var bm = +$("#a-month").value, by = +$("#a-year").value;
+      if (!bm || !by){ aerr.textContent = "Choose the month and year you were born."; aerr.hidden = false; $(bm ? "#a-year" : "#a-month").focus(); return; }
+      if (!oldEnough(bm, by)){ stopAge(); openYoung(); return; }
+      body.name = $("#a-name").value; body.birthMonth = bm; body.birthYear = by; body.news = !!($("#a-news") && $("#a-news").checked);
+    }
     btn.disabled = true; aerr.hidden = true;
     post(body).then(function(){ return loadAccount(true); }).then(function(){ closeSheet(); toast(up ? "Account made. You are signed in." : "Signed in"); },
-      function(e){ btn.disabled = false; aerr.textContent = e.message; aerr.hidden = false; aerr.focus && $("#a-email").focus(); });
+      function(e){ if (e.code === "young"){ stopAge(); openYoung(); return; } btn.disabled = false; aerr.textContent = e.message; aerr.hidden = false; aerr.focus && $("#a-email").focus(); });
   }
   else if (f.id === "forgot"){
     var ferr = $("#fg-err"), fbtn = f.querySelector('button[type="submit"]'), fmail = $("#fg-email").value.trim();

@@ -5,7 +5,7 @@ const a = require("../lib/accounts"), c = require("../lib/community");
 (async () => {
   const problems = [], bad = (m) => problems.push(m);
   const refuses = async (label, fn, pattern) => { try { await fn(); bad(label + ": was allowed"); } catch (e) { if (e.code !== "invalid" || (pattern && !pattern.test(e.message))) bad(label + ": wrong refusal: " + e.message); } };
-  const make = async (email, name) => a.currentUser({ headers: { cookie: (await a.signUp({ email, password: "correct-horse-9", name, over13: true })).split(";")[0] } });
+  const make = async (email, name) => a.currentUser({ headers: { cookie: (await a.signUp({ email, password: "correct-horse-9", name, birthMonth: 1, birthYear: 1990 })).split(";")[0] } });
   const owner = await make("owner@example.test", "The Owner"), ann = await make("ann@example.test", "Ann Builder"), bob = await make("bob@example.test", "Bob Player");
   if (!(await a.isOwner(owner)) || (await a.isOwner(ann))) bad("the first account should be the owner, and only that one");
   process.env.OWNER_EMAILS = "someone@example.test, BOB@example.test"; if (!(await a.isOwner(bob)) || (await a.isOwner(ann))) bad("an email listed as an owner in the host settings should be an owner");

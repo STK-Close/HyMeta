@@ -11,7 +11,7 @@ const { query } = require("../lib/db");
     const r = await fetch(server.url + path, { method: body ? "POST" : "GET", headers: { ...(body ? { "Content-Type": "application/json" } : {}), Cookie: Object.entries(jar).map(([k, v]) => k + "=" + v).join("; ") }, body: body ? JSON.stringify(body) : undefined });
     (r.headers.getSetCookie ? r.headers.getSetCookie() : []).forEach((c) => { const [k, v] = c.split(";")[0].split("="); jar[k] = v; });
     return { status: r.status, data: await r.json().catch(() => ({})) }; }; };
-  const signUp = async (n) => { const c = client(); await c("api/login", { password: "gate-pass-1" }); await c("api/account", { op: "signup", email: n + "@example.test", password: "correct-horse-9", name: "Player " + n, over13: true }); return c; };
+  const signUp = async (n) => { const c = client(); await c("api/login", { password: "gate-pass-1" }); await c("api/account", { op: "signup", email: n + "@example.test", password: "correct-horse-9", name: "Player " + n, birthMonth: 1, birthYear: 1990 }); return c; };
   const owner = await signUp("owner"), [a, b, c, d] = [await signUp("ann"), await signUp("bob"), await signUp("cat"), await signUp("dan")];
   const guest = client(); await guest("api/login", { password: "gate-pass-1" });
   const picks = async (who = a) => { const p = (await who("api/pack?id=cozy-farmer")).data; return p.core.concat(p.spice, p.extras); };

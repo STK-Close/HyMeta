@@ -1,6 +1,7 @@
 // Everything about a member's account. GET returns who is signed in and what they have kept.
 // POST takes { op: "signup" | "login" | "logout" | "delete" | "keep" | "news" | "vote", ... }.
-const { guard, json } = require("../lib/gate");
+const { guard, json, cookies } = require("../lib/gate");
+const AGE_NOTE = "hymeta_agecheck=1; Path=/; Secure; SameSite=Lax; Max-Age=86400";
 const db = require("../lib/db");
 const accounts = require("../lib/accounts");
 const billing = require("../lib/billing");
@@ -21,6 +22,9 @@ module.exports = async (req, res) => {
     }
     if (req.method !== "POST" || !/application\/json/i.test(String(req.headers["content-type"] || ""))) return json(res, 405, { error: "method" });
     const body = req.body && typeof req.body === "object" ? req.body : {};
+    // A device just turned away by the age question is turned away again for a day, without asking
+    // the question a second time. The note holds no birth date.
+    if (body.op === "signup" && cookies(req).hymeta_agecheck) return json(res, 403, { error: "young", message: accounts.YOUNG });
     if (body.op === "signup" || body.op === "login") {
       let cookie;
       try { cookie = await (body.op === "signup" ? accounts.signUp(body) : accounts.signIn(body)); }
@@ -37,7 +41,9 @@ module.exports = async (req, res) => {
     if (body.op === "keep") { await accounts.keep(user, body); return json(res, 200, { ok: true }); }
     return json(res, 400, { error: "unknown" });
   } catch (e) {
+    if (e.code === "young") { res.setHeader("Set-Cookie", AGE_NOTE); return json(res, 403, { error: "young", message: e.message }); }
     if (e.code === "invalid") return json(res, 400, { error: "invalid", message: e.message });
+    if (e.code === "stopbilling") return json(res, 502, { error: "billing", message: "We could not stop your membership payments, so your account has not been deleted. Try again in a moment, or write to hello@luminaarthouse.com." });
     console.error("account error", e && e.message);
     return json(res, 500, { error: "server", message: "Something went wrong on our side. Try again in a moment." });
   }
