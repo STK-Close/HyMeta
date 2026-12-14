@@ -1444,7 +1444,7 @@ function openJoin(){
     '<p class="small muted">Pay by card, Apple Pay or Google Pay.</p>' +
     (member ? "" : '<p id="renew" class="renew">' + renewText("year") + "</p>") +
     '<div class="row">' + (member
-      ? (S.billing ? '<p><strong>You are already a member.</strong></p>' : '<button type="button" class="btn btn-ghost" data-action="tier" data-tier="free">Switch to the free view</button>')
+      ? (S.billing ? '<p><strong>You\'re already a member.</strong></p>' : '<button type="button" class="btn btn-ghost" data-action="tier" data-tier="free">Switch to the free view</button>')
       : '<button type="button" class="btn btn-primary" data-action="' + (S.billing ? "pay" : "gate") + '">' + (S.billing ? "Continue to payment" : "Continue") + "</button>") + "</div>" +
     '<div class="row"><button type="button" class="linkbtn" data-action="doc" data-doc="terms">Terms of use</button><button type="button" class="linkbtn" data-action="doc" data-doc="privacy">Privacy policy</button></div>' +
     (S.billing ? '<p class="small muted">You pay on a secure Stripe page. HyMeta never sees your card.</p>' : '<p class="small muted">Preview only. No payment is taken.</p>'));

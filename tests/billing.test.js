@@ -338,11 +338,29 @@ delete process.env.VERCEL_ENV; process.env.HYMETA_AUTO_REFUND = "1";
     if (vicDone.status !== 200 || vicSecond.status !== "canceled" || vicRefunds(vicSecond) !== 1) bad("a second membership paid for the same account was not cancelled and refunded once: " + vicSecond.status + ", refunds " + vicRefunds(vicSecond));
     if (vicFirst.status !== "active" || vicRefunds(vicFirst) !== 0 || (await tier(vic)) !== "member") bad("cancelling the second membership touched the first, or left the account without its membership");
     if (!errors.slice(mark).some((e) => /second membership/.test(e) && e.includes(vicSecond.id))) bad("cancelling a second membership on one account was not logged");
-    // and the same account paid for the second page while its first message had not come yet: the saved one is kept
+    // the cancelled duplicate gets no welcome email: only the membership that was kept does
+    if (server.outbox.filter((m) => m.to === "vic@example.test").length !== 1) bad("a membership cancelled as a duplicate was sent a welcome email: " + server.outbox.filter((m) => m.to === "vic@example.test").length);
     if (!S.state.calls.includes("DELETE /subscriptions/" + vicSecond.id) || S.state.calls.includes("DELETE /subscriptions/" + vicFirst.id)) bad("the wrong membership of the two was cancelled");
-    // the stayed account from the failed delete above: its second page's message now arrives, and the saved one is kept
+    // the stayed account from the failed delete above: its second page's message now arrives, and one is kept
     await client()("api/billing", umaBPaid);
-    if (umaSubA.status !== "active" || umaSubB.status !== "canceled" || refundsFor(S.state.invoices[umaSubB.latest_invoice].pi) !== 1 || (await tier(uma)) !== "member") bad("of two memberships paid in the same second, the account's own was not the one kept: " + umaSubA.status + " / " + umaSubB.status);
+    const umaKept = [umaSubA, umaSubB].filter((x) => x.status === "active"), umaDropped = [umaSubA, umaSubB].filter((x) => x.status === "canceled");
+    if (umaKept.length !== 1 || umaDropped.length !== 1 || refundsFor(S.state.invoices[umaDropped[0].latest_invoice].pi) !== 1 || (await tier(uma)) !== "member") bad("of two memberships on the account that stayed, not exactly one was kept and the other refunded: " + umaSubA.status + " / " + umaSubB.status);
+    // a tie (paid in the same second) goes by id alone, never by which one the account saved first, because that
+    // changes while two messages race. Here the account saved the one whose id comes later.
+    const zed = await signUp("zed@example.test", "Zed Player"), zedA = await sessionOf(zed, "month"), zedB = await sessionOf(zed, "year");
+    await client()("api/billing", S.pay(zedA.id));
+    S.state.n = Math.max(S.state.n, 999); // the second subscription's id now sorts first ("sub_1..." before "sub_9...")
+    const zedBPaid = S.pay(zedB.id), [zedSubA, zedSubB] = [subsOf(zedA.customer)[0], subsOf(zedA.customer)[1]];
+    zedSubB.created = zedSubA.created;
+    if (!(zedSubB.id < zedSubA.id)) bad("test setup: the second subscription's id should sort first");
+    await client()("api/billing", zedBPaid);
+    if (zedSubB.status !== "active" || zedSubA.status !== "canceled") bad("a same-second tie was broken by the account's saved subscription instead of by id: " + zedSubA.status + " / " + zedSubB.status);
+    // one being paid is kept ahead of an earlier one whose payment failed: the paid one is never refunded
+    const pia = await signUp("pia@example.test", "Pia Player"), piaA = await sessionOf(pia, "month"), piaB = await sessionOf(pia, "year");
+    S.pay(piaA.id); const piaBPaid = S.pay(piaB.id), [piaOld, piaNew] = [subsOf(piaA.customer)[0], subsOf(piaA.customer)[1]];
+    piaOld.created -= 60; piaOld.status = "past_due";
+    await client()("api/billing", piaBPaid);
+    if (piaNew.status !== "active" || refundsFor(S.state.invoices[piaNew.latest_invoice].pi) !== 0 || piaOld.status !== "canceled" || (await tier(pia)) !== "member") bad("an earlier membership whose payment failed was kept, and the paid one cancelled or refunded: " + piaOld.status + " / " + piaNew.status);
     // a membership still billed (its last payment failed) cannot be paid for again
     const xen = await signUp("xen@example.test", "Xen Player"), xenSession = await sessionOf(xen, "month");
     await client()("api/billing", S.pay(xenSession.id));
