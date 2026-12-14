@@ -358,8 +358,11 @@ delete process.env.VERCEL_ENV; process.env.HYMETA_AUTO_REFUND = "1";
     // one being paid is kept ahead of an earlier one whose payment failed: the paid one is never refunded
     const pia = await signUp("pia@example.test", "Pia Player"), piaA = await sessionOf(pia, "month"), piaB = await sessionOf(pia, "year");
     S.pay(piaA.id); const piaBPaid = S.pay(piaB.id), [piaOld, piaNew] = [subsOf(piaA.customer)[0], subsOf(piaA.customer)[1]];
-    piaOld.created -= 60; piaOld.status = "past_due";
-    await client()("api/billing", piaBPaid);
+    piaOld.created -= 60; piaOld.status = "past_due"; S.state.invoices[piaOld.latest_invoice].amount_paid = 0; // its payment failed
+    S.state.fail.refund = true; // Stripe would refuse to refund a payment that failed: it must not even be asked
+    const piaTold = await client()("api/billing", piaBPaid);
+    S.state.fail.refund = false;
+    if (piaTold.status !== 200 || piaOld.status !== "canceled" || refundsFor(S.state.invoices[piaOld.latest_invoice].pi) !== 0) bad("a duplicate whose payment failed was sent for a refund instead of only being cancelled, so it was never cancelled: " + piaTold.status + ", " + piaOld.status);
     if (piaNew.status !== "active" || refundsFor(S.state.invoices[piaNew.latest_invoice].pi) !== 0 || piaOld.status !== "canceled" || (await tier(pia)) !== "member") bad("an earlier membership whose payment failed was kept, and the paid one cancelled or refunded: " + piaOld.status + " / " + piaNew.status);
     // a membership still billed (its last payment failed) cannot be paid for again
     const xen = await signUp("xen@example.test", "Xen Player"), xenSession = await sessionOf(xen, "month");
