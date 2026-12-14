@@ -163,6 +163,30 @@ const { start } = require("../scripts/dev-server");
     if (errors.slice(mark).some((e) => /hal@example\.test/.test(e))) bad("the log line names a person's email");
     await client()("api/billing", hal.ev); await client()("api/billing", S.change(hal.sub.id));
     if (refundsFor(halPay) !== 1) bad("Stripe repeating its message refunded the same payment again");
+    // the likeliest way it happens: the page is paid, and the account is deleted before Stripe's message arrives.
+    // Deleting cancels the new subscription; the message that follows must still give the money back, once.
+    const max = await signUp("max@example.test", "Max Player"), maxSession = await sessionOf(max, "month"), maxEvent = S.pay(maxSession.id);
+    if ((await max("api/account", { op: "delete" })).status !== 200) bad("deleting an account whose payment had just gone through failed");
+    const maxSub = subsOf(maxSession.customer)[0], maxPay = S.state.invoices[maxSub.latest_invoice].pi;
+    if (maxSub.status !== "canceled") bad("deleting the account left a membership paid a moment earlier still running");
+    if ((await client()("api/billing", maxEvent)).status !== 200 || refundsFor(maxPay) !== 1) bad("a payment made just before the account was deleted was cancelled but not refunded: " + refundsFor(maxPay));
+    await client()("api/billing", maxEvent); await client()("api/billing", S.change(maxSub.id));
+    if (refundsFor(maxPay) !== 1) bad("a payment made just before the account was deleted was refunded more than once");
+    // and the narrowest way: the page is paid in the very moment deleting tries to close it
+    const ned = await signUp("ned@example.test", "Ned Player"), nedSession = await sessionOf(ned, "year");
+    S.state.paidWhileClosing = nedSession.id;
+    if ((await ned("api/account", { op: "delete" })).status !== 200) bad("deleting an account whose page was paid while it was being closed failed");
+    delete S.state.paidWhileClosing;
+    const nedSub = subsOf(nedSession.customer)[0], nedPay = S.state.invoices[nedSub.latest_invoice].pi;
+    if (nedSub.status !== "canceled") bad("a page paid while it was being closed left a membership running");
+    if ((await client()("api/billing", S.change(nedSub.id))).status !== 200 || refundsFor(nedPay) !== 1) bad("a page paid while it was being closed was not refunded once: " + refundsFor(nedPay));
+    await client()("api/billing", S.state.lastMinute);
+    if (refundsFor(nedPay) !== 1) bad("a page paid while it was being closed was refunded more than once");
+    // an ordinary member who deletes their account is not refunded (the terms of use): Stripe's messages about
+    // the membership ending change nothing
+    const evePay = S.state.invoices[eveSub.latest_invoice].pi;
+    await client()("api/billing", S.change(eveSub.id)); await client()("api/billing", S.end(eveSession.customer));
+    if (refundsFor(evePay) !== 0) bad("a member who used their membership and then deleted their account was refunded");
     // the same, told through Stripe's other message and with Stripe's newer invoices, which do not name their payment
     S.state.newInvoices = true;
     const ida = await lateFor("ida@example.test");

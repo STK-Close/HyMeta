@@ -117,9 +117,11 @@ function pretendStripe() {
       const x = st.sessions[decodeURIComponent(closing[1])];
       if (!x) return send({ error: { message: "No such checkout session" } }, 404);
       if (st.fail.expire) return send({ error: { message: "Stripe is having trouble" } }, 500);
+      if (st.paidWhileClosing === x.id) st.lastMinute = api.pay(x.id); // the member pays in the very moment the page is being closed
       if (x.status !== "open") return send({ error: { message: 'Only Checkout Sessions with a status in ["open"] can be expired. This Checkout Session has a status of ' + x.status + "." } }, 400);
       x.status = "expired"; return send(x);
     }
+    if (path.startsWith("/checkout/sessions/") && method === "GET") { const x = st.sessions[decodeURIComponent(path.slice(19))]; return x ? send(x) : send({ error: { message: "No such checkout session" } }, 404); }
     if (path === "/checkout/sessions") {
       if (st.fail.terms && body.get("consent_collection[terms_of_service]")) return send({ error: { message: "You cannot collect consent to your terms of service unless a URL is set in the Stripe Dashboard. Update your public business details to set your terms of service URL." } }, 400);
       const id = "cs_" + ++st.n; st.sessions[id] = { id, status: "open", stamp: body.get("subscription_data[metadata][hymeta_db]"), url: "https://checkout.stripe.test/pay/" + id, customer: body.get("customer"), client_reference_id: body.get("client_reference_id"), price: body.get("line_items[0][price]"), mode: body.get("mode"), success_url: body.get("success_url"),
@@ -154,13 +156,13 @@ function pretendStripe() {
     return send({ error: { message: "Unknown route " + path } }, 404);
   };
   const event = (type, object) => { const e = { id: "evt_" + ++st.n, object: "event", type, data: { object } }; st.events[e.id] = e; return e; };
-  return {
+  const api = {
     state: st,
     // what Stripe does when a member finishes paying: starts the subscription and tells HyMeta
     // (a checkout page that was closed or already used cannot be paid)
     pay(sessionId) { const s = st.sessions[sessionId], price = st.prices.find((p) => p.id === s.price) || {};
       if (s.status !== "open") throw new Error("this checkout page is " + s.status + " and cannot be paid");
-      s.status = "complete";
+      s.status = "complete"; s.subscription = "sub_" + (st.n + 3);
       const inv = { id: "in_" + ++st.n, amount_paid: price.unit_amount || 0, pi: "pi_" + ++st.n }; st.invoices[inv.id] = inv;
       const sub = { id: "sub_" + ++st.n, customer: s.customer, status: "active", latest_invoice: inv.id, metadata: s.stamp ? { hymeta_db: s.stamp } : {}, items: { data: [{ price: { id: price.id, lookup_key: price.lookup_key, unit_amount: price.unit_amount, recurring: { interval: price.interval } } }] } }; st.subs[sub.id] = sub; return event("checkout.session.completed", { mode: "subscription", subscription: sub.id, customer: s.customer, client_reference_id: s.client_reference_id }); },
     // what Stripe does when a membership ends
@@ -168,6 +170,7 @@ function pretendStripe() {
     // Stripe's message that a subscription changed (for example a payment failed and it is now past due)
     change(subId, status) { const sub = st.subs[subId]; if (status) sub.status = status; return event("customer.subscription.updated", { id: sub.id, customer: sub.customer }); },
   };
+  return api;
 }
 
 // A pretend email service. Nothing is ever sent: every message lands in `outbox` for the tests to read.
