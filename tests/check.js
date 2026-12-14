@@ -25,6 +25,36 @@ async function signIn(p, bad) {
   await p.fill("#pw", PASSWORD); await p.click('button[type="submit"]'); await p.waitForSelector("#view .page");
 }
 
+// A sheet on the smallest phones (320px wide): the sheet stays on screen, nothing inside it runs past its
+// edge or scrolls sideways, and every drop-down is wide enough to show its longest choice in full.
+// Narrows the screen, looks, takes a picture if asked, and puts the screen back.
+async function smallPhone(p, bad, audit, what, shot) {
+  const was = p.viewportSize();
+  await p.setViewportSize({ width: 320, height: was.height }); await p.waitForTimeout(150);
+  const found = await p.evaluate(() => {
+    const res = [], sh = document.querySelector("dialog[open] .sheet"); if (!sh) return ["no sheet is open"];
+    const box = document.querySelector("dialog[open]").getBoundingClientRect();
+    if (box.left < -1 || box.right > innerWidth + 1) res.push(`the sheet runs off the screen (${Math.round(box.left)} to ${Math.round(box.right)} of ${innerWidth})`);
+    if (sh.scrollWidth > sh.clientWidth + 1) res.push("the sheet scrolls sideways");
+    for (const el of sh.querySelectorAll("*")) {
+      const cs = getComputedStyle(el), r = el.getBoundingClientRect(); if (!r.width || !r.height || cs.visibility === "hidden" || el.closest(".sr") || el.closest("svg")) continue;
+      if (r.right > box.right + 1 || r.left < box.left - 1) res.push(`runs past the edge of the sheet (${Math.round(r.left)} to ${Math.round(r.right)}, sheet ends at ${Math.round(box.right)}): ${el.tagName} ${(el.textContent.trim() || el.id).slice(0, 24)}`);
+    }
+    const pen = document.createElement("canvas").getContext("2d");
+    for (const el of sh.querySelectorAll("select")) {
+      const cs = getComputedStyle(el); pen.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const longest = [...el.options].map((o) => [pen.measureText(o.textContent).width, o.textContent]).sort((x, y) => y[0] - x[0])[0];
+      const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 20; // 20px for the arrow
+      if (room < longest[0]) res.push(`the ${el.id} box is too narrow to show "${longest[1]}" (room for ${Math.round(room)}px of ${Math.round(longest[0])}px)`);
+    }
+    return res;
+  });
+  found.forEach((m) => bad(`${what} on a very small phone: ${m}`));
+  await audit(what + " on a very small phone");
+  if (shot) await p.screenshot({ path: shot });
+  await p.setViewportSize(was); await p.waitForTimeout(150);
+}
+
 // The renewal terms beside the pay button: in full, matched to the plan chosen, normal size, full contrast.
 const RENEW = { year: "Renews automatically at $24.99 every year until you cancel. Cancel any time under You, Membership. You keep access until the end of the time you paid for.",
   month: "Renews automatically at $3.99 every month until you cancel. Cancel any time under You, Membership. You keep access until the end of the time you paid for." };
@@ -275,6 +305,7 @@ function makeAudit(p, bad) {
     for (const need of ["$3.99", "$24.99", "Renews automatically", "Apple Pay", "Terms of use", "Privacy policy"]) if (!joinText.includes(need)) bad("membership sheet is missing: " + need);
     await checkRenewal(p, bad);
     await audit("membership sheet");
+    if (name === "phone") await smallPhone(p, bad, audit, "membership sheet", out && `${out}/${tag}-320-join.png`);
     await p.click('[data-action="gate"]'); await audit("gate");
     await p.fill("#gate-in", "1"); await p.click('#gate button[type="submit"]');
     if (await p.locator("#gate-err").isHidden()) bad("gate accepted a wrong answer");
@@ -632,6 +663,7 @@ function makeAudit(p, bad) {
       await go("you"); await p.waitForSelector("#f-acct");
       await p.click("#f-acct > summary"); await p.click('[data-action="signup"]');
       await audit("make an account");
+      if (w < 500) await smallPhone(p, bad, audit, "make an account, date of birth", out && `${out}/${tag}-320-signup.png`);
       // the age question: birth month and year with nothing chosen at first, and no age named on the form
       if ((await p.inputValue("#a-month")) !== "" || (await p.inputValue("#a-year")) !== "") bad("the birth month or year starts with an answer already chosen");
       if (await p.locator("#a-age").count()) bad("the old 'I am 13 or older' tick box is still on the form");
@@ -920,6 +952,7 @@ function makeAudit(p, bad) {
       await p.goto(url + "#pack-dungeon-gremlin"); await p.waitForSelector('.actions [data-action="join"]');
       if (await count(".mod")) bad("a free account sees a members-only playpack");
       await p.click('.actions [data-action="join"]'); await audit("membership sheet, payments on");
+      if (w < 500) await smallPhone(p, bad, audit, "membership sheet, payments on", out && `${out}/${tag}-320-join.png`);
       const sheetText = await p.textContent("#sheet");
       for (const need of ["$3.99", "$24.99", "Renews automatically", "Apple Pay", "secure Stripe page"]) if (!sheetText.includes(need)) bad("membership sheet is missing: " + need);
       await checkRenewal(p, bad);
@@ -936,12 +969,31 @@ function makeAudit(p, bad) {
       await p.goto(url + "?paid=1#pack-dungeon-gremlin"); await p.waitForSelector(".mod");
       if (/paid=1/.test(p.url())) bad("the address still carries the payment marker after returning");
       await p.goto(url + "#you"); await p.waitForSelector("#f-mem"); await p.click("#f-mem > summary"); await p.waitForSelector("#mem-on"); await audit("member, payments on");
+      // a paying member who asks to delete the account is told first, in plain words, what they lose
+      await p.click("#f-acct > summary"); await p.click('[data-action="delacct"]'); await p.waitForSelector("#del-warn");
+      const warn = (await p.textContent("#sheet")).replace(/\s+/g, " ");
+      for (const need of ["You are a paying member", "ends your membership at once", "time you have already paid for", "will not get a refund", "cancel under You, Membership instead"]) if (!warn.includes(need)) bad("deleting as a paying member does not warn: \"" + need + "\". It says: " + warn.slice(0, 300));
+      if (/\u2014/.test(warn)) bad("the delete warning uses a long dash");
+      await audit("delete account warning, paying member"); if (out) await p.screenshot({ path: `${out}/${tag}-delete-warning.png` });
+      if (w < 500) await smallPhone(p, bad, audit, "delete account warning", out && `${out}/${tag}-320-delete-warning.png`);
+      await p.click('#sheet [data-action="close"]:has-text("Keep my account")');
+      if (!(await (await ctx.request.get(url + "api/account")).json()).user || server.stripe.state.calls.some((c) => /^DELETE /.test(c) && c.includes(Object.values(server.stripe.state.subs).find((x) => x.customer === server.stripe.state.sessions[sessionId].customer).id))) bad("choosing to keep the account deleted it or cancelled the membership");
       await p.click('[data-action="portal"]'); await p.waitForURL("https://billing.stripe.test/**");
       // the membership ends: locked again
       const customer = server.stripe.state.sessions[sessionId].customer;
       await ctx.request.post(url + "api/billing", { data: server.stripe.end(customer) });
       await p.goto(url + "#pack-dungeon-gremlin"); await p.waitForSelector('.actions [data-action="join"]');
       if (await count(".mod")) bad("a cancelled membership still opens members-only playpacks");
+      // no longer paying: no warning sheet, the usual two taps. Then paying again, and this time deleting for real
+      await p.goto(url + "#you"); await p.waitForSelector("#f-acct"); await p.click("#f-acct > summary"); await p.click('[data-action="delacct"]'); await p.waitForTimeout(200);
+      if (await count("#del-warn")) bad("the paying member's warning is shown to an account that is not paying");
+      const second = (await (await ctx.request.post(url + "api/billing", { data: { op: "checkout", plan: "month" } })).json()).url.split("/").pop();
+      await ctx.request.post(url + "api/billing", { data: server.stripe.pay(second) });
+      await p.goto(url + "?paid=1#you"); await p.waitForSelector("#f-acct"); await p.click("#f-mem > summary"); await p.waitForSelector("#mem-on");
+      await p.click("#f-acct > summary"); await p.click('[data-action="delacct"]'); await p.waitForSelector("#del-warn");
+      await p.click('[data-action="delacctgo"]'); await p.waitForSelector('[data-action="signup"]');
+      if ((await (await ctx.request.get(url + "api/account")).json()).user) bad("confirming the warning did not delete the account");
+      if (Object.values(server.stripe.state.subs).some((x) => x.customer === customer && x.status !== "canceled")) bad("deleting a paying member's account from the warning left the membership billing");
     } catch (e) { bad("stopped early, a step could not be done: " + e.message.split("\n").slice(0, 4).join(" ").replace(/\s+/g, " ").slice(0, 260)); }
     await ctx.close();
   }

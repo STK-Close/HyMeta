@@ -1,7 +1,8 @@
 // Checks membership payments end to end against a pretend Stripe: paying, the members-only wall,
 // cancelling, and that a made-up "you paid" message is refused. Also: the checkout asks the member to agree
 // to the terms with the renewal terms beside the box, a welcome email follows payment, and deleting an
-// account cancels its membership in Stripe first (and deletes nothing if Stripe cannot cancel it).
+// account cancels its membership in Stripe first (and deletes nothing if Stripe cannot cancel it), closes any
+// checkout page left open, and a payment that still arrives for an account that is gone is cancelled and refunded.
 // Run: node tests/billing.test.js
 const { start } = require("../scripts/dev-server");
 (async () => {
@@ -128,6 +129,89 @@ const { start } = require("../scripts/dev-server");
     // an account that never paid is deleted without asking Stripe anything
     const calls = S.state.calls.length, fay = await signUp("fay@example.test", "Fay Player");
     if ((await fay("api/account", { op: "delete" })).status !== 200 || S.state.calls.length !== calls) bad("deleting an account that never paid failed or called Stripe");
+
+    // ----- a checkout page left open is closed when the account is deleted, so it can never be paid afterwards -----
+    const sessionOf = async (c, plan) => S.state.sessions[(await c("api/billing", { op: "checkout", plan })).data.url.split("/").pop()];
+    const subsOf = (customer) => Object.values(S.state.subs).filter((x) => x.customer === customer);
+    const gus = await signUp("gus@example.test", "Gus Player");
+    const gusOpen = [await sessionOf(gus, "month"), await sessionOf(gus, "year"), await sessionOf(gus, "year")];
+    S.state.pageSize = 2; // Stripe hands lists over a page at a time: every page must be read
+    S.state.fail.expire = true; // Stripe cannot close the page: nothing is deleted
+    if ((await gus("api/account", { op: "delete" })).status === 200 || !(await gus("api/account")).data.user) bad("the account was deleted although its open checkout page could not be closed");
+    S.state.fail.expire = false;
+    if ((await gus("api/account", { op: "delete" })).status !== 200) bad("deleting an account with an open checkout page failed");
+    delete S.state.pageSize;
+    if (gusOpen.some((x) => x.status !== "expired")) bad("deleting the account left a checkout page open, so it could still be paid: " + gusOpen.map((x) => x.status).join(", "));
+    let paidAfter = false; try { S.pay(gusOpen[0].id); paidAfter = true; } catch (e) {}
+    if (paidAfter) bad("a checkout page could still be paid after its account was deleted");
+
+    // ----- a payment that slips through anyway (paid in the moment the account was deleted): cancelled, refunded, logged -----
+    const lateFor = async (email) => { const c = await signUp(email, "Late Payer"), x = await sessionOf(c, "year"); await c("api/account", { op: "delete" }); x.status = "open"; // the payment was already on its way
+      const ev = S.pay(x.id); return { ev, sub: subsOf(x.customer)[0] }; };
+    const hal = await lateFor("hal@example.test");
+    S.state.fail.refund = true; // the refund fails: Stripe is told to send its message again
+    const tryOne = await client()("api/billing", hal.ev);
+    if (tryOne.status === 200) bad("a refund that failed was reported to Stripe as done, so it would never be tried again");
+    S.state.fail.refund = false;
+    let mark = errors.length;
+    const tryTwo = await client()("api/billing", hal.ev);
+    const halPay = S.state.invoices[hal.sub.latest_invoice].pi, refundsFor = (pi) => S.state.refunds.filter((r) => r.payment_intent === pi).length;
+    if (tryTwo.status !== 200) bad("Stripe's message about a payment with no account was refused: " + tryTwo.status);
+    if (hal.sub.status !== "canceled") bad("a membership paid for an account that no longer exists is still running: " + hal.sub.status);
+    if (refundsFor(halPay) !== 1) bad("a payment for an account that no longer exists was not refunded once: " + refundsFor(halPay));
+    if (!errors.slice(mark).some((e) => /no account/.test(e) && e.includes(hal.sub.id))) bad("cancelling and refunding a membership with no account was not logged");
+    if (errors.slice(mark).some((e) => /hal@example\.test/.test(e))) bad("the log line names a person's email");
+    await client()("api/billing", hal.ev); await client()("api/billing", S.change(hal.sub.id));
+    if (refundsFor(halPay) !== 1) bad("Stripe repeating its message refunded the same payment again");
+    // the same, told through Stripe's other message and with Stripe's newer invoices, which do not name their payment
+    S.state.newInvoices = true;
+    const ida = await lateFor("ida@example.test");
+    if ((await client()("api/billing", S.change(ida.sub.id))).status !== 200 || ida.sub.status !== "canceled" || refundsFor(S.state.invoices[ida.sub.latest_invoice].pi) !== 1) bad("a membership with no account, told by a subscription message with newer invoices, was not cancelled and refunded once");
+    S.state.newInvoices = false;
+    // never touched: subscriptions this copy of HyMeta did not start (something else sold on the same Stripe account,
+    // or another copy of the site with its own database), and a real member's subscription
+    const stranger = (id, metadata) => { const inv = { id: "in_" + id, amount_paid: 999, pi: "pi_" + id }; S.state.invoices[inv.id] = inv; return (S.state.subs[id] = { id, customer: "cus_" + id, status: "active", latest_invoice: inv.id, metadata, items: { data: [{ price: { lookup_key: "hymeta_yearly", recurring: { interval: "year" } } }] } }); };
+    const other = stranger("sub_other_product", {}), copy = stranger("sub_other_copy", { hymeta_db: "another-database" });
+    for (const x of [other, copy]) if ((await client()("api/billing", S.change(x.id))).status !== 200 || x.status !== "active" || refundsFor("pi_" + x.id)) bad("a subscription HyMeta did not start was cancelled or refunded: " + x.id);
+
+    // ----- deleting cancels every subscription on the customer, whatever state it is in -----
+    const ivy = await signUp("ivy@example.test", "Ivy Player"), ivySession = await sessionOf(ivy, "month");
+    await client()("api/billing", S.pay(ivySession.id));
+    const more = (id, status) => (S.state.subs[id] = { id, customer: ivySession.customer, status, metadata: {}, items: { data: [] } });
+    const extra = [more("sub_ivy_second", "active"), more("sub_ivy_pastdue", "past_due"), more("sub_ivy_paused", "paused"), more("sub_ivy_unpaid", "unpaid")], old = more("sub_ivy_old", "canceled");
+    const before2 = S.state.calls.length;
+    if ((await ivy("api/account", { op: "delete" })).status !== 200) bad("deleting an account with several subscriptions failed");
+    for (const x of subsOf(ivySession.customer)) if (x.status !== "canceled") bad("deleting the account left a subscription running: " + x.id + " " + x.status);
+    for (const x of extra) if (!S.state.calls.slice(before2).includes("DELETE /subscriptions/" + x.id)) bad("a second subscription on the same customer was not cancelled: " + x.id);
+    if (S.state.calls.slice(before2).includes("DELETE /subscriptions/" + old.id)) bad("a subscription that had already ended was cancelled again");
+    // a member whose payment failed: HyMeta holds no subscription id for them any more, yet Stripe is still billing
+    const jon = await signUp("jon@example.test", "Jon Player"), jonSession = await sessionOf(jon, "month");
+    await client()("api/billing", S.pay(jonSession.id));
+    const jonSub = subsOf(jonSession.customer)[0];
+    await client()("api/billing", S.change(jonSub.id, "past_due"));
+    if ((await tier(jon)) !== "free") bad("a failed payment did not switch membership off");
+    if ((await jon("api/account", { op: "delete" })).status !== 200 || jonSub.status !== "canceled") bad("deleting an account whose payment had failed left its subscription in Stripe: " + jonSub.status);
+
+    // ----- the email service is down when the welcome email is due: membership still switches on, and the email follows later -----
+    const kit = await signUp("kit@example.test", "Kit Player"), kitPaid = S.pay((await sessionOf(kit, "year")).id);
+    server.mail.refuse = true; mark = errors.length;
+    const kitDone = await client()("api/billing", kitPaid);
+    if (kitDone.status !== 200 || (await tier(kit)) !== "member") bad("the welcome email failing blocked Stripe's message or the membership: " + kitDone.status);
+    if (server.outbox.some((m) => m.to === "kit@example.test")) bad("a welcome email was counted as sent although the email service refused it");
+    if (!errors.slice(mark).some((e) => /welcome email not sent/.test(e))) bad("a welcome email that failed was not logged");
+    const daily = () => fetch(server.url + "api/mail").then((r) => r.json());
+    await daily(); // still down: nothing sent, still waiting
+    server.mail.refuse = false;
+    const kitMail = () => server.outbox.filter((m) => m.to === "kit@example.test");
+    const ran = await daily();
+    if (kitMail().length !== 1 || !kitMail()[0].text.includes("$24.99 every year")) bad("the daily email run did not send the welcome email that had failed: sent " + kitMail().length + ", run said " + JSON.stringify(ran));
+    await daily(); await client()("api/billing", kitPaid);
+    if (kitMail().length !== 1) bad("the welcome email was sent more than once: " + kitMail().length);
+    // a welcome that failed for a member who has since left is dropped, not sent
+    const lee = await signUp("lee@example.test", "Lee Player"), leePaid = S.pay((await sessionOf(lee, "month")).id);
+    server.mail.refuse = true; await client()("api/billing", leePaid); server.mail.refuse = false;
+    await lee("api/account", { op: "delete" }); await daily(); await daily();
+    if (server.outbox.some((m) => m.to === "lee@example.test")) bad("a welcome email was sent to an account that had been deleted");
   }
   if ((await client()("api/billing", { op: "checkout", plan: "year" })).status !== 401) bad("checkout was open to a visitor who is not signed in to the site");
   server.close(); console.error = realError;

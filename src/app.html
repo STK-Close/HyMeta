@@ -1650,9 +1650,18 @@ document.addEventListener("click", function(e){
   }
   else if (a === "unblock" && serverMode()) cpost({ op:"unblock", author:b.getAttribute("data-by") }).then(function(){ toast("Member unblocked"); return loadCommunity(); }, function(e){ toast(e.message); });
   else if (a === "unblock"){ S.blocked = S.blocked.filter(function(x){ return x !== b.getAttribute("data-by"); }); store.set("blocked", S.blocked); render(false); toast("Member unblocked"); }
-  else if (a === "delacct" && S.user){
-    if (!twoTap(b, "Tap again to delete everything")) return;
-    post({ op:"delete" }).then(function(){ forgetLocal(); render(false); toast("Your account and everything in it has been deleted"); },
+  // A paying member is told first, in plain words, what deleting costs them (the same as the terms of use say):
+  // the membership and the time already paid for end at once, with no refund. Everyone else gets the usual two taps.
+  else if (a === "delacct" && S.user && S.billing && S.tier === "member" && !S.user.owner){
+    openSheet("Delete your account?",
+      '<p id="del-warn"><strong>You are a paying member.</strong> Deleting your account ends your membership at once, along with any time you have already paid for. You will not get a refund.</p>' +
+      '<p class="muted">To keep the time you paid for, cancel under You, Membership instead. Then delete your account when that time runs out.</p>' +
+      '<div class="row"><button type="button" class="btn btn-ghost" data-action="close">Keep my account</button><button type="button" class="btn btn-danger" data-action="delacctgo">Delete everything now</button></div>');
+  }
+  else if ((a === "delacct" || a === "delacctgo") && S.user){
+    if (a === "delacct" && !twoTap(b, "Tap again to delete everything")) return;
+    if (a === "delacctgo") b.disabled = true;
+    post({ op:"delete" }).then(function(){ if (a === "delacctgo") closeSheet(); forgetLocal(); render(false); toast("Your account and everything in it has been deleted"); },
       function(e){ openSheet("Your account was not deleted", '<p id="del-err" role="alert">' + esc(e.message) + '</p><div><button type="button" class="btn btn-ghost" data-action="close">OK</button></div>'); });
   }
   else if (a === "delacct"){ if (!twoTap(b, "Tap again to delete everything")) return; b.removeAttribute("data-armed"); b.innerHTML = b.getAttribute("data-label"); toast("In the real app this deletes your account and all its data"); }

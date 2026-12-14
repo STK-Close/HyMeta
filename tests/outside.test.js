@@ -36,11 +36,31 @@ const root = path.join(__dirname, "..");
   const huge = await get("api/mods?pic=" + encodeURIComponent("/pretend/huge.png"));
   if (!huge.broke && huge.body.length > require("../api/mods").PIC_MAX) bad("a picture over the size cap was passed on whole (" + huge.body.length + " bytes)");
   const before = pictureCalls.length;
-  for (const p of ["https://evil.example/x.png", "//evil.example/x.png", "@evil.example/x.png", "/../secret.png", "/a/%2e%2e/b.png", "/x.png?y=1", "/x.png#y", "", "/" + "a".repeat(400) + ".png", "\\\\evil.example\\x.png"]) {
+  for (const p of ["https://evil.example/x.png", "//evil.example/x.png", "@evil.example/x.png", "/../secret.png", "/a/%2e%2e/b.png", "/x.png?y=1", "/x.png#y", "", "/" + "a".repeat(400) + ".png", "\\\\evil.example\\x.png",
+    "/a/%2E%2E/b.png", "/a%2fb.png", "/a%5Cb.png", "/a\\b.png", "/a/./b.png", "/a b/../c [1].png", "/a/%00.png", "/a/%zz.png", "/a/b.png/", "/a/\n.png"]) {
     const r = await get("api/mods?pic=" + encodeURIComponent(p));
     if (r.status !== 400) bad("the picture route accepted an odd address: " + JSON.stringify(p) + " (" + r.status + ")");
   }
   if (pictureCalls.length !== before) bad("an odd address still made a request to the picture host");
+  // a picture whose name holds spaces or brackets comes through, written either way, and is asked for properly encoded
+  for (const p of ["/pretend/My Mod [1] (new).png", "/pretend/My%20Mod%20%5B1%5D%20(new).png"]) {
+    const r = await get("api/mods?pic=" + encodeURIComponent(p)), asked = (pictureCalls[pictureCalls.length - 1] || {}).path;
+    if (r.status !== 200 || r.body.slice(1, 4).toString() !== "PNG") bad("a picture with spaces or brackets in its name did not come through: " + JSON.stringify(p) + " (" + r.status + ")");
+    else if (asked !== "/pretend/My%20Mod%20%5B1%5D%20(new).png") bad("a picture with spaces or brackets was asked for under the wrong name: " + asked);
+  }
+  // other sites cannot show HyMeta's pictures through this route: a request that says it comes from another site is refused
+  const pic = "api/mods?pic=" + encodeURIComponent("/pretend/1001.png"), here = server.url.replace(/\/$/, ""), asked = pictureCalls.length;
+  for (const [what, headers] of [["another site (Sec-Fetch-Site)", { "Sec-Fetch-Site": "cross-site" }], ["a sister site (Sec-Fetch-Site)", { "Sec-Fetch-Site": "same-site" }], ["an address typed elsewhere (Sec-Fetch-Site)", { "Sec-Fetch-Site": "none" }],
+    ["another site (Origin)", { Origin: "https://evil.example" }], ["a hidden origin", { Origin: "null" }], ["another site (Referer)", { Referer: "https://evil.example/page.html" }],
+    ["a look-alike address (Referer)", { Referer: here + ".evil.example/" }], ["another site, with a same-site claim beside it", { "Sec-Fetch-Site": "same-origin", Origin: "https://evil.example" }]]) {
+    const r = await get(pic, { headers });
+    if (r.status !== 403 || r.body.length) bad("the picture route served a picture to " + what + " (" + r.status + ")");
+  }
+  if (pictureCalls.length !== asked) bad("a request from another site still made a request to the picture host");
+  for (const [what, headers] of [["HyMeta's own page", { "Sec-Fetch-Site": "same-origin", Referer: here + "/" }], ["HyMeta's own page (Origin)", { Origin: here }]]) {
+    const r = await get(pic, { headers });
+    if (r.status !== 200) bad("the picture route refused " + what + " (" + r.status + ")");
+  }
   const page = require("../lib/page");
   if (!/function picUrl/.test(page) || /logo:safeUrl\(m\.logo/.test(page)) bad("the app still points its mod pictures straight at CurseForge");
 

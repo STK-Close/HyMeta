@@ -3,7 +3,8 @@
 //   GET  ?reset=<secret>   the page for choosing a new password
 //   GET  ?unsub=<secret>   the page for stopping the weekly email
 //   GET  ?poll             the running totals of the weekly vote (counts only)
-//   GET  (nothing)         the daily run. Safe for anyone to call: nobody is ever sent an issue twice.
+//   GET  (nothing)         the daily run: the weekly email, and any welcome email that failed when a member paid.
+//                          Safe for anyone to call: nobody is ever sent the same email twice.
 //   POST { op: "forgot" | "reset" | "unsub" | "test", ... }
 const { json, query } = require("../lib/gate");
 const db = require("../lib/db"), accounts = require("../lib/accounts"), mail = require("../lib/mail"), news = require("../lib/news");
@@ -56,8 +57,10 @@ module.exports = async (req, res) => {
       // the running totals of the weekly vote, for the weekly run to read. Only counts, never who voted.
       if (q.has("poll")) { const poll = require("../lib/catalog").poll, t = poll && db.enabled() ? await accounts.tally(poll, null) : null;
         return json(res, 200, { poll: poll ? poll.id : null, week: poll ? poll.week : null, ideas: poll ? poll.ideas.map((i) => ({ id: i.id, name: i.name, votes: t ? t.counts[i.id] : 0 })) : [] }); }
+      // welcome emails that could not be sent when a member paid go first; trouble there never stops the weekly email
+      const welcomes = await require("../lib/billing").retryWelcomes(site).catch((e) => { console.error("welcome retry failed", e && e.message); return 0; });
       const done = await news.sendBatch(site);
-      return json(res, 200, { ok: true, on: done.on, sent: done.sent, left: done.left });
+      return json(res, 200, { ok: true, on: done.on, sent: done.sent, left: done.left, welcomes });
     }
     if (req.method !== "POST") return json(res, 405, { error: "method" });
     if (!db.enabled()) return json(res, 400, { error: "off", message: "Accounts are not switched on." });
