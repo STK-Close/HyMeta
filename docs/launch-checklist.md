@@ -12,6 +12,10 @@ password away: strangers see the front door, tap "Come in", and are in. Tick the
       live site (the host's `VERCEL_ENV` is `production`); everywhere else it leaves the membership alone and logs
       "not the live one". A copy hosted somewhere else can be allowed with `HYMETA_AUTO_REFUND=1`: set that on the
       live site only, never on a preview.
+- [ ] In Vercel, under Settings, Environment Variables, "Automatically expose System Environment Variables" must
+      stay on, so the live site knows it is the live one (`VERCEL_ENV`). If it is ever turned off, set
+      `HYMETA_AUTO_REFUND` = `1` for Production only. Otherwise a payment with no account (or a second membership
+      paid on one account) is only logged: it is not cancelled or refunded.
 - [ ] A lawyer reads the privacy policy, the terms, the community rules and the 13-and-up rule.
 - [ ] An accountant says where sales tax applies to memberships. Stripe Tax can then be switched on.
 - [ ] A support email address, added to the Help and contact page.

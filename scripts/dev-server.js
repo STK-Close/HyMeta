@@ -94,6 +94,7 @@ function pretendStripe() {
   // `newInvoices` answers the way Stripe's newer versions do: an invoice no longer names its payment,
   // which is found in a separate list instead, after an earlier try at paying that did not go through.
   // `slowCustomers` makes creating a customer take a moment, so two checkouts at once really overlap.
+  // `beforeCancel` is called once, before the next cancel is carried out (or refused), to deliver a message first.
   // `onCancel` is called while a subscription is being cancelled, to deliver one of Stripe's messages at once.
   const st = { prices: [], customers: [], sessions: {}, subs: {}, events: {}, invoices: {}, refunds: [], webhooks: [], portalReady: false, n: 0, calls: [], fail: {}, newInvoices: false };
   const inner = global.fetch;
@@ -136,6 +137,7 @@ function pretendStripe() {
     if (path.startsWith("/subscriptions/")) {
       const x = st.subs[decodeURIComponent(path.slice(15))];
       if (!x) return send({ error: { message: "No such subscription" } }, 404);
+      if (method === "DELETE" && st.beforeCancel) { const f = st.beforeCancel; delete st.beforeCancel; await f(x); }
       if (method === "DELETE") { if (st.fail.cancel) return send({ error: { message: "Stripe is having trouble" } }, 500); x.status = "canceled"; if (st.onCancel) await st.onCancel(x); }
       return send(x);
     }

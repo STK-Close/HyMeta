@@ -5,6 +5,8 @@
 // checkout page left open, and a payment that still arrives for an account that is gone is cancelled and refunded.
 // Also: two checkouts at once share one Stripe customer, refunds are only for payments made minutes ago for an
 // account already gone, and cancelling and refunding on its own happens on the live site only.
+// Also: notes left during a delete act only once the account is gone, and two memberships on one account
+// (two tabs) keep the earliest and refund the newer, with membership counted from every running subscription.
 // Run: node tests/billing.test.js
 const { start } = require("../scripts/dev-server");
 const realError = console.error; // kept out here so a crash can always be printed
@@ -307,6 +309,55 @@ delete process.env.VERCEL_ENV; process.env.HYMETA_AUTO_REFUND = "1";
 
     // ----- newer invoices list a try at paying that failed before the one that went through: only the paid one is refunded -----
     if (refundsFor(S.state.invoices[ida.sub.latest_invoice].pi + "_failed") !== 0 || S.state.refunds.some((r) => /_failed$/.test(r.payment_intent))) bad("a payment that never went through was refunded");
+
+    // ----- while an account is being deleted, its notes change nothing until the account is really gone -----
+    // a second page paid minutes ago (a "retry" note): Stripe's message about it arrives mid-delete, then Stripe
+    // refuses a cancel, so the account stays. That payment must not have been cancelled or refunded.
+    const uma = await signUp("uma@example.test", "Uma Player"), umaA = await sessionOf(uma, "month"), umaB = await sessionOf(uma, "year");
+    await client()("api/billing", S.pay(umaA.id));
+    const umaBPaid = S.pay(umaB.id), umaSubA = subsOf(umaA.customer).find((x) => x.status === "active"), umaSubB = subsOf(umaA.customer).find((x) => x !== umaSubA);
+    S.state.beforeCancel = async () => { await client()("api/billing", S.change(umaSubB.id)); S.state.fail.cancel = true; };
+    if ((await uma("api/account", { op: "delete" })).status === 200) bad("the account was deleted although Stripe refused a cancel");
+    S.state.fail.cancel = false; delete S.state.beforeCancel;
+    if (!(await uma("api/account")).data.user || umaSubB.status !== "active" || refundsFor(S.state.invoices[umaSubB.latest_invoice].pi) !== 0) bad("a message during a delete that then failed cancelled or refunded the payment of an account that stayed: " + umaSubB.status + ", refunds " + refundsFor(S.state.invoices[umaSubB.latest_invoice].pi));
+    // a live member's own update arriving mid-delete (a "done" note) is applied, not skipped: here a failed payment
+    const wes = await signUp("wes@example.test", "Wes Player"), wesSession = await sessionOf(wes, "month");
+    await client()("api/billing", S.pay(wesSession.id));
+    S.state.beforeCancel = async (x) => { x.status = "past_due"; await client()("api/billing", S.change(x.id)); S.state.fail.cancel = true; };
+    if ((await wes("api/account", { op: "delete" })).status === 200) bad("Wes's account was deleted although Stripe refused to cancel");
+    S.state.fail.cancel = false; delete S.state.beforeCancel;
+    if ((await tier(wes)) !== "free") bad("a live member's update that arrived during a delete was skipped, so their membership status went stale");
+
+    // ----- two pages paid for one account (two tabs): the earliest is kept, the newer is cancelled and refunded -----
+    const vic = await signUp("vic@example.test", "Vic Player"), vicA = await sessionOf(vic, "month"), vicB = await sessionOf(vic, "year");
+    const vicAPaid = S.pay(vicA.id), vicBPaid = S.pay(vicB.id), vicSubs = subsOf(vicA.customer), vicFirst = vicSubs[0], vicSecond = vicSubs[1];
+    vicSecond.created += 5;
+    mark = errors.length; await client()("api/billing", vicAPaid); // both pages are paid already, so this first message may catch it
+    const vicDone = await client()("api/billing", vicBPaid); await client()("api/billing", vicBPaid);
+    const vicRefunds = (x) => refundsFor(S.state.invoices[x.latest_invoice].pi);
+    if (vicDone.status !== 200 || vicSecond.status !== "canceled" || vicRefunds(vicSecond) !== 1) bad("a second membership paid for the same account was not cancelled and refunded once: " + vicSecond.status + ", refunds " + vicRefunds(vicSecond));
+    if (vicFirst.status !== "active" || vicRefunds(vicFirst) !== 0 || (await tier(vic)) !== "member") bad("cancelling the second membership touched the first, or left the account without its membership");
+    if (!errors.slice(mark).some((e) => /second membership/.test(e) && e.includes(vicSecond.id))) bad("cancelling a second membership on one account was not logged");
+    // and the same account paid for the second page while its first message had not come yet: the saved one is kept
+    if (!S.state.calls.includes("DELETE /subscriptions/" + vicSecond.id) || S.state.calls.includes("DELETE /subscriptions/" + vicFirst.id)) bad("the wrong membership of the two was cancelled");
+    // the stayed account from the failed delete above: its second page's message now arrives, and the saved one is kept
+    await client()("api/billing", umaBPaid);
+    if (umaSubA.status !== "active" || umaSubB.status !== "canceled" || refundsFor(S.state.invoices[umaSubB.latest_invoice].pi) !== 1 || (await tier(uma)) !== "member") bad("of two memberships paid in the same second, the account's own was not the one kept: " + umaSubA.status + " / " + umaSubB.status);
+    // a membership still billed (its last payment failed) cannot be paid for again
+    const xen = await signUp("xen@example.test", "Xen Player"), xenSession = await sessionOf(xen, "month");
+    await client()("api/billing", S.pay(xenSession.id));
+    await client()("api/billing", S.change(subsOf(xenSession.customer)[0].id, "past_due"));
+    const pages = S.state.calls.filter((c) => c === "POST /checkout/sessions").length, xenAgain = await xen("api/billing", { op: "checkout", plan: "year" });
+    if (xenAgain.status !== 400 || !/You're already a member/.test(xenAgain.data.message || "") || S.state.calls.filter((c) => c === "POST /checkout/sessions").length !== pages) bad("an account whose membership is still billed was let through to pay again: " + xenAgain.status + " " + xenAgain.data.message);
+    // membership comes from every running subscription: with two (left alone on a preview copy), ending one keeps the member
+    delete process.env.HYMETA_AUTO_REFUND; process.env.VERCEL_ENV = "preview";
+    const yan = await signUp("yan@example.test", "Yan Player"), yanA = await sessionOf(yan, "month"), yanB = await sessionOf(yan, "year");
+    const yanAPaid = S.pay(yanA.id), yanBPaid = S.pay(yanB.id), yanSubs = subsOf(yanA.customer); mark = errors.length;
+    await client()("api/billing", yanAPaid); await client()("api/billing", yanBPaid);
+    if (yanSubs.some((x) => x.status !== "active") || !errors.slice(mark).some((e) => /two memberships/.test(e) && /not the live one/.test(e))) bad("a preview copy cancelled a second membership, or did not log leaving it alone");
+    yanSubs[0].status = "canceled"; await client()("api/billing", S.change(yanSubs[0].id));
+    if ((await tier(yan)) !== "member") bad("ending one of two running memberships made the member free while the other still charges");
+    delete process.env.VERCEL_ENV; process.env.HYMETA_AUTO_REFUND = "1";
 
     // ----- cancelling and refunding on its own happens on the live site only, never on a preview copy -----
     delete process.env.HYMETA_AUTO_REFUND; process.env.VERCEL_ENV = "preview";
