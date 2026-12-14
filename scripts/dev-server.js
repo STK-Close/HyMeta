@@ -92,7 +92,9 @@ function pretendStripe() {
   // the way Stripe does while no terms of use address is saved in the account's public details,
   // { expire: true } makes closing a checkout page fail, { refund: true } makes a refund fail.
   // `newInvoices` answers the way Stripe's newer versions do: an invoice no longer names its payment,
-  // which is found in a separate list instead.
+  // which is found in a separate list instead, after an earlier try at paying that did not go through.
+  // `slowCustomers` makes creating a customer take a moment, so two checkouts at once really overlap.
+  // `onCancel` is called while a subscription is being cancelled, to deliver one of Stripe's messages at once.
   const st = { prices: [], customers: [], sessions: {}, subs: {}, events: {}, invoices: {}, refunds: [], webhooks: [], portalReady: false, n: 0, calls: [], fail: {}, newInvoices: false };
   const inner = global.fetch;
   global.fetch = async (url, init) => {
@@ -106,9 +108,9 @@ function pretendStripe() {
     if (path === "/prices") { const p = { id: "price_" + ++st.n, lookup_key: body.get("lookup_key"), unit_amount: +body.get("unit_amount"), interval: body.get("recurring[interval]") }; st.prices.push(p); return send(p); }
     if (path === "/webhook_endpoints" && method === "GET") return send({ data: st.webhooks });
     if (path === "/webhook_endpoints") { const w = { id: "we_" + ++st.n, url: body.get("url"), status: "enabled" }; st.webhooks.push(w); return send(w); }
-    if (path === "/customers") { const c = { id: "cus_" + ++st.n, email: body.get("email") }; st.customers.push(c); return send(c); }
+    if (path === "/customers") { if (st.slowCustomers) await new Promise((r) => setTimeout(r, 40)); const c = { id: "cus_" + ++st.n, email: body.get("email") }; st.customers.push(c); return send(c); }
     if (path === "/checkout/sessions" && method === "GET") { // a customer's checkout pages, a few at a time, the way Stripe pages its lists
-      const all = Object.values(st.sessions).filter((x) => x.customer === u.searchParams.get("customer") && (!u.searchParams.get("status") || x.status === u.searchParams.get("status")));
+      const all = Object.values(st.sessions).filter((x) => (!u.searchParams.get("customer") || x.customer === u.searchParams.get("customer")) && (!u.searchParams.get("subscription") || x.subscription === u.searchParams.get("subscription")) && (!u.searchParams.get("status") || x.status === u.searchParams.get("status")));
       const from = u.searchParams.get("starting_after") ? all.findIndex((x) => x.id === u.searchParams.get("starting_after")) + 1 : 0, size = Math.min(+u.searchParams.get("limit") || 10, st.pageSize || 100);
       return send({ data: all.slice(from, from + size), has_more: all.length > from + size });
     }
@@ -118,7 +120,7 @@ function pretendStripe() {
       if (!x) return send({ error: { message: "No such checkout session" } }, 404);
       if (st.fail.expire) return send({ error: { message: "Stripe is having trouble" } }, 500);
       if (st.paidWhileClosing === x.id) st.lastMinute = api.pay(x.id); // the member pays in the very moment the page is being closed
-      if (x.status !== "open") return send({ error: { message: 'Only Checkout Sessions with a status in ["open"] can be expired. This Checkout Session has a status of ' + x.status + "." } }, 400);
+      if (x.status !== "open") return send({ error: { message: "This page can no longer be closed." } }, 400); // Stripe's wording is its own to change
       x.status = "expired"; return send(x);
     }
     if (path.startsWith("/checkout/sessions/") && method === "GET") { const x = st.sessions[decodeURIComponent(path.slice(19))]; return x ? send(x) : send({ error: { message: "No such checkout session" } }, 404); }
@@ -134,7 +136,7 @@ function pretendStripe() {
     if (path.startsWith("/subscriptions/")) {
       const x = st.subs[decodeURIComponent(path.slice(15))];
       if (!x) return send({ error: { message: "No such subscription" } }, 404);
-      if (method === "DELETE") { if (st.fail.cancel) return send({ error: { message: "Stripe is having trouble" } }, 500); x.status = "canceled"; }
+      if (method === "DELETE") { if (st.fail.cancel) return send({ error: { message: "Stripe is having trouble" } }, 500); x.status = "canceled"; if (st.onCancel) await st.onCancel(x); }
       return send(x);
     }
     if (path.startsWith("/invoices/")) {
@@ -145,7 +147,7 @@ function pretendStripe() {
     if (path === "/invoice_payments") {
       if (!st.newInvoices) return send({ error: { message: "Unrecognized request URL" } }, 404);
       const inv = st.invoices[u.searchParams.get("invoice")];
-      return send({ data: inv && inv.pi ? [{ status: "paid", payment: { type: "payment_intent", payment_intent: inv.pi } }] : [] });
+      return send({ data: inv && inv.pi ? [{ status: "canceled", payment: { type: "payment_intent", payment_intent: inv.pi + "_failed" } }, { status: "paid", payment: { type: "payment_intent", payment_intent: inv.pi } }] : [] });
     }
     if (path === "/refunds" && method === "POST") {
       const pi = body.get("payment_intent");
@@ -164,7 +166,7 @@ function pretendStripe() {
       if (s.status !== "open") throw new Error("this checkout page is " + s.status + " and cannot be paid");
       s.status = "complete"; s.subscription = "sub_" + (st.n + 3);
       const inv = { id: "in_" + ++st.n, amount_paid: price.unit_amount || 0, pi: "pi_" + ++st.n }; st.invoices[inv.id] = inv;
-      const sub = { id: "sub_" + ++st.n, customer: s.customer, status: "active", latest_invoice: inv.id, metadata: s.stamp ? { hymeta_db: s.stamp } : {}, items: { data: [{ price: { id: price.id, lookup_key: price.lookup_key, unit_amount: price.unit_amount, recurring: { interval: price.interval } } }] } }; st.subs[sub.id] = sub; return event("checkout.session.completed", { mode: "subscription", subscription: sub.id, customer: s.customer, client_reference_id: s.client_reference_id }); },
+      const sub = { id: "sub_" + ++st.n, customer: s.customer, status: "active", created: Math.floor(Date.now() / 1000), latest_invoice: inv.id, metadata: s.stamp ? { hymeta_db: s.stamp } : {}, items: { data: [{ price: { id: price.id, lookup_key: price.lookup_key, unit_amount: price.unit_amount, recurring: { interval: price.interval } } }] } }; st.subs[sub.id] = sub; return event("checkout.session.completed", { mode: "subscription", subscription: sub.id, customer: s.customer, client_reference_id: s.client_reference_id }); },
     // what Stripe does when a membership ends
     end(customer) { const sub = Object.values(st.subs).find((x) => x.customer === customer); sub.status = "canceled"; return event("customer.subscription.deleted", { id: sub.id, customer }); },
     // Stripe's message that a subscription changed (for example a payment failed and it is now past due)

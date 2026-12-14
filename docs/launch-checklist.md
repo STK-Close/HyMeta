@@ -6,6 +6,12 @@ password away: strangers see the front door, tap "Come in", and are in. Tick the
 ## Only Ligia can do these
 - [ ] Finish Stripe's business questions and replace the test key with the live key (`sk_live_...`) in `STRIPE_SECRET_KEY`.
 - [ ] In Stripe, set the statement descriptor to **LUMINA ART HOUSE** and the shortened descriptor to **LUMINA**. Stripe insists the main one resembles the business name. HyMeta adds its own name to each charge, so statements should read along the lines of "LUMINA* HYMETA". Check a real statement after the first live payment.
+- [ ] Before the live Stripe key goes in: give preview copies of the site their own database and Stripe's test key,
+      never the live ones. A preview copy that shares the live database and the live key reads the same members and
+      could act on their memberships. As a safeguard, HyMeta cancels and refunds a payment with no account only on the
+      live site (the host's `VERCEL_ENV` is `production`); everywhere else it leaves the membership alone and logs
+      "not the live one". A copy hosted somewhere else can be allowed with `HYMETA_AUTO_REFUND=1`: set that on the
+      live site only, never on a preview.
 - [ ] A lawyer reads the privacy policy, the terms, the community rules and the 13-and-up rule.
 - [ ] An accountant says where sales tax applies to memberships. Stripe Tax can then be switched on.
 - [ ] A support email address, added to the Help and contact page.

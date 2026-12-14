@@ -3,12 +3,17 @@
 // to the terms with the renewal terms beside the box, a welcome email follows payment, and deleting an
 // account cancels its membership in Stripe first (and deletes nothing if Stripe cannot cancel it), closes any
 // checkout page left open, and a payment that still arrives for an account that is gone is cancelled and refunded.
+// Also: two checkouts at once share one Stripe customer, refunds are only for payments made minutes ago for an
+// account already gone, and cancelling and refunding on its own happens on the live site only.
 // Run: node tests/billing.test.js
 const { start } = require("../scripts/dev-server");
+const realError = console.error; // kept out here so a crash can always be printed
+// cancelling and refunding on its own is for the live site only: switched on here the way a test copy would be
+delete process.env.VERCEL_ENV; process.env.HYMETA_AUTO_REFUND = "1";
 (async () => {
   const problems = [], bad = (m) => problems.push(m);
   const server = await start({ pretend: true, password: "gate-pass-1", key: "pretend-key", accounts: true, payments: true, mail: true });
-  const errors = [], realError = console.error; console.error = (...a) => { errors.push(a.join(" ")); };
+  const errors = []; console.error = (...a) => { errors.push(a.join(" ")); };
   const S = server.stripe;
   const client = () => { const jar = {}; return async (path, body) => {
     const r = await fetch(server.url + path, { method: body ? "POST" : "GET", headers: { ...(body ? { "Content-Type": "application/json" } : {}), Cookie: Object.entries(jar).map(([k, v]) => k + "=" + v).join("; ") }, body: body ? JSON.stringify(body) : undefined });
@@ -236,9 +241,86 @@ const { start } = require("../scripts/dev-server");
     server.mail.refuse = true; await client()("api/billing", leePaid); server.mail.refuse = false;
     await lee("api/account", { op: "delete" }); await daily(); await daily();
     if (server.outbox.some((m) => m.to === "lee@example.test")) bad("a welcome email was sent to an account that had been deleted");
+    // a welcome that failed for a member who has since cancelled (the membership ends with the time paid for) is dropped too
+    const kay = await signUp("kay@example.test", "Kay Player"), kaySession = await sessionOf(kay, "month"), kayPaid = S.pay(kaySession.id);
+    server.mail.refuse = true; await client()("api/billing", kayPaid); server.mail.refuse = false;
+    subsOf(kaySession.customer)[0].cancel_at_period_end = true;
+    await daily(); await daily();
+    if (server.outbox.some((m) => m.to === "kay@example.test")) bad("a welcome email was sent to a member who had already cancelled");
+
+    // ----- two checkouts started at the same moment (two tabs or devices): one Stripe customer is kept, and both pages use it -----
+    const oda = await signUp("oda@example.test", "Oda Player");
+    S.state.slowCustomers = true;
+    const both = await Promise.all([sessionOf(oda, "month"), sessionOf(oda, "year")]);
+    delete S.state.slowCustomers;
+    if (!both[0].customer || both[0].customer !== both[1].customer) bad("two checkouts at once were given different Stripe customers: " + both.map((x) => x.customer).join(", "));
+    await client()("api/billing", S.pay(both[0].id));
+    if ((await tier(oda)) !== "member" || subsOf(both[0].customer)[0].status !== "active" || refundsFor(S.state.invoices[subsOf(both[0].customer)[0].latest_invoice].pi) !== 0) bad("paying on one of two pages opened at once did not make a member, or was cancelled or refunded");
+    // a page whose customer is not the one saved on the account (opened before this fix, or by an older copy):
+    // the page names the account, so the account takes the customer and the member is never cancelled or refunded.
+    // Told first by the subscription message, then by the checkout message
+    for (const first of ["subscription", "checkout"]) {
+      const who = await signUp(first + "-first@example.test", "Two Tabs"), page = await sessionOf(who, "year");
+      page.customer = "cus_other_tab_" + first; // the customer the other tab made, which was not the one saved
+      const paid = S.pay(page.id), sub = subsOf(page.customer)[0];
+      if (first === "subscription") await client()("api/billing", S.change(sub.id));
+      const told = await client()("api/billing", paid);
+      await client()("api/billing", S.change(sub.id));
+      if (told.status !== 200 || (await tier(who)) !== "member" || sub.status !== "active" || refundsFor(S.state.invoices[sub.latest_invoice].pi) !== 0) bad("a member who paid on a page with another Stripe customer was not made a member, or was cancelled or refunded (" + first + " message first): " + sub.status);
+    }
+
+    // ----- refunds are only for a payment made minutes ago, for an account that was already gone -----
+    // a member whose payment arrived, who then deletes within minutes: Stripe repeating its message refunds nothing
+    const pam = await signUp("pam@example.test", "Pam Player"), pamSession = await sessionOf(pam, "month"), pamPaid = S.pay(pamSession.id);
+    await client()("api/billing", pamPaid);
+    if ((await tier(pam)) !== "member") bad("Pam's payment did not make her a member");
+    await pam("api/account", { op: "delete" });
+    const pamSub = subsOf(pamSession.customer)[0];
+    await client()("api/billing", pamPaid); await client()("api/billing", S.change(pamSub.id));
+    if (refundsFor(S.state.invoices[pamSub.latest_invoice].pi) !== 0) bad("a member who had their membership and then deleted was refunded when Stripe repeated its message");
+    // a payment from long ago with no account (a late or repeated message): cancelled, never refunded
+    const quin = await lateFor("quin@example.test");
+    quin.sub.created -= 2 * 3600;
+    if ((await client()("api/billing", quin.ev)).status !== 200 || quin.sub.status !== "canceled") bad("an old membership with no account was left running: " + quin.sub.status);
+    await client()("api/billing", quin.ev);
+    if (refundsFor(S.state.invoices[quin.sub.latest_invoice].pi) !== 0) bad("a payment made hours ago was refunded when its message came late");
+    const olds = await signUp("olds@example.test", "Old Member"), oldsSession = await sessionOf(olds, "year"), oldsPaid = S.pay(oldsSession.id), oldsSub = subsOf(oldsSession.customer)[0];
+    oldsSub.created -= 2 * 3600; await client()("api/billing", S.change(oldsSub.id, "past_due")); // membership lapsed, so the account no longer holds its id
+    await olds("api/account", { op: "delete" }); await client()("api/billing", oldsPaid);
+    if (refundsFor(S.state.invoices[oldsSub.latest_invoice].pi) !== 0) bad("a long-standing member who deleted their account was refunded by a late checkout message");
+
+    // ----- the note is written before Stripe is asked to cancel, so a message Stripe sends at once is not missed -----
+    const ray = await signUp("ray@example.test", "Ray Player"), raySession = await sessionOf(ray, "year");
+    S.state.paidWhileClosing = raySession.id;
+    S.state.onCancel = async (sub) => { delete S.state.onCancel; await client()("api/billing", S.change(sub.id)); }; // Stripe's only message about it, sent while the cancel is still under way
+    if ((await ray("api/account", { op: "delete" })).status !== 200) bad("deleting an account while Stripe's message arrived failed");
+    delete S.state.paidWhileClosing; delete S.state.onCancel;
+    const raySub = subsOf(raySession.customer)[0];
+    if (refundsFor(S.state.invoices[raySub.latest_invoice].pi) !== 1) bad("Stripe's message arriving while the cancel was under way was missed, so the payment was not refunded: " + refundsFor(S.state.invoices[raySub.latest_invoice].pi));
+    // and when Stripe then refuses to cancel, the account stays and the note is taken back: the member is not refunded later
+    const sal = await signUp("sal@example.test", "Sal Player"), salSession = await sessionOf(sal, "month"), salPaid = S.pay(salSession.id), salSub = subsOf(salSession.customer)[0];
+    S.state.fail.cancel = true;
+    if ((await sal("api/account", { op: "delete" })).status === 200) bad("the account was deleted although Stripe refused to cancel");
+    S.state.fail.cancel = false;
+    await client()("api/billing", salPaid);
+    if ((await tier(sal)) !== "member" || salSub.status !== "active" || refundsFor(S.state.invoices[salSub.latest_invoice].pi) !== 0) bad("after a delete that failed, the member who stayed was cancelled or refunded: " + salSub.status);
+
+    // ----- newer invoices list a try at paying that failed before the one that went through: only the paid one is refunded -----
+    if (refundsFor(S.state.invoices[ida.sub.latest_invoice].pi + "_failed") !== 0 || S.state.refunds.some((r) => /_failed$/.test(r.payment_intent))) bad("a payment that never went through was refunded");
+
+    // ----- cancelling and refunding on its own happens on the live site only, never on a preview copy -----
+    delete process.env.HYMETA_AUTO_REFUND; process.env.VERCEL_ENV = "preview";
+    const tess = await lateFor("tess@example.test"), tessPay = S.state.invoices[tess.sub.latest_invoice].pi; mark = errors.length;
+    const onPreview = await client()("api/billing", tess.ev); await client()("api/billing", S.change(tess.sub.id));
+    if (onPreview.status !== 200 || tess.sub.status !== "active" || refundsFor(tessPay) !== 0) bad("a copy of the site that is not the live one cancelled or refunded a membership: " + tess.sub.status + ", refunds " + refundsFor(tessPay));
+    if (!errors.slice(mark).some((e) => /not the live one/.test(e) && e.includes(tess.sub.id))) bad("a preview copy leaving a membership alone was not logged");
+    process.env.VERCEL_ENV = "production";
+    await client()("api/billing", tess.ev);
+    if (tess.sub.status !== "canceled" || refundsFor(tessPay) !== 1) bad("the live site did not cancel and refund a payment with no account: " + tess.sub.status + ", refunds " + refundsFor(tessPay));
+    delete process.env.VERCEL_ENV; process.env.HYMETA_AUTO_REFUND = "1";
   }
   if ((await client()("api/billing", { op: "checkout", plan: "year" })).status !== 401) bad("checkout was open to a visitor who is not signed in to the site");
   server.close(); console.error = realError;
   console.log(problems.length ? problems.join("\n") : "BILLING OK");
   process.exit(problems.length ? 1 : 0);
-})().catch((e) => { console.error("FAILED", e); process.exit(1); });
+})().catch((e) => { console.error = realError; console.error("FAILED", e); process.exit(1); });
