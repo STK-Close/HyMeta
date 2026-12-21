@@ -66,6 +66,7 @@ const WEEK = 7 * 24 * 3600 * 1000, NOW = Date.now();
   if (!packs["cozy-farmer"].helpers.some((m) => m.name === "Pretend Helper Lib")) bad("cozy-farmer: the helper mod was not found");
   if (has("cozy-farmer", "Helper Lib")) bad("cozy-farmer: a helper mod was used as a main pick");
   if (has("cozy-farmer", "Sexy")) bad("cozy-farmer: a mod with a blocked word got in");
+  if (has("potion-problem", "Heisenberg")) bad("potion-problem: a mod named after a drug-dealing TV character got in");
   if (!has("cozy-farmer", "Sneaky Crops") || !has("cozy-farmer", "Coops")) bad("cozy-farmer: expected picks are missing: " + names("cozy-farmer").join(", "));
   // lesser-known picks: never the superstar, the same all week, different across weeks
   const gemNames = async (t) => (await resolve("cozy-farmer", t)).spice.map((m) => m.name).join(" | ");
