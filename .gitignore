@@ -2,3 +2,5 @@ node_modules/
 .DS_Store
 promo/out/.shots/
 promo/check/
+promo/teasers/out/
+promo/teasers/check/

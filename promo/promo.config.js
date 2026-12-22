@@ -10,11 +10,11 @@ const PASSWORD = "promo-local-only";                                   // only e
 // The general adverts. `title` then `gold` make the headline. `say` is Hex, in her voice.
 const GENERAL = [
   { id: "hello", kind: "mosaic", pose: "wave", eyebrow: "Playpacks for Hytale", title: "Hytale mods, sorted by", gold: "how you play.", say: "I tried every mod so you do not have to. You are welcome. Mostly." },
-  { id: "pick", kind: "browser", shot: "home-desktop", pose: "present", eyebrow: "How it works", title: "Pick a playstyle.", gold: "Get the whole pack.", say: "Farming, dungeons, cats. Pick one. I did the hard part." },
+  { id: "pick", kind: "browser", shot: "home-desktop", shotFor: { tall: "home-desktop-tall" }, shotAt: { tall: "50% 100%" }, pose: "present", eyebrow: "How it works", title: "Pick a playstyle.", gold: "Get the whole pack.", say: "Farming, dungeons, cats. Pick one. I did the hard part." },
   { id: "monday", kind: "fan", pose: "parcels", eyebrow: "New every week", title: "A new playpack", gold: "every Monday.", say: "Fresh every Monday. I carry them myself. Nobody helps." },
-  { id: "everyone", kind: "wall", pose: "smug", eyebrow: "Playpacks for Hytale", title: "A playpack for", gold: "every way you play.", say: "Cozy, spooky, or far too many legs. I do not judge. Much." },
-  { id: "phone", kind: "phone", shot: "home-phone", pose: "peek", eyebrow: "On every screen", title: "Browse on your phone.", gold: "Play on your computer.", say: "Find it on the bus. Play it at home. Do not play it on the bus." },
-  { id: "vote", kind: "vote", pose: "point", eyebrow: "Players choose", title: "You vote.", gold: "Hex builds it.", say: "You pick the idea. I do the work. This seems unfair. Vote anyway." },
+  { id: "everyone", kind: "wall", pose: "smug", eyebrow: "Playpacks for Hytale", title: "A playpack for", gold: "every way you play.", shortNames: 15, say: "Cozy, spooky, or far too many legs. I do not judge. Much." },
+  { id: "phone", kind: "phone", shot: "home-phone", pose: "peek", eyebrow: "On every screen", title: "Browse on your phone.", gold: "Then play at home.", say: "Find it on the bus. Do not play it on the bus." },
+  { id: "vote", kind: "vote", pose: "point", eyebrow: "Players choose", title: "You vote.", gold: "Hex builds it.", say: "You pick the idea. I do the work. Unfair, but vote anyway." },
 ];
 
 function adverts({ now = Date.now() } = {}) {
@@ -23,7 +23,8 @@ function adverts({ now = Date.now() } = {}) {
   const tiles = released.slice().reverse().map(tile); // newest first, so adverts that show several playpacks lead with the latest
   const day = (i) => new Date(weeks.LAUNCH + i * weeks.WEEK_MS).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
   const when = (id) => { const i = catalog.rota.indexOf(id); return i < 0 ? "Out from the start" : (weeks.LAUNCH + i * weeks.WEEK_MS <= now ? "Out since " : "Not out until Monday, ") + day(i); };
-  return GENERAL.map((g) => ({ ...g, group: "general", note: "General advert", tiles, ideas: (catalog.poll && catalog.poll.ideas) || [] }))
+  // shortNames: only playpacks whose names fit on one line of a small tile (a name is never split over two lines)
+  return GENERAL.map((g) => ({ ...g, group: "general", note: "General advert", tiles: g.shortNames ? tiles.filter((t) => t.name.length <= g.shortNames) : tiles, ideas: (catalog.poll && catalog.poll.ideas) || [] }))
     .concat(all.map((id, i) => { const p = catalog.packs[id]; return { id, group: "playpacks", kind: "feature", note: when(id), eyebrow: "A playpack for Hytale", title: p.name, sub: p.blurb, say: p.hex, art: tile(id).art, pose: POSES[i % POSES.length] }; }));
 }
 
@@ -54,8 +55,12 @@ module.exports = {
   // and pop-up messages. The crop stops above the list of mods, so no mod row can be inside a picture.
   shots: {
     scheme: "dark",
-    pages: [{ name: "home-desktop", w: 1120, h: 700, scale: 2 }, { name: "home-phone", w: 390, h: 800, scale: 3 }],
-    hide: ".notice,#welcome,.viewas,#toast",
+    pages: [{ name: "home-desktop", w: 1040, h: 700, scale: 2 }, { name: "home-phone", w: 390, h: 780, scale: 3, hide: ".tabs" }, // no tab bar: the phone frame's round corners would cut its labels (780 tall keeps the leak proof able to see mod rows)
+      // the tall pick advert shows a wide strip: just this week's picture and name, so nothing is cut at the edges
+      { name: "home-desktop-tall", w: 1040, h: 460, scale: 2, hide: ".top,.tabs,.hero-body", async go(p) { await p.addStyleTag({ content: ".app{display:block!important}" }); } }],
+    // also hidden: the "New and free this week" and countdown labels (teasers post for weeks, so nothing may date itself)
+    // and every section after this week's playpack, so no half-hidden row sits under the phone's tab bar
+    hide: ".notice,#welcome,.viewas,#toast,.hero-top,#view .page > .hero[aria-labelledby=h-week] ~ *,#main > footer",
     never: ".mod, .mrow, [data-mod], .tag-sample",
     async start() {
       const keep = {}; ["HYMETA_WEEK", "SITE_PASSWORD", "CURSEFORGE_API_KEY", "SITE_OPEN", "HYMETA_LOCAL_DB"].forEach((k) => { keep[k] = process.env[k]; });

@@ -10,16 +10,16 @@
     "HyMeta",
     "On every screen",
     "Browse on your phone.",
-    "Play on your computer.",
+    "Then play at home.",
     "Hex says",
-    "Find it on the bus. Play it at home. Do not play it on the bus.",
+    "Find it on the bus. Do not play it on the bus.",
     "Picked by Hex",
     "hymeta.vercel.app",
     "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "de90642c8c0a660ad2f01536f4cfc2d051a4b6597f6c5be9e66bed0a6ba28327"
+   "sha256": "69106e807cf46e83a95884068d5e2349ba481ae9b80ac85a034d8fe8f2ce84ee"
   },
   "wide/pick.jpg": {
    "w": 1600,
@@ -37,7 +37,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "bd950edcf5a0429e502642c182f257eca27f2d14556b64c21095f9b0748b7bda"
+   "sha256": "33747a1b690d9ba8191b89150a5d49db155f5a8298ecf1bab5865a007a8b0c66"
   },
   "wide/hello.jpg": {
    "w": 1600,
@@ -55,7 +55,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "3cd654059f39d4c071d96cdb9e965df90fc127cb917cb1f24e014e14d0d42d40"
+   "sha256": "97040226174870bfb0f856e65fd39439e4cd994a33c339062111d066016afbc4"
   },
   "wide/everyone.jpg": {
    "w": 1600,
@@ -65,15 +65,15 @@
     "Playpacks for Hytale",
     "A playpack for",
     "every way you play.",
-    "Up in the clouds",
+    "The shopkeeper",
     "Sunken treasure",
-    "The middle of the world",
-    "The scenic route",
     "Gone fishing",
-    "The whole circus",
-    "Hard mode hermit",
     "Factory goblin",
     "Beast friend",
+    "Creepy crawlies",
+    "The wanderer",
+    "Master builder",
+    "Dungeon gremlin",
     "Hex says",
     "Cozy, spooky, or far too many legs. I do not judge. Much.",
     "Picked by Hex",
@@ -82,7 +82,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "54229bc2fdf2b960aac5121292c51c98749d14f7183c44eb44706db186242eff"
+   "sha256": "7ef04e5fbe267eb8dde459409932d4e803051bfa7db14a63a861c759d01b3db3"
   },
   "wide/vote.jpg": {
    "w": 1600,
@@ -99,14 +99,14 @@
     "Tower climber",
     "One tower, far too many floors and nobody knows what is at the top.",
     "Hex says",
-    "You pick the idea. I do the work. This seems unfair. Vote anyway.",
+    "You pick the idea. I do the work. Unfair, but vote anyway.",
     "Picked by Hex",
     "hymeta.vercel.app",
     "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "dc40fb8d4271ba8f9e335e0301235d6a8b7ed11fc4bdfabae393c328eee962db"
+   "sha256": "a09ac999cdff7f61956be6e6869fb57feb798fdfd8cdd54d92df7fabef67a732"
   },
   "wide/monday.jpg": {
    "w": 1600,
@@ -116,9 +116,9 @@
     "New every week",
     "A new playpack",
     "every Monday.",
+    "The shopkeeper",
     "Up in the clouds",
     "Sunken treasure",
-    "The middle of the world",
     "Hex says",
     "Fresh every Monday. I carry them myself. Nobody helps.",
     "Picked by Hex",
@@ -127,7 +127,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "7c6cec6c4b2c7a9d095527e732037bd6e1d7c8b24f45173670ae96304903d86e"
+   "sha256": "264592839c52ff7bf0b51257a7c9ca6cc994018248843a92de45c250b8030100"
   },
   "wide/master-builder.jpg": {
    "w": 1600,
@@ -577,7 +577,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "0ca73522aa7c558a064d5fb2ec6534197e936926218a0593b4d4510d76f26552"
+   "sha256": "40a1e87ba5e5f87a17bbefc79f39e2b5b1cd6c34f7dae666a53bbc3351bd4d3c"
   },
   "square/vote.jpg": {
    "w": 1080,
@@ -590,14 +590,14 @@
     "Mushroom village",
     "Snowed in",
     "Hex says",
-    "You pick the idea. I do the work. This seems unfair. Vote anyway.",
+    "You pick the idea. I do the work. Unfair, but vote anyway.",
     "Picked by Hex",
     "hymeta.vercel.app",
     "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "49ccda27a9478d651bc46e8ea5d5d3d607fdd5885c5606e66f2adaab2f166f0b"
+   "sha256": "17817d6ab7dc3f5d99de5a4edecd5aea9b2ea24b636ab12e43c9d6e1cbd21dee"
   },
   "square/everyone.jpg": {
    "w": 1080,
@@ -615,7 +615,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "614550bb6b36a72b6929720b7a928102ec3c01c588f302f1bcbdb959ec30814a"
+   "sha256": "bf15e16c8b41d56363d145bf9174af376c6315be49f6961648c9395d149d4458"
   },
   "square/monday.jpg": {
    "w": 1080,
@@ -633,7 +633,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "8362c0f7db67db28d3da80c5e83121a8573326c2b299a3ae5265a96f7394c094"
+   "sha256": "21591b06c2dc11f48139d891dd19f3e4b699d5b99216f14f1039d04243ef9458"
   },
   "square/phone.jpg": {
    "w": 1080,
@@ -642,16 +642,16 @@
     "HyMeta",
     "On every screen",
     "Browse on your phone.",
-    "Play on your computer.",
+    "Then play at home.",
     "Hex says",
-    "Find it on the bus. Play it at home. Do not play it on the bus.",
+    "Find it on the bus. Do not play it on the bus.",
     "Picked by Hex",
     "hymeta.vercel.app",
     "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "ce1dd7f1e9fda7dfe60345b908b0d798ef4dcf2a06affa472c608fd6f551daf9"
+   "sha256": "41afe576e1446c417311a02731e2d9d4925ebb504ba9eef675078d24cd92311b"
   },
   "square/pick.jpg": {
    "w": 1080,
@@ -669,7 +669,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "ce6ac6acb656cbc344d004f1f5d3d0df54ed8b0ab1354612feb67f47fcedd19d"
+   "sha256": "20578af0097f4b301493594e810899b731783d115659366a56b6b05e53e779e2"
   },
   "square/the-wanderer.jpg": {
    "w": 1080,
@@ -1119,7 +1119,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "f7ea81b7ed48a0383f5c4cc52684956d4b20f98cac620c27aa75b49224ed755d"
+   "sha256": "08c28027d32e907b47b3efa1831ede093fb701dd9e77b4b5a0bea757b150b9c3"
   },
   "tall/everyone.jpg": {
    "w": 1080,
@@ -1137,7 +1137,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "056a5665b0eda8753fc52f719248083c7b8478c4b5920327ac6db089b94d95da"
+   "sha256": "da22f4c13b687e118b5fa0c72d10301731e2b78c22e6fcda83e70528e57509e1"
   },
   "tall/pick.jpg": {
    "w": 1080,
@@ -1155,7 +1155,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "a4ce4de9f3f4236aa7343a334b4cd823c630b1b59ed6b1ac744e8b223e43a1a9"
+   "sha256": "6cd2f725ae8b9295974c08a4ba096a5f099e3b769210a3081aa1e21b45083f5a"
   },
   "tall/monday.jpg": {
    "w": 1080,
@@ -1165,9 +1165,9 @@
     "New every week",
     "A new playpack",
     "every Monday.",
+    "The shopkeeper",
     "Up in the clouds",
     "Sunken treasure",
-    "The middle of the world",
     "Hex says",
     "Fresh every Monday. I carry them myself. Nobody helps.",
     "Picked by Hex",
@@ -1176,7 +1176,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "4ee56d1fcc6ef421873de9f09c1632da5fb937fa6c61952b3f4b8a5734aac413"
+   "sha256": "5971aa6921e332efed62a75a5a56cd6321c053c0268f055ebb0c6b05f0769b7e"
   },
   "tall/phone.jpg": {
    "w": 1080,
@@ -1185,16 +1185,16 @@
     "HyMeta",
     "On every screen",
     "Browse on your phone.",
-    "Play on your computer.",
+    "Then play at home.",
     "Hex says",
-    "Find it on the bus. Play it at home. Do not play it on the bus.",
+    "Find it on the bus. Do not play it on the bus.",
     "Picked by Hex",
     "hymeta.vercel.app",
     "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "acbccef88cd2e65287e5b59e3556e096e6986806b1131259231f6baf78024041"
+   "sha256": "a50b1ae301736573fd0d89575f10a085a616de345e37626c2af6914bbb5d1cce"
   },
   "tall/vote.jpg": {
    "w": 1080,
@@ -1208,14 +1208,14 @@
     "Snowed in",
     "Tower climber",
     "Hex says",
-    "You pick the idea. I do the work. This seems unfair. Vote anyway.",
+    "You pick the idea. I do the work. Unfair, but vote anyway.",
     "Picked by Hex",
     "hymeta.vercel.app",
     "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "8d4de5c91f7ade9678166c6027cb3eb1b12de42d07fab114d7795e7c5729957a"
+   "sha256": "200966c3b88bf6feccda5821462975a6f95cbdf5a9c2261c72356d6c0c2f7558"
   },
   "tall/master-builder.jpg": {
    "w": 1080,
