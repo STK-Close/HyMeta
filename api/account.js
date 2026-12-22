@@ -1,5 +1,5 @@
 // Everything about a member's account. GET returns who is signed in and what they have kept.
-// POST takes { op: "signup" | "login" | "logout" | "delete" | "keep" | "news" | "vote", ... }.
+// POST takes { op: "signup" | "login" | "logout" | "delete" | "keep" | "news" | "vote" | "password", ... }.
 const { guard, json } = require("../lib/gate");
 const db = require("../lib/db");
 const accounts = require("../lib/accounts");
@@ -34,6 +34,13 @@ module.exports = async (req, res) => {
     if (body.op === "delete") { res.setHeader("Set-Cookie", await accounts.deleteAccount(user)); return json(res, 200, { ok: true }); }
     if (body.op === "vote") { await accounts.vote(user, openPoll(), String(body.idea || "")); return json(res, 200, { ok: true, counts: (await accounts.tally(openPoll(), user)).counts }); }
     if (body.op === "news") { await accounts.setNews(user, body.on === true && news.enabled()); return json(res, 200, { ok: true }); }
+    if (body.op === "password") {
+      // a wrong current password waits half a second, like a wrong sign-in, to slow down guessing
+      try { await accounts.changePassword(req, body); }
+      catch (e) { if (e.code === "signedout") return json(res, 401, { error: "signedout", message: e.message });
+        if (e.field) { if (e.field === "current") await new Promise((r) => setTimeout(r, 500)); return json(res, 400, { error: "invalid", field: e.field, message: e.message }); } throw e; }
+      return json(res, 200, { ok: true });
+    }
     if (body.op === "keep") { await accounts.keep(user, body); return json(res, 200, { ok: true }); }
     return json(res, 400, { error: "unknown" });
   } catch (e) {
