@@ -46,6 +46,25 @@ const a = require("../lib/accounts"), { query } = require("../lib/db");
   if ((await query("select 1 from kept where list = 'upnext'")).length) bad("a deleted account left its saved items behind");
   await refuses("deleted account signing in", () => a.signIn({ email: good.email, password: good.password }), /do not match/);
   if (!(await a.currentUser(otherReq))) bad("deleting one account signed out a different member");
+  // changing a password: the current one must match, the new one must be strong enough, and only this device stays signed in
+  if (typeof a.changePassword !== "function") bad("there is no way to change a password");
+  else {
+    const pw = { email: "changer@example.test", password: "old-password-1", name: "Pass Changer", over13: true };
+    const here = { headers: { cookie: (await a.signUp(pw)).split(";")[0] } }, there = { headers: { cookie: (await a.signIn(pw)).split(";")[0] } };
+    const me = await a.currentUser(here), hashOf = async () => (await query("select pass_hash from users where id = $1", [me.id]))[0].pass_hash, before = await hashOf();
+    await refuses("change with the wrong current password", () => a.changePassword(here, { current: "not-it-at-all", password: "new-password-2" }), /^That is not your current password\.$/);
+    await refuses("change to a weak new password", () => a.changePassword(here, { current: pw.password, password: "short" }), /8 characters/);
+    if ((await hashOf()) !== before) bad("a refused password change still changed the password");
+    if (!(await a.currentUser(there))) bad("a refused password change signed out another device");
+    await a.changePassword(here, { current: pw.password, password: "new-password-2" });
+    const after = await hashOf();
+    if (after === before || !/^scrypt\$/.test(after) || after.includes("new-password-2")) bad("a password change did not store a new salted hash");
+    if (!(await a.currentUser(here))) bad("changing the password signed out the device that changed it");
+    if (await a.currentUser(there)) bad("changing the password left another device signed in");
+    await refuses("signing in with the old password after a change", () => a.signIn(pw), /do not match/);
+    await a.signIn({ ...pw, password: "new-password-2" });
+    if (!(await a.currentUser(otherReq))) bad("one member changing their password signed out a different member");
+  }
   console.log(problems.length ? problems.join("\n") : "ACCOUNTS OK");
   process.exit(problems.length ? 1 : 0);
 })().catch((e) => { console.error("FAILED", e); process.exit(1); });
