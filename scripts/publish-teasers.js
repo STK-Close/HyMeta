@@ -7,6 +7,7 @@ const path = require("path"), fs = require("fs"), crypto = require("crypto");
 const ROOT = path.join(__dirname, ".."), config = require("../promo/promo.config.js");
 const OUT = path.join(ROOT, "promo", "out"), STAGE = path.join(ROOT, "promo", "teasers", "out"), PUB = path.join(ROOT, "web", "media");
 const ids = config.GENERAL.map((g) => g.id), shapes = Object.keys(config.brand.shapes);
+const SKIP = new Set(require("../promo/teasers/promo.config.js").skip || []), wanted = (sh, id) => !SKIP.has(sh + "/" + id);
 const sha = (f) => crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
 
 function publish() {
@@ -14,7 +15,7 @@ function publish() {
   for (const dir of [STAGE, ...shapes.map((sh) => path.join(PUB, sh))]) fs.rmSync(dir, { recursive: true, force: true });
   for (const sh of shapes) for (const id of ids) {
     const rel = sh + "/" + id + ".jpg", from = path.join(OUT, rel);
-    if (!fs.existsSync(from)) continue; // an advert not drawn in this shape is simply not published
+    if (!fs.existsSync(from) || !wanted(sh, id)) continue; // not drawn in this shape, or left out of the teaser set
     for (const to of [path.join(STAGE, rel), path.join(PUB, rel)]) { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to); }
     if (manifest.pictures[rel]) pictures[rel] = manifest.pictures[rel];
   }
@@ -33,12 +34,13 @@ function check() {
     for (const f of fs.readdirSync(d)) {
       const id = f.replace(/\.jpg$/, ""), rel = entry + "/" + f;
       if (!general.has(id) || !f.endsWith(".jpg")) { bad("web/media/" + rel + " is not a general advert; a playpack's advert goes out only in its own week"); continue; }
+      if (!wanted(entry, id)) { bad("web/media/" + rel + " is left out of the teaser set (promo/teasers/promo.config.js skip) but was published"); continue; }
       published.push("web/media/" + rel);
       const src = path.join(OUT, rel);
       if (!fs.existsSync(src) || sha(src) !== sha(path.join(d, f))) bad("web/media/" + rel + " is not the same as promo/out/" + rel + ". Run node scripts/publish-teasers.js");
     }
   }
-  for (const sh of shapes) for (const id of ids) if (fs.existsSync(path.join(OUT, sh, id + ".jpg")) && !published.includes("web/media/" + sh + "/" + id + ".jpg")) bad("the general advert " + sh + "/" + id + " is not published in web/media");
+  for (const sh of shapes) for (const id of ids) if (wanted(sh, id) && fs.existsSync(path.join(OUT, sh, id + ".jpg")) && !published.includes("web/media/" + sh + "/" + id + ".jpg")) bad("the general advert " + sh + "/" + id + " is not published in web/media");
   // a teaser may show playpacks that are already out, never one that is still to come
   const weeks = require("../lib/weeks"), catalog = require("../lib/catalog"), out = new Set(weeks.schedule().released), manifest = JSON.parse(fs.readFileSync(path.join(OUT, "manifest.json"), "utf8"));
   for (const p of published) { const texts = (manifest.pictures[p.replace("web/media/", "")] || {}).texts || []; for (const id of Object.keys(catalog.packs)) if (!out.has(id) && texts.includes(catalog.packs[id].name)) bad(p + " shows " + catalog.packs[id].name + ", a playpack that is not out yet"); }
@@ -51,7 +53,7 @@ function check() {
     if (it.pass !== true) bad("the report says " + it.file + " did not pass: " + (it.problems || []).join("; "));
   }
   for (const p of published) if (!items.some((it) => it.published === p)) bad("the report does not cover " + p);
-  for (const f of fs.readdirSync(path.join(PUB, "check"))) { const m = /^promo-out-[a-z]+-(.+)-sheet\.png$/.exec(f); if (f.endsWith(".png") && (!m || !general.has(m[1]))) bad("web/media/check holds a contact sheet that is not a general advert: " + f); }
+  for (const f of fs.readdirSync(path.join(PUB, "check"))) { const m = /^promo-out-([a-z]+)-(.+)-sheet\.png$/.exec(f); if (f.endsWith(".png") && (!m || !general.has(m[2]) || !wanted(m[1], m[2]))) bad("web/media/check holds a contact sheet that is not a general advert: " + f); }
   return problems;
 }
 
