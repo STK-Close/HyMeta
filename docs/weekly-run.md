@@ -84,6 +84,8 @@ ones, so the vote advert shows the three new ideas. **Look at** `promo/out/wide/
 picture. The words come from the recipe (name, blurb, Hex's line). If a line does not fit, the command
 says so: shorten the line in the recipe, do not touch the advert code. `npm test` fails until the
 adverts exist.
+It also copies the six general adverts (never a playpack's) to `web/media/` with their media check report,
+which the launch poster reads at https://hymeta.vercel.app/media/check/report.json. Commit `web/media/` with the rest.
 
 ## 6. Check it the way CLAUDE.md says
 - `npm test` must pass. The tests read the playpack list, so a new playpack needs no test changes.
