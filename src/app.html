@@ -77,8 +77,8 @@ main.has-actions{padding-bottom:calc(var(--tabs-h) + 104px + env(safe-area-inset
 .lede{font-size:1.0625rem;max-width:60ch}
 .notice{background:var(--bg3);border:1px solid var(--line-soft);border-radius:8px;padding:6px 12px;margin-bottom:-16px}
 .foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line-soft);display:flex;flex-direction:column;gap:4px}
-.foot ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:0 20px}
-.foot .linkbtn{font-size:.875rem;font-weight:700;min-width:44px}
+.foot ul{list-style:none;padding:0;margin-inline:-7px;display:flex;flex-wrap:wrap}
+.foot .linkbtn{font-size:.875rem;font-weight:700;padding-inline:7px;min-width:44px;justify-content:center}
 
 /* controls */
 .btn{min-height:44px;padding:9px 18px;border-radius:12px;font:700 1rem var(--display);border:1.5px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
@@ -1119,7 +1119,7 @@ function matches(p){
 function resultsHtml(){
   var a = PACKS.filter(matches), c = communityPacks().filter(matches), o = "";
   if (!a.length && !c.length)
-    return '<div class="panel"><h2>No playpacks match</h2><p>Try a different word, or clear the search to see the whole shelf.</p><button type="button" class="btn btn-ghost" data-action="clear">Clear the search</button></div>';
+    return '<div class="panel"><h2>No playpacks match</h2><p>Try a different word, or choose Clear search and filters above to see the whole shelf.</p></div>';
   var byName = function(x, y){ return x.name.localeCompare(y.name); };
   if (S.sort === "az") o += shelf(a.slice().sort(byName));
   else if (S.sort === "new") o += shelf(a.slice().sort(function(x, y){ return ROTA.indexOf(y.id) - ROTA.indexOf(x.id) || byName(x, y); }));
@@ -1141,7 +1141,13 @@ function resultsBar(){
   return '<p id="results-count" role="status">' + resultsCount() + "</p>" +
     '<button type="button" class="linkbtn" data-action="clear" id="results-clear"' + (filtering() ? "" : " hidden") + ">Clear search and filters</button>";
 }
-function updateResults(){ $("#results").innerHTML = resultsHtml(); $("#results-count").textContent = resultsCount(); $("#results-clear").hidden = !filtering(); }
+var countTimer;
+function updateResults(typing){
+  $("#results").innerHTML = resultsHtml(); $("#results-clear").hidden = !filtering();
+  clearTimeout(countTimer);
+  if (typing) countTimer = setTimeout(function(){ var c = $("#results-count"); if (c) c.textContent = resultsCount(); }, 500);
+  else $("#results-count").textContent = resultsCount();
+}
 function searchBox(id, clearAction, label, placeholder, value){
   return '<div class="search">' + ic("search") + '<label class="sr" for="' + id + '">' + label + "</label>" +
     '<input type="search" id="' + id + '" placeholder="' + placeholder + '" autocomplete="off" value="' + esc(value) + '">' +
@@ -1292,7 +1298,7 @@ function render(focusHeading){
   var r = current, act = document.activeElement, keep = act && act.getAttribute && act.getAttribute("data-fk");
   // focus that would be lost when the screen is redrawn goes back to the same control, or else to the part of the screen it was in
   var inView = !keep && act && act !== document.body && $("#view").contains(act), sameAs = null, area = null;
-  if (inView){ sameAs = act.id ? "#" + act.id : act.getAttribute("href") ? 'a[href="' + act.getAttribute("href") + '"]' : null; area = act.closest("details[id], section[id]"); area = area && area.id; }
+  if (inView){ sameAs = { id: act.id, href: act.getAttribute("href") }; area = act.closest("details[id], section[id]"); area = area && area.id; }
   $("#tabs").innerHTML = TABS.map(function(t){
     return '<a href="#' + t[0] + '"' + (tabFor(r) === t[0] ? ' aria-current="page"' : "") + ">" + ic(t[2]) + "<span>" + t[1] + "</span></a>";
   }).join("");
@@ -1305,7 +1311,8 @@ function render(focusHeading){
   if (focusHeading){ window.scrollTo(0, 0); var h = $("h1", v); if (h) h.focus({ preventScroll:true }); }
   else if (keep){ var el = $('[data-fk="' + keep + '"]', v) || $("h1", v); if (el) el.focus({ preventScroll:true }); }
   else if (inView && !v.contains(document.activeElement)){
-    var box = area && document.getElementById(area), to = (sameAs && $(sameAs, box || v)) || (box && (box.querySelector(":scope > summary") || box.querySelector("h2, h3"))) || $("h1", v);
+    var box = area && document.getElementById(area), again = sameAs.id ? document.getElementById(sameAs.id) : sameAs.href ? [].filter.call((box || v).querySelectorAll("a[href]"), function(x){ return x.getAttribute("href") === sameAs.href; })[0] : null,
+      to = (again && v.contains(again) && again) || (box && (box.querySelector(":scope > summary") || box.querySelector("h2, h3"))) || $("h1", v);
     if (to){ if (!to.matches("a, button, input, select, summary, textarea, [tabindex]")) to.setAttribute("tabindex", "-1"); to.focus({ preventScroll:true }); }
   }
 }
@@ -1722,7 +1729,7 @@ document.addEventListener("click", function(e){
 });
 document.addEventListener("input", function(e){
   var t = e.target;
-  if (t.id === "q"){ S.q = t.value; $("#q-clear").hidden = !S.q; updateResults(); }
+  if (t.id === "q"){ S.q = t.value; $("#q-clear").hidden = !S.q; updateResults(true); }
   else if (t.id === "bq"){ S.bq = t.value; $("#bq-clear").hidden = !S.bq; if (LIVE) liveSearch(); $("#b-list").innerHTML = pickList(); }
   else if (t.id === "b-name"){ S.draft.name = t.value; S.dirty = true; }
   else if (t.id === "b-blurb"){ S.draft.blurb = t.value; S.dirty = true; }

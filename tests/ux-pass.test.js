@@ -69,8 +69,16 @@ const LONE = () => {
         const all = await p.locator("#results .pk").count(), now = (await p.textContent("#results-count")).trim();
         if (now !== all + " playpacks" || await p.inputValue("#fam") !== "all" || await p.locator("#results-clear").isVisible()) bad(`clearing the filters did not bring every playpack back ("${now}" for ${all})`);
         if (await p.evaluate(() => document.activeElement && document.activeElement.id) !== "q") bad("after clearing the filters, focus is not in the search box");
-        await p.fill("#q", "spider"); await p.waitForTimeout(100);
-        if ((await p.textContent("#results-count")).trim() !== "Showing 1 of " + all + " playpacks") bad("typing a search does not update the count");
+        // the count is read out once typing pauses, not on every key press
+        await p.fill("#q", "spider"); await p.waitForTimeout(80);
+        if ((await txt(p, "#results-count")).trim() !== all + " playpacks") bad("the count changes (and is read out) on every key press instead of after typing pauses");
+        await p.waitForTimeout(700);
+        if ((await txt(p, "#results-count")).trim() !== "Showing 1 of " + all + " playpacks") bad("the count does not update once typing pauses");
+        // nothing matches: one clear button, not two
+        await p.fill("#q", "zzzz"); await p.waitForTimeout(700);
+        const clears = await p.evaluate(() => [...document.querySelectorAll("#view button")].filter((x) => x.offsetParent && /^Clear/.test(x.textContent.trim())).map((x) => x.textContent.trim()));
+        if (clears.length !== 1) bad("with nothing matching, Explore offers " + clears.length + " clear buttons: " + clears.join(", "));
+        await p.click("#results-clear");
       }
     });
 
@@ -118,6 +126,8 @@ const LONE = () => {
       await p.click('[data-action="block"]'); await p.waitForTimeout(250);
       await go(p, "you"); if (!(await p.locator("#f-acct").evaluate((d) => d.open))) await p.click("#f-acct > summary");
       if (!(await p.locator('[data-action="unblock"]').count())) throw new Error("no Unblock button after blocking a member");
+      // an id that is not a plain CSS name must not break putting focus back
+      await p.evaluate(() => { document.querySelector('[data-action="unblock"]').id = 'unblock:"1'; });
       await p.focus('[data-action="unblock"]'); await p.keyboard.press("Enter"); await p.waitForTimeout(250);
       const at = await p.evaluate(() => { const a = document.activeElement; return a === document.body ? "nothing" : a.matches("#f-acct > summary") ? "account" : a.tagName + " " + a.textContent.trim().slice(0, 30); });
       if (at !== "account") bad("after unblocking, focus is lost (" + at + ") instead of staying in Account");
