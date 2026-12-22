@@ -9,8 +9,8 @@ const main = require("../promo.config.js");
 module.exports = {
   ...main,
   root: "../..",
-  // General adverts left out of the teaser set, as shape/id. The square pick, everyone and monday adverts put the screenshot,
-  // the grid or the cards right under the logo with no room to breathe; only a promo-maker change can move it.
-  skip: ["square/pick", "square/everyone", "square/monday"],
+  // General adverts left out of the teaser set, as shape/id. The square pick and everyone adverts put the screenshot
+  // or the pictures right under the logo with no room to breathe; only a promo-maker change can move it.
+  skip: ["square/pick", "square/everyone"],
   media: { report: "promo/teasers/check", publishReport: "web/media/check", picturesPublished: "web/media", videos: [] },
 };

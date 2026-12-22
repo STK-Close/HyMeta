@@ -19,7 +19,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "69106e807cf46e83a95884068d5e2349ba481ae9b80ac85a034d8fe8f2ce84ee"
+   "sha256": "03eb2800e28341bf1fd3c8c85906d808d3fb4ed659478abc8cdc60dce10b4325"
   },
   "wide/pick.jpg": {
    "w": 1600,
@@ -37,7 +37,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "33747a1b690d9ba8191b89150a5d49db155f5a8298ecf1bab5865a007a8b0c66"
+   "sha256": "9caa6bcd3e83142eb64091f00e7ec7cd61ae98a86d8eccfe008e8f7ddc13a966"
   },
   "wide/hello.jpg": {
    "w": 1600,
@@ -55,7 +55,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "97040226174870bfb0f856e65fd39439e4cd994a33c339062111d066016afbc4"
+   "sha256": "4e01c8d3818e3f8a7c9006bc02e79c6245d813fa1545588234c1c87a0bdc0155"
   },
   "wide/everyone.jpg": {
    "w": 1600,
@@ -65,24 +65,18 @@
     "Playpacks for Hytale",
     "A playpack for",
     "every way you play.",
-    "The shopkeeper",
-    "Sunken treasure",
-    "Gone fishing",
-    "Factory goblin",
-    "Beast friend",
-    "Creepy crawlies",
-    "The wanderer",
-    "Master builder",
-    "Dungeon gremlin",
+    "Combat",
+    "Magic",
+    "Building",
     "Hex says",
-    "Cozy, spooky, or far too many legs. I do not judge. Much.",
+    "Swords, spells or a nice little house. I do not judge. Much.",
     "Picked by Hex",
     "hymeta.vercel.app",
     "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "7ef04e5fbe267eb8dde459409932d4e803051bfa7db14a63a861c759d01b3db3"
+   "sha256": "e7c2ad9d5c9ebe801f8c0b581df9d1dbe034656e36d788e66940e62edba73ac8"
   },
   "wide/vote.jpg": {
    "w": 1600,
@@ -92,12 +86,12 @@
     "Players choose",
     "You vote.",
     "Hex builds it.",
-    "Mushroom village",
-    "Tiny mushroom folk, a festival with music, and soup that is mostly mushrooms.",
-    "Snowed in",
-    "Snow on everything, presents from the sky and a snowman who waves back.",
-    "Tower climber",
-    "One tower, far too many floors and nobody knows what is at the top.",
+    "Idea one",
+    "Hex writes a few ideas for a new playpack.",
+    "Idea two",
+    "Every player with a free account gets one vote.",
+    "Idea three",
+    "The idea with the most votes gets built.",
     "Hex says",
     "You pick the idea. I do the work. Unfair, but vote anyway.",
     "Picked by Hex",
@@ -106,7 +100,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "a09ac999cdff7f61956be6e6869fb57feb798fdfd8cdd54d92df7fabef67a732"
+   "sha256": "0909fc78ae66897d0a78f80083516943d82b478f7edf20dc97fe0623d24d00e6"
   },
   "wide/monday.jpg": {
    "w": 1600,
@@ -116,9 +110,6 @@
     "New every week",
     "A new playpack",
     "every Monday.",
-    "The shopkeeper",
-    "Up in the clouds",
-    "Sunken treasure",
     "Hex says",
     "Fresh every Monday. I carry them myself. Nobody helps.",
     "Picked by Hex",
@@ -127,7 +118,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "264592839c52ff7bf0b51257a7c9ca6cc994018248843a92de45c250b8030100"
+   "sha256": "5a15a1f5456e295dbdee50d55016fb656223a8d520744bd3ca0ec17834ab6a1b"
   },
   "wide/master-builder.jpg": {
    "w": 1600,
@@ -577,7 +568,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "40a1e87ba5e5f87a17bbefc79f39e2b5b1cd6c34f7dae666a53bbc3351bd4d3c"
+   "sha256": "a8a2ce9feb242c4482dc48f4b1d218daf454250b2e123f97d6938fa35adb9c84"
   },
   "square/vote.jpg": {
    "w": 1080,
@@ -587,8 +578,8 @@
     "Players choose",
     "You vote.",
     "Hex builds it.",
-    "Mushroom village",
-    "Snowed in",
+    "Idea one",
+    "Idea two",
     "Hex says",
     "You pick the idea. I do the work. Unfair, but vote anyway.",
     "Picked by Hex",
@@ -597,7 +588,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "17817d6ab7dc3f5d99de5a4edecd5aea9b2ea24b636ab12e43c9d6e1cbd21dee"
+   "sha256": "9319bab7fb92e4d581b952aa931c3565b39a1262a9a7dc284847d7e2981957dd"
   },
   "square/everyone.jpg": {
    "w": 1080,
@@ -608,14 +599,14 @@
     "A playpack for",
     "every way you play.",
     "Hex says",
-    "Cozy, spooky, or far too many legs. I do not judge. Much.",
+    "Swords, spells or a nice little house. I do not judge. Much.",
     "Picked by Hex",
     "hymeta.vercel.app",
     "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "bf15e16c8b41d56363d145bf9174af376c6315be49f6961648c9395d149d4458"
+   "sha256": "f130e51d12d19653a74cf5cf1cea226e6af12f037c75923a6da8779bd8f1aca9"
   },
   "square/monday.jpg": {
    "w": 1080,
@@ -633,7 +624,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "21591b06c2dc11f48139d891dd19f3e4b699d5b99216f14f1039d04243ef9458"
+   "sha256": "f904450c2695c56ca6313ca204b845fe861751a288b0bd0f593581a918479e22"
   },
   "square/phone.jpg": {
    "w": 1080,
@@ -651,7 +642,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "41afe576e1446c417311a02731e2d9d4925ebb504ba9eef675078d24cd92311b"
+   "sha256": "48729f79eb9591c9f429f96a4d8a46347839df86f499f878e37e68ff5de37fba"
   },
   "square/pick.jpg": {
    "w": 1080,
@@ -669,7 +660,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "20578af0097f4b301493594e810899b731783d115659366a56b6b05e53e779e2"
+   "sha256": "0fd84673c6b8b0b85b34f5eb04f451522449efc37a61d619a238b9728547e2a8"
   },
   "square/the-wanderer.jpg": {
    "w": 1080,
@@ -1119,7 +1110,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "08c28027d32e907b47b3efa1831ede093fb701dd9e77b4b5a0bea757b150b9c3"
+   "sha256": "fecec01c20bdb4aa58ccf1b183b1bc15fadab9fda4ccf8543e0b025485aa1237"
   },
   "tall/everyone.jpg": {
    "w": 1080,
@@ -1130,14 +1121,14 @@
     "A playpack for",
     "every way you play.",
     "Hex says",
-    "Cozy, spooky, or far too many legs. I do not judge. Much.",
+    "Swords, spells or a nice little house. I do not judge. Much.",
     "Picked by Hex",
     "hymeta.vercel.app",
     "·",
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "da22f4c13b687e118b5fa0c72d10301731e2b78c22e6fcda83e70528e57509e1"
+   "sha256": "dac1bea171e78144aabb67e7c487207e95ae53460f70926d1a56d6bd55005477"
   },
   "tall/pick.jpg": {
    "w": 1080,
@@ -1155,7 +1146,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "6cd2f725ae8b9295974c08a4ba096a5f099e3b769210a3081aa1e21b45083f5a"
+   "sha256": "c91dd62730f121f2938a375112ba8409cb75055e693d66ea0d2b5151c0089843"
   },
   "tall/monday.jpg": {
    "w": 1080,
@@ -1165,9 +1156,6 @@
     "New every week",
     "A new playpack",
     "every Monday.",
-    "The shopkeeper",
-    "Up in the clouds",
-    "Sunken treasure",
     "Hex says",
     "Fresh every Monday. I carry them myself. Nobody helps.",
     "Picked by Hex",
@@ -1176,7 +1164,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "5971aa6921e332efed62a75a5a56cd6321c053c0268f055ebb0c6b05f0769b7e"
+   "sha256": "223772b926d89755a7ab7641eb9ae9666b226b13ab80eea2a799464194ca7201"
   },
   "tall/phone.jpg": {
    "w": 1080,
@@ -1194,7 +1182,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "a50b1ae301736573fd0d89575f10a085a616de345e37626c2af6914bbb5d1cce"
+   "sha256": "33bd04206c085a8cce18f5c9e951a1a895ae9169e0a914d1676076cb771ac971"
   },
   "tall/vote.jpg": {
    "w": 1080,
@@ -1204,9 +1192,9 @@
     "Players choose",
     "You vote.",
     "Hex builds it.",
-    "Mushroom village",
-    "Snowed in",
-    "Tower climber",
+    "Idea one",
+    "Idea two",
+    "Idea three",
     "Hex says",
     "You pick the idea. I do the work. Unfair, but vote anyway.",
     "Picked by Hex",
@@ -1215,7 +1203,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "200966c3b88bf6feccda5821462975a6f95cbdf5a9c2261c72356d6c0c2f7558"
+   "sha256": "91fbb56a92b0c43fa2ddcb9bbb10ed490405ae1f396fd0101e714eadaa9d7600"
   },
   "tall/master-builder.jpg": {
    "w": 1080,
