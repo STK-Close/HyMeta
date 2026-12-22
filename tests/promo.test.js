@@ -11,7 +11,19 @@ const kit = require("../scripts/make-promo"), catalog = require("../lib/catalog"
   try { result = await kit.check(browser); } finally { await browser.close(); }
   const problems = result.problems, bad = (m) => problems.push(m), list = kit.specs(), ids = catalog.base.concat(catalog.rota);
   const allowed = new Set([brand.name, brand.site, brand.fine, brand.pill, brand.mascot.label, "A playpack for Hytale"]);
-  config.GENERAL.forEach((g) => [g.eyebrow, g.title, g.gold, g.say].forEach((t) => allowed.add(t)));
+  config.GENERAL.forEach((g) => [g.eyebrow, g.title, g.gold, g.say].concat(...(g.ideas || []).map((d) => [d.name, d.line])).forEach((t) => allowed.add(t)));
+  // The general adverts are teasers: they may only show a playpack or playstyle, by name or picture, that a signed-out
+  // visitor sees on the public front page today (lib/front.js), and their sample poll names no real idea or playpack.
+  const front = require("../lib/front")(false), frontText = front.replace(/<[^>]+>/g, "\n");
+  const secret = new Set(Object.values(catalog.packs).map((p) => p.name).concat(((catalog.poll && catalog.poll.ideas) || []).map((d) => d.name)));
+  for (const s of list.filter((x) => x.group === "general")) {
+    for (const t of s.tiles) {
+      if (!frontText.split("\n").some((l) => l.trim() === t.name)) bad(s.shape + "/" + s.id + " names something the public front page does not show: " + t.name);
+      else allowed.add(t.name);
+      for (const f of [t.art, t.thumb]) { const img = decodeURIComponent(f).split("/").pop().replace(/^thumb-/, ""); if (!front.includes("/images/" + img) && !front.includes("/images/thumb-" + img)) bad(s.shape + "/" + s.id + " shows a picture the public front page does not: " + img); }
+    }
+    for (const d of s.ideas) if (secret.has(d.name)) bad(s.shape + "/" + s.id + " names a real poll idea or playpack: " + d.name);
+  }
   Object.values(catalog.packs).forEach((p) => [p.name, p.blurb, p.hex].forEach((t) => allowed.add(t)));
   ((catalog.poll && catalog.poll.ideas) || []).forEach((d) => { allowed.add(d.name); allowed.add(d.line); });
   for (const s of list) for (const t of [s.eyebrow, s.title, s.gold, s.sub, s.say, s.label].concat(s.tiles.map((x) => x.name), ...s.ideas.map((d) => [d.name, d.line])))
