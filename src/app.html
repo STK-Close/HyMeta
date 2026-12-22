@@ -185,6 +185,9 @@ input[type="text"],input[type="search"],input[type="password"],select{font:400 1
   .actions .btn-ghost,.actions .btn-danger{min-width:56px;padding-inline:6px}
 }
 @media (max-width:639px){
+  .page-pack{gap:24px}
+  .page-pack .hero-art{aspect-ratio:3/1}
+  .page-pack .hero-body{padding:12px 16px 16px;gap:12px}
   .toolbar.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .toolbar.filters .search{grid-column:1 / -1}
   .toolbar.filters select,.toolbar.filters .btn{width:100%;min-width:0}
@@ -196,6 +199,14 @@ details.fold>summary{min-height:52px;display:flex;align-items:center;justify-con
 details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary::after{content:"+";font:900 1.4rem/1 var(--display);width:28px;text-align:center;flex:none}
 details.fold[open]>summary::after{content:"\2212"}
+/* the playpack page: groups say Hide or Show in words, facts do not look like buttons, hearts stay quiet */
+details.fold.fold-words>summary::after,details.fold.fold-words[open]>summary::after{content:none;display:none}
+.page-pack p,.page-pack .hex .line{text-wrap:pretty}
+.keep{white-space:nowrap}
+.fold-act{flex:none;font:600 .875rem var(--body);color:var(--fg);text-decoration:underline;text-underline-offset:3px}
+.page-pack .hero-side .chip{border:0;background:none;padding:0;font-weight:600;color:var(--muted)}
+.page-pack .hero-side .chip+.chip::before{content:"\00b7";margin-right:6px;color:var(--muted)}
+.page-pack .mod .iconbtn,.page-pack .mod .iconbtn[aria-pressed="true"]{border-color:transparent;background:none;color:var(--fg)}
 .fold-body{padding:0 0 16px;display:flex;flex-direction:column;gap:12px}
 .mods .fold-body{padding:0;gap:0}
 .group-about{padding-bottom:10px}
@@ -768,7 +779,7 @@ function openBadge(id){
     '<p class="small muted" id="badge-link">' + esc(link) + "</p>");
 }
 function group(id, title, about, ids, p){
-  return ids && ids.length ? fold(id, title + " (" + ids.length + ")", '<p class="small muted group-about">' + about + "</p>" + rows(ids, p), true) : "";
+  return ids && ids.length ? fold(id, title + " (" + ids.length + ")", '<p class="small muted group-about">' + about + "</p>" + rows(ids, p), true, "", true) : "";
 }
 function rows(ids, p){ return ids.map(function(i){ return MOD[i]; }).filter(Boolean).map(function(m){ return modRow(m, p); }).join(""); }
 
@@ -904,8 +915,10 @@ function goLive(){
 function say(key){ return LINES[key][S.mood]; }
 // Hex says one thing at a time. When she has a second thing to say (`more`, the playpack's caution),
 // tapping her swaps to it, and a small mark on her picture shows there is more.
+// Hex's last two words stay together, so no word sits alone on her last line
+function keep(html){ return String(html).replace(/(\S+ \S+)$/, '<span class="keep">$1</span>'); }
 function hex(line, more){
-  return '<div class="hex' + (more ? " hex-more" : "") + '"' + (more ? ' data-alt="' + esc(more) + '"' : "") + '><button type="button" class="face" data-action="quip" aria-label="' + (more ? "Hex. Tap her to hear the other thing she has to say" : "Hex. Tap her for a quip") + '">' + hexFace() + '</button><div class="say" aria-live="polite"><p class="who">Hex says</p><p class="line">' + esc(line) + "</p></div></div>";
+  return '<div class="hex' + (more ? " hex-more" : "") + '"' + (more ? ' data-alt="' + esc(more) + '"' : "") + '><button type="button" class="face" data-action="quip" aria-label="' + (more ? "Hex. Tap her to hear the other thing she has to say" : "Hex. Tap her for a quip") + '">' + hexFace() + '</button><div class="say" aria-live="polite"><p class="who">Hex says</p><p class="line">' + keep(esc(line)) + "</p></div></div>";
 }
 function flames(n){ var f = ""; for (var i = 0; i < n; i++) f += ic("flame"); return f; }
 function dareChip(p){ return '<span class="chip">' + flames(p.dare) + '<span><span class="sr">Dare level: </span>' + DARE[p.dare] + "</span></span>"; }
@@ -928,9 +941,11 @@ function nextDrop(){
   var days = Math.ceil((WEEK.nextAt - Date.now()) / 864e5);
   return days <= 1 ? "Next drop tomorrow" : "Next drop in " + days + " days";
 }
-function fold(id, title, body, defOpen, cls){
+// words: the summary says Hide or Show and carries aria-expanded (kept in step by the toggle listener)
+function fold(id, title, body, defOpen, cls, words){
   var o = S.open[id] == null ? defOpen : S.open[id];
-  return '<details class="fold" id="' + id + '"' + (o ? " open" : "") + "><summary>" + title + '</summary><div class="fold-body' + (cls ? " " + cls : "") + '">' + body + "</div></details>";
+  return '<details class="fold' + (words ? " fold-words" : "") + '" id="' + id + '"' + (o ? " open" : "") + ">" +
+    (words ? '<summary aria-expanded="' + !!o + '"><span>' + title + '</span><span class="fold-act">' + (o ? "Hide" : "Show") + "</span>" : "<summary>" + title) + '</summary><div class="fold-body' + (cls ? " " + cls : "") + '">' + body + "</div></details>";
 }
 function head(id, title, href, label){
   return '<div class="sec-head"><h2 id="' + id + '">' + title + "</h2>" + (href ? '<a class="linkbtn" href="' + href + '">' + label + "</a>" : "") + "</div>";
@@ -1033,11 +1048,12 @@ function vPack(id){
         ? '<p>CurseForge did not answer, so the mods could not be fetched.</p><button type="button" class="btn btn-ghost" data-action="retry" data-id="' + p.id + '" data-fk="retry">Try again</button>'
         : "<p>Fetching the mods from CurseForge.</p>") + "</div></section>"
     : '<section class="sec" aria-labelledby="h-mods"><h2 id="h-mods">What is inside</h2>' +
-        (LIVE && p.gameVersion ? '<p class="muted" id="pack-version">Chosen for Hytale ' + esc(p.gameVersion) + ", the version most mods support right now. Each mod fills one job, so nothing doubles up.</p>" : "") + '<div class="card mods">' +
+        '<div class="card mods">' +
         group("g-core", "The essentials", "The main pick for each part of this playstyle.", p.core, p) +
         group("g-spice", "The spice", "Lesser-known mods that deserve a turn. These change every week.", p.spice, p) +
         group("g-extra", "Handy extras", "Everyday helpers that suit any playstyle.", p.extras, p) +
         group("g-help", "Helpers these mods need", "Some mods cannot run without these. Hex found them so you do not have to.", p.helpers, p) + "</div>" +
+        (LIVE && p.gameVersion ? '<p class="small muted" id="pack-version">Chosen for Hytale ' + esc(p.gameVersion) + ", the version most mods support. Each mod fills one job.</p>" : "") +
         (LIVE && p.pitch && !p.by ? '<p class="small muted" id="badge-offer">Did you make one of these mods? <button type="button" class="linkbtn" data-action="badge" data-id="' + p.id + '">Get your Picked by Hex badge</button></p>' : "") + "</section>" +
       "";
   var care = "";
@@ -1049,7 +1065,7 @@ function vPack(id){
     '<button type="button" class="btn btn-danger" data-action="block" data-id="' + p.id + '">' + ic("block") + "Block this member</button></div></section>";
   if (S.user && S.user.owner && p.server && p.status === "pending") care += '<section class="sec" id="owner-review"><h2>Owner review</h2><p class="muted">Only you see this. Approving shows the playpack to every member.</p><div class="row">' +
     '<button type="button" class="btn btn-primary" data-action="review" data-ok="1" data-id="' + p.id + '">Approve</button><button type="button" class="btn btn-danger" data-action="review" data-ok="0" data-id="' + p.id + '">Do not approve</button></div></section>';
-  return '<div class="page"><div class="sec"><a class="linkbtn" href="#explore">' + ic("back") + "All playpacks</a>" +
+  return '<div class="page page-pack"><div class="sec"><a class="linkbtn" href="#explore">' + ic("back") + "All playpacks</a>" +
     '<section class="card hero"><div class="hero-art">' + art(p.art, true) +
       '<div class="hero-top">' + (p.kind === "Experimental" ? '<span class="badge badge-exp">' + ic("warn") + "Experimental</span>" : "") + (locked ? '<span class="badge badge-dark">' + ic("lock") + "Members</span>" : "") + "</div>" +
       '<button type="button" class="iconbtn art-zoom" data-action="art" data-id="' + p.id + '" aria-label="See the picture for ' + esc(p.name) + ' full size">' + ic("expand") + "</button>" +
@@ -1551,7 +1567,7 @@ document.addEventListener("click", function(e){
   else if (a === "autopause"){ S.autoPaused = !S.autoPaused; p = findPack(id); openSheet("Play " + esc(p.name), playBody(p, "here")); $('[data-action="autopause"]').focus(); toast(S.autoPaused ? "Paused" : "Sending all again"); }
   else if (a === "autostop"){ S.auto = null; S.autoPaused = false; p = findPack(id); openSheet("Play " + esc(p.name), playBody(p, "here")); var nb = $("#inst-next") || $("#sheet-title"); nb.focus(); toast("Stopped. The rest are one tap each."); }
   else if (a === "instagain"){ holdLink(b, "Opening CurseForge\u2026"); setTimeout(function(){ if (document.contains(b)){ b.removeAttribute("aria-disabled"); b.classList.remove("busy"); b.textContent = "Didn't open? Try again"; } }, SEND_WAIT); }
-  else if (a === "quip" && b.parentNode.getAttribute("data-alt")){ var hx = b.parentNode, ln = hx.querySelector(".line"), was = ln.textContent; ln.textContent = hx.getAttribute("data-alt"); hx.setAttribute("data-alt", was); }
+  else if (a === "quip" && b.parentNode.getAttribute("data-alt")){ var hx = b.parentNode, ln = hx.querySelector(".line"), was = ln.textContent; ln.innerHTML = keep(esc(hx.getAttribute("data-alt"))); hx.setAttribute("data-alt", was); }
   else if (a === "quip"){ var ql = QUIPS[S.mood]; quipAt = (quipAt + 1) % ql.length; toast("Hex: " + ql[quipAt]); }
   else if (a === "code") openCode();
   else if (a === "unqueue"){ S.upnext = S.upnext.filter(function(x){ return x !== id; }); store.set("upnext", S.upnext); remember("upnext", id, false); render(false); toast("Removed from waiting"); }
@@ -1665,7 +1681,9 @@ document.addEventListener("change", function(e){
     S.dirty = true; $("#b-status").innerHTML = buildStatus();
   }
 });
-document.addEventListener("toggle", function(e){ var d = e.target; if (d.classList && (d.classList.contains("fold") || d.classList.contains("mod-d")) && d.id) S.open[d.id] = d.open; }, true);
+document.addEventListener("toggle", function(e){ var d = e.target; if (d.classList && (d.classList.contains("fold") || d.classList.contains("mod-d")) && d.id) S.open[d.id] = d.open;
+  if (d.classList && d.classList.contains("fold-words")){ var sm = d.querySelector(":scope>summary"), act = sm && sm.querySelector(".fold-act"); if (sm) sm.setAttribute("aria-expanded", String(d.open)); if (act) act.textContent = d.open ? "Hide" : "Show"; }
+}, true);
 document.addEventListener("submit", function(e){
   var f = e.target; e.preventDefault();
   if (f.id === "codeform"){
