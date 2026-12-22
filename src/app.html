@@ -43,6 +43,11 @@ a{color:var(--link)}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}
 .small{font-size:.8125rem}
 .muted{color:var(--muted)}
+/* no word sits alone on a last line: running text wraps "pretty", short labels balance */
+p,li,label,.pk-blurb,.vote span,.radios label span{text-wrap:pretty}
+/* this week's banner on the home screen is photographed for adverts posting until Dec 29, so it wraps as before */
+.hero[aria-labelledby="h-week"] p{text-wrap:wrap}
+#toast,.btn,details.plain>summary,.style-name strong,.seg button,.dare strong,.pk-name,.vote strong,details.fold>summary>span:first-child{text-wrap:balance}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
@@ -71,7 +76,9 @@ main.has-actions{padding-bottom:calc(var(--tabs-h) + 104px + env(safe-area-inset
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .lede{font-size:1.0625rem;max-width:60ch}
 .notice{background:var(--bg3);border:1px solid var(--line-soft);border-radius:8px;padding:6px 12px;margin-bottom:-16px}
-.foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line-soft)}
+.foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line-soft);display:flex;flex-direction:column;gap:4px}
+.foot ul{list-style:none;padding:0;margin-inline:-7px;display:flex;flex-wrap:wrap}
+.foot .linkbtn{font-size:.875rem;font-weight:700;padding-inline:7px;min-width:44px;justify-content:center}
 
 /* controls */
 .btn{min-height:44px;padding:9px 18px;border-radius:12px;font:700 1rem var(--display);border:1.5px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
@@ -96,6 +103,8 @@ input[type="text"],input[type="search"],input[type="password"],select{font:400 1
 .search .clear{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:var(--fg);cursor:pointer;display:grid;place-items:center}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .toolbar select{width:auto;flex:0 1 auto}
+.results-bar{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;min-height:44px;margin-top:-8px}
+.results-bar p{font-weight:700}
 .check{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:700}
 .check input,.pickrow input,.moods input,.radios input{width:22px;height:22px;flex:none}
 .err{color:var(--pink-text);font-weight:700}
@@ -218,7 +227,7 @@ details.plain>summary{min-height:44px;display:flex;align-items:center;cursor:poi
 .sentline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .sentline svg.ic{width:16px;height:16px;vertical-align:-3px}
 .sentline .linkbtn{min-height:44px;padding:0}
-a.busy{cursor:progress}
+a.busy,[aria-busy="true"]{cursor:progress}
 .autobox{display:flex;flex-direction:column;gap:10px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg3)}
 .autohead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #inst-progress{width:100%;height:10px;accent-color:var(--gold)}
@@ -228,7 +237,7 @@ a.busy{cursor:progress}
 .mod .iconbtn{margin-top:8px}
 .mod-d>summary{display:grid;grid-template-columns:40px minmax(0,1fr) 20px;gap:10px;align-items:center;min-height:60px;padding:8px 0;cursor:pointer;list-style:none}
 .mod-d>summary::-webkit-details-marker{display:none}
-.mod-d>summary>svg.ic{width:20px;height:20px;color:var(--muted);transition:transform .15s}
+.mod-d>summary>svg.ic{width:20px;height:20px;color:var(--muted)}
 .mod-d[open]>summary>svg.ic{transform:rotate(180deg)}
 .mod .tile{width:40px;height:40px;padding:6px;border-radius:8px}
 .mod-top{display:flex;flex-direction:column;gap:1px;min-width:0}
@@ -279,7 +288,7 @@ textarea{font:400 .875rem/1.4 ui-monospace,Menlo,Consolas,monospace;width:100%;p
 dialog{border:1.5px solid var(--line);border-radius:16px;background:var(--bg2);color:var(--fg);padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 32px);box-shadow:0 24px 48px -16px var(--shade)}
 dialog::backdrop{background:rgba(8,10,22,.72)}
 .sheet{padding:16px 16px 20px;display:flex;flex-direction:column;gap:14px}
-.sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:sticky;top:0;z-index:2;background:var(--bg2);margin:-16px -16px 0;padding:16px 16px 6px}
 .sheet-head h2{padding-top:8px}
 .ticks{list-style:none;padding:0;display:flex;flex-direction:column;gap:2px}
 .ticks li{display:flex;align-items:center;gap:10px;min-height:32px;color:var(--muted)}
@@ -326,6 +335,20 @@ dialog::backdrop{background:rgba(8,10,22,.72)}
   .page{gap:40px}
   #toast{bottom:28px}
 }
+/* the smallest phones: dare levels become short rows, and labels that would break onto a second line get the room they need */
+@media (max-width:359px){
+  .dares{grid-template-columns:minmax(0,1fr)}
+  .dare{min-height:52px;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}
+  .dare .small{margin-left:auto}
+  .toolbar.filters .btn svg{display:none}
+  dialog .seg-wide{flex-direction:column}
+  .sheet-head h2{font-size:1.125rem}
+  .pk-wrap .pk-heart{top:auto;bottom:6px}
+  .pk-wrap .pk-body{padding-right:12px}
+  .pk-wrap .pk .chips{padding-right:48px}
+}
+/* a long mod name on the install button wraps instead of being cut off */
+#inst-next span{min-width:0;overflow-wrap:anywhere}
 @media (max-width:420px){ .viewas .small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)} }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
@@ -348,12 +371,19 @@ dialog::backdrop{background:rgba(8,10,22,.72)}
   <main id="main">
     <div id="view" tabindex="-1"></div>
     <footer class="foot small muted">
+      <nav aria-label="Help and legal"><ul>
+        <li><button type="button" class="linkbtn" data-action="doc" data-doc="support">Help</button></li>
+        <li><button type="button" class="linkbtn" data-action="doc" data-doc="privacy">Privacy</button></li>
+        <li><button type="button" class="linkbtn" data-action="doc" data-doc="terms">Terms</button></li>
+        <li><button type="button" class="linkbtn" data-action="doc" data-doc="rules">Community rules</button></li>
+      </ul></nav>
       <p>&copy; 2026 Lumina Art House, LLC. HyMeta is an unofficial fan app. It is not affiliated with Hytale, Hypixel Studios, CurseForge or Overwolf.</p>
     </footer>
   </main>
 </div>
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 <div id="toast" role="status" aria-live="polite" hidden></div>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
 
 <script>
 (function(){
@@ -814,7 +844,7 @@ function loadMissing(){
 function liveSearch(){
   clearTimeout(bTimer); S.bbusy = true;
   bTimer = setTimeout(function(){
-    api("api/search?q=" + encodeURIComponent(S.bq.trim())).then(function(d){ S.bres = d.mods.map(adopt); }).catch(function(){ S.bres = []; })
+    api("api/search?q=" + encodeURIComponent(S.bq.trim())).then(function(d){ S.bres = d.mods.map(adopt); S.berr = false; }).catch(function(){ S.bres = []; S.berr = true; })
       .then(function(){ S.bbusy = false; var l = $("#b-list"); if (l) l.innerHTML = pickList(); });
   }, 350);
 }
@@ -917,6 +947,8 @@ function say(key){ return LINES[key][S.mood]; }
 // tapping her swaps to it, and a small mark on her picture shows there is more.
 // Hex's last two words stay together, so no word sits alone on her last line
 function keep(html){ return String(html).replace(/(\S+ \S+)$/, '<span class="keep">$1</span>'); }
+// the same for names, titles and blurbs, but only when the two words are short enough to fit the narrowest card or sheet
+function keepShort(html){ return String(html).replace(/(\S+ \S+)$/, function(m){ return m.replace(/&[a-z#0-9]+;/gi, "x").length <= 18 ? '<span class="keep">' + m + "</span>" : m; }); }
 function hex(line, more){
   return '<div class="hex' + (more ? " hex-more" : "") + '"' + (more ? ' data-alt="' + esc(more) + '"' : "") + '><button type="button" class="face" data-action="quip" aria-label="' + (more ? "Hex. Tap her to hear the other thing she has to say" : "Hex. Tap her for a quip") + '">' + hexFace() + '</button><div class="say" aria-live="polite"><p class="who">Hex says</p><p class="line">' + keep(esc(line)) + "</p></div></div>";
 }
@@ -926,7 +958,7 @@ function lockChip(){ return '<span class="chip chip-lock">' + ic("lock") + "Memb
 function pk(p){
   var exp = p.kind === "Experimental", fresh = WEEK.fresh && p.id === FEATURED;
   return '<a class="pk" href="#pack-' + p.id + '"><span class="pk-art">' + art(p.art) + '<span class="crest">' + glyph(p.icon, "#fffdf2") + "</span>" + (exp ? '<span class="tapeflag" aria-hidden="true">Experimental</span>' : fresh ? '<span class="tapeflag" aria-hidden="true">New</span>' : "") + "</span>" +
-    '<span class="pk-body"><span class="pk-name">' + esc(p.name) + '</span><span class="pk-blurb">' + esc(p.blurb) + "</span>" +
+    '<span class="pk-body"><span class="pk-name">' + keepShort(esc(p.name)) + '</span><span class="pk-blurb">' + keepShort(esc(p.blurb)) + "</span>" +
     '<span class="chips">' + dareChip(p) + (exp ? '<span class="chip chip-exp pk-exp">Experimental</span>' : fresh ? '<span class="chip chip-exp pk-new">New this week</span>' : "") +
     (p.status === "pending" ? '<span class="chip">' + ic("clock") + "In review</span>" : "") +
     (isLocked(p) ? lockChip() : (nMods(p) ? '<span class="chip">' + nMods(p) + "</span>" : "")) + "</span></span></a>";
@@ -1087,7 +1119,7 @@ function matches(p){
 function resultsHtml(){
   var a = PACKS.filter(matches), c = communityPacks().filter(matches), o = "";
   if (!a.length && !c.length)
-    return '<div class="panel"><h2>No playpacks match</h2><p>Try a different word, or clear the search to see the whole shelf.</p><button type="button" class="btn btn-ghost" data-action="clear">Clear the search</button></div>';
+    return '<div class="panel"><h2>No playpacks match</h2><p>Try a different word, or choose Clear search and filters above to see the whole shelf.</p></div>';
   var byName = function(x, y){ return x.name.localeCompare(y.name); };
   if (S.sort === "az") o += shelf(a.slice().sort(byName));
   else if (S.sort === "new") o += shelf(a.slice().sort(function(x, y){ return ROTA.indexOf(y.id) - ROTA.indexOf(x.id) || byName(x, y); }));
@@ -1098,6 +1130,23 @@ function resultsHtml(){
   });
   if (c.length) o += '<section class="sec" aria-labelledby="h-comm">' + head("h-comm", "From the community") + '<p class="muted">Built and shared by members.</p>' + shelf(c) + "</section>";
   return o;
+}
+// How many playpacks the search and filters leave, said in words (and read out), with one tap back to all of them.
+function filtering(){ return !!S.q.trim() || S.filter !== "all" || S.fam !== "all"; }
+function resultsCount(){
+  var n = PACKS.filter(matches).length + communityPacks().filter(matches).length, all = PACKS.length + communityPacks().length;
+  return filtering() ? "Showing " + n + " of " + all + " playpacks" : all + " playpacks";
+}
+function resultsBar(){
+  return '<p id="results-count" role="status">' + resultsCount() + "</p>" +
+    '<button type="button" class="linkbtn" data-action="clear" id="results-clear"' + (filtering() ? "" : " hidden") + ">Clear search and filters</button>";
+}
+var countTimer;
+function updateResults(typing){
+  $("#results").innerHTML = resultsHtml(); $("#results-clear").hidden = !filtering();
+  clearTimeout(countTimer);
+  if (typing) countTimer = setTimeout(function(){ var c = $("#results-count"); if (c) c.textContent = resultsCount(); }, 500);
+  else $("#results-count").textContent = resultsCount();
 }
 function searchBox(id, clearAction, label, placeholder, value){
   return '<div class="search">' + ic("search") + '<label class="sr" for="' + id + '">' + label + "</label>" +
@@ -1112,7 +1161,8 @@ function vExplore(){
     '<label class="sr" for="filter">Filter by dare level</label><select id="filter">' +
     options([["all","Any dare level"],["1","Cozy"],["2","Spicy"],["3","Send help"],["exp","Experimental"]], S.filter) + "</select>" +
     '<label class="sr" for="sort">Sort playpacks</label><select id="sort">' + options([["new","Newest first"],["style","By playstyle"],["az","A to Z"],["gentle","Gentlest first"],["wild","Wildest first"]], S.sort) + "</select>" +
-    '<button type="button" class="btn btn-ghost" data-action="surprise" id="surprise">' + ic("star") + "Surprise me</button></div></div>" +
+    '<button type="button" class="btn btn-ghost" data-action="surprise" id="surprise">' + ic("star") + "Surprise me</button></div>" +
+    '<div class="results-bar">' + resultsBar() + "</div></div>" +
     '<div class="page" id="results">' + resultsHtml() + "</div></div>";
 }
 
@@ -1149,7 +1199,10 @@ function pickList(){
   var q = S.bq.trim().toLowerCase();
   if (LIVE){
     var live = (S.bonly ? S.draft.mods : S.bres).map(function(i){ return MOD[i]; }).filter(Boolean);
-    if (!live.length) return '<div class="empty" role="status"><p>' + (S.bbusy ? "Searching CurseForge." : S.bonly ? "You have not picked any mods yet." : "No mods match. Try another word.") + "</p></div>";
+    // a search that failed says so and offers another go; an empty list says what to do next
+    if (!live.length && !S.bbusy && !S.bonly && S.berr) return '<div class="empty" role="status"><p>CurseForge did not answer, so the search could not be done.</p><button type="button" class="btn btn-ghost" data-action="bretry">Try again</button></div>';
+    if (!live.length) return '<div class="empty" role="status"><p>' + (S.bbusy ? "Searching CurseForge." : S.bonly ? "You have not picked any mods yet. Untick Only show picked to search for some." : "No mods match. Try another word.") + "</p>" +
+      (!S.bbusy && S.bonly ? '<button type="button" class="btn btn-ghost" data-action="bclear">Show every mod</button>' : "") + "</div>";
     return live.map(pickRow).join("");
   }
   var list = MODS.filter(function(m){
@@ -1205,15 +1258,15 @@ function vYou(){
       var m = MOD[r.mod];
       return '<div class="qrow brow"><p><strong>' + esc(m ? m.name : "A mod") + "</strong>" + (r.benched ? ' <span class="chip chip-exp">Benched</span>' : "") + '<br><span class="muted">' + r.count + " of " + r.needed + " reports, in " + esc(r.packs) + ". " + esc(r.reasons) + ".</span></p><div class=\"row\">" +
         (m && m.url ? '<a class="btn btn-ghost" href="' + esc(m.url) + '" target="_blank" rel="noopener">Look at it' + ic("ext") + '<span class="sr"> (opens in a new tab)</span></a>' : "") +
-        '<button type="button" class="btn btn-ghost" data-action="brokenclear" data-id="' + esc(r.mod) + '">Clear the reports</button></div></div>'; }).join("") : ""), true);
+        '<button type="button" class="btn btn-ghost" data-action="brokenclear" data-id="' + esc(r.mod) + '">Clear the reports</button></div></div>'; }).join("") : ""), true, "", true);
   return '<div class="page"><h1 tabindex="-1">You</h1>' +
     '<section class="sec" aria-labelledby="h-set"><h2 id="h-set">Settings</h2><div class="card pad" style="padding-block:0">' +
     ownerFold + fold("f-mood", "Hex's mood", '<p class="muted">How much mischief you want from your host. Always clean, never mean.</p>' +
       '<div class="moods" role="radiogroup" aria-label="Hex\'s mood">' + [["gentle","Gentle"],["cheeky","Cheeky"],["unhinged","Unhinged"]].map(function(o){
-        return '<label><input type="radio" name="mood" value="' + o[0] + '"' + (S.mood === o[0] ? " checked" : "") + ">" + o[1] + "</label>"; }).join("") + '</div><div id="mood-sample">' + hex(say("greet")) + "</div>", true) +
-    fold("f-look", "Appearance", '<div class="field" style="max-width:320px"><label for="theme">Light or dark</label><select id="theme">' + options([["device","Match my device"],["light","Light"],["dark","Dark"]], S.theme) + "</select></div>", false) +
+        return '<label><input type="radio" name="mood" value="' + o[0] + '"' + (S.mood === o[0] ? " checked" : "") + ">" + o[1] + "</label>"; }).join("") + '</div><div id="mood-sample">' + hex(say("greet")) + "</div>", true, "", true) +
+    fold("f-look", "Appearance", '<div class="field" style="max-width:320px"><label for="theme">Light or dark</label><select id="theme">' + options([["device","Match my device"],["light","Light"],["dark","Dark"]], S.theme) + "</select></div>", false, "", true) +
     fold("f-acct", "Account", (S.user
-      ? '<p id="acct-who">Signed in as <strong>' + esc(S.user.name) + "</strong> (" + esc(S.user.email) + ').</p><p class="muted">Your saved playpacks and saved mods follow you to any device.</p>' +
+      ? '<div id="acct-who"><p>Signed in as <strong>' + esc(S.user.name) + '</strong></p><p class="small muted">' + esc(S.user.email) + '</p></div><p class="muted">Your saved playpacks and saved mods follow you to any device.</p>' +
         (S.news ? '<label class="check"><input type="checkbox" id="news-on"' + (S.user.news ? " checked" : "") + '>Email me the new playpacks each week</label>' : "") +
         (S.news && S.user.owner ? '<div><button type="button" class="btn btn-ghost" data-action="testnews">Send me a test of the weekly email</button></div>' : "") +
         '<div class="row"><button type="button" class="btn btn-ghost" data-action="signout">Sign out</button><button type="button" class="btn btn-danger" data-action="delacct">Delete my account</button></div>'
@@ -1222,17 +1275,17 @@ function vYou(){
         '<div class="row"><button type="button" class="btn btn-primary" data-action="signup">Make an account</button><button type="button" class="btn btn-ghost" data-action="signin">Sign in</button></div>'
       : '<p>You are not signed in. This preview keeps your choices on this device only.</p>' +
         '<div class="row"><button type="button" class="btn btn-ghost" data-action="signin">Sign in</button><button type="button" class="btn btn-danger" data-action="delacct">Delete my account</button></div>') +
-      "<h3>Blocked members</h3>" + blocked, false) +
+      "<h3>Blocked members</h3>" + blocked, false, "", true) +
     fold("f-mem", "Membership", S.billing && S.tier === "member"
       ? '<p id="mem-on"><strong>You are a member.</strong> Every playpack is open. Thank you for keeping the lanterns lit.</p>' +
         (S.user && S.user.owner ? '<p class="small muted">As the owner you are a member without paying.</p>' : '<div class="row"><button type="button" class="btn btn-ghost" data-action="portal">Manage or cancel membership</button></div><p class="small muted">Opens a secure Stripe page where you can change your card or cancel. Cancelling keeps your membership until the end of the time you paid for.</p>')
       : "<p>Membership is $3.99 a month or $24.99 a year." + (S.billing ? "" : " You are looking at the " + (S.tier === "member" ? "member" : "free") + " view.") + "</p>" +
-      '<div class="row"><button type="button" class="btn ' + (S.billing ? "btn-primary" : "btn-ghost") + '" data-action="join">See what members get</button></div>', false) +
+      '<div class="row"><button type="button" class="btn ' + (S.billing ? "btn-primary" : "btn-ghost") + '" data-action="join">See what members get</button></div>', false, "", true) +
     fold("f-legal", "Help and legal", '<div style="display:flex;flex-direction:column;align-items:flex-start">' +
       [["support","Help and contact"],["privacy","Privacy policy"],["terms","Terms of use"],["rules","Community rules"],["credits","Copyright and credits"]].map(function(d){
-        return '<button type="button" class="linkbtn" data-action="doc" data-doc="' + d[0] + '">' + d[1] + "</button>"; }).join("") + "</div>", false) +
+        return '<button type="button" class="linkbtn" data-action="doc" data-doc="' + d[0] + '">' + d[1] + "</button>"; }).join("") + "</div>", false, "", true) +
     (S.user ? "" : fold("f-reset", "Start over", '<p class="muted">Clears your saved items and anything you built in this preview.</p>' +
-      '<div><button type="button" class="btn btn-danger" data-action="reset">Clear my preview data</button></div>', false)) +
+      '<div><button type="button" class="btn btn-danger" data-action="reset">Clear my preview data</button></div>', false, "", true)) +
     "</div></section></div>";
 }
 
@@ -1242,7 +1295,10 @@ var current = "home", pending = null;
 function routeName(){ var h = (location.hash || "#home").slice(1); return h || "home"; }
 function tabFor(r){ return r.indexOf("pack-") === 0 ? "explore" : r; }
 function render(focusHeading){
-  var r = current, keep = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-fk");
+  var r = current, act = document.activeElement, keep = act && act.getAttribute && act.getAttribute("data-fk");
+  // focus that would be lost when the screen is redrawn goes back to the same control, or else to the part of the screen it was in
+  var inView = !keep && act && act !== document.body && $("#view").contains(act), sameAs = null, area = null;
+  if (inView){ sameAs = { id: act.id, href: act.getAttribute("href") }; area = act.closest("details[id], section[id]"); area = area && area.id; }
   $("#tabs").innerHTML = TABS.map(function(t){
     return '<a href="#' + t[0] + '"' + (tabFor(r) === t[0] ? ' aria-current="page"' : "") + ">" + ic(t[2]) + "<span>" + t[1] + "</span></a>";
   }).join("");
@@ -1254,6 +1310,11 @@ function render(focusHeading){
   $("#main").classList.toggle("has-actions", !!$(".actions", v));
   if (focusHeading){ window.scrollTo(0, 0); var h = $("h1", v); if (h) h.focus({ preventScroll:true }); }
   else if (keep){ var el = $('[data-fk="' + keep + '"]', v) || $("h1", v); if (el) el.focus({ preventScroll:true }); }
+  else if (inView && !v.contains(document.activeElement)){
+    var box = area && document.getElementById(area), again = sameAs.id ? document.getElementById(sameAs.id) : sameAs.href ? [].filter.call((box || v).querySelectorAll("a[href]"), function(x){ return x.getAttribute("href") === sameAs.href; })[0] : null,
+      to = (again && v.contains(again) && again) || (box && (box.querySelector(":scope > summary") || box.querySelector("h2, h3"))) || $("h1", v);
+    if (to){ if (!to.matches("a, button, input, select, summary, textarea, [tabindex]")) to.setAttribute("tabindex", "-1"); to.focus({ preventScroll:true }); }
+  }
 }
 function onRoute(){
   var next = routeName();
@@ -1261,9 +1322,17 @@ function onRoute(){
   if (next === current && $("#view").children.length) return;
   current = next; S.open = {}; render(true);
 }
+// words for screen readers only, for a change that is shown but would not otherwise be read out
+function announce(msg){ var s = $("#say"); if (!s) return; s.textContent = ""; setTimeout(function(){ s.textContent = msg; }, 30); }
+// a control whose request is on its way: further taps are ignored until the answer comes back
+function pend(b, work){
+  if (b){ b.setAttribute("aria-busy", "true"); b.setAttribute("aria-disabled", "true"); }
+  var done = function(){ if (b){ b.removeAttribute("aria-busy"); b.removeAttribute("aria-disabled"); } };
+  return Promise.resolve(work).then(function(v){ done(); return v; }, function(e){ done(); throw e; });
+}
 function twoTap(b, armedLabel){
   if (b.getAttribute("data-armed")) return true;
-  b.setAttribute("data-armed", "1"); b.setAttribute("data-label", b.innerHTML); b.textContent = armedLabel;
+  b.setAttribute("data-armed", "1"); b.setAttribute("data-label", b.innerHTML); b.textContent = armedLabel; announce(armedLabel);
   setTimeout(function(){ if (document.contains(b) && b.getAttribute("data-armed")){ b.removeAttribute("data-armed"); b.innerHTML = b.getAttribute("data-label"); } }, 6000);
   return false;
 }
@@ -1273,7 +1342,7 @@ var sheet = $("#sheet"), opener = null, timers = [], gateAnswer = null;
 function openSheet(title, html){
   var was = sheet.open;
   if (!was) opener = document.activeElement;
-  sheet.innerHTML = '<div class="sheet"><div class="sheet-head"><h2 id="sheet-title" tabindex="-1">' + title + '</h2><button type="button" class="iconbtn" data-action="close" aria-label="Close">' + ic("x") + "</button></div>" + html + "</div>";
+  sheet.innerHTML = '<div class="sheet"><div class="sheet-head"><h2 id="sheet-title" tabindex="-1">' + keepShort(title) + '</h2><button type="button" class="iconbtn" data-action="close" aria-label="Close">' + ic("x") + "</button></div>" + html + "</div>";
   if (!was) sheet.showModal();
   $("#sheet-title").focus();
 }
@@ -1303,7 +1372,7 @@ function sentLine(p){
 function installBody(p){
   var ids = allMods(p), done = installedIn(p), next = ids.filter(function(i){ return done.indexOf(i) < 0; })[0];
   var auto = next && S.auto === p.id, held = !!sendTimer; // a send still opening keeps the button held, even if the sheet is redrawn
-  var nextBtn = next ? '<a class="btn btn-primary btn-big btn-full' + (held ? " busy" : "") + '" id="inst-next" href="' + appLink(next) + '" data-action="instnext" data-id="' + p.id + '" data-mod="' + next + '"' + (held ? ' aria-disabled="true"' : "") + ">" + ic("down") + "<span>" + (held ? "Opening CurseForge\u2026" : (auto ? "Send " : "Install ") + esc(MOD[next].name)) + "</span></a>" : "";
+  var nextBtn = next ? '<a class="btn btn-primary btn-big btn-full' + (held ? " busy" : "") + '" id="inst-next" href="' + appLink(next) + '" data-action="instnext" data-id="' + p.id + '" data-mod="' + next + '"' + (held ? ' aria-disabled="true"' : "") + ">" + ic("down") + "<span>" + (held ? "Opening CurseForge\u2026" : (auto ? "Send " : "Install ") + keepShort(esc(MOD[next].name))) + "</span></a>" : "";
   if (!next && S.auto === p.id) S.auto = null; // everything is sent: send-all mode ends by itself
   var top = auto
     ? '<div class="autobox" id="inst-auto"><p class="autohead"><strong>Sending all' + (S.autoPaused ? " (paused)" : "") + '</strong><span id="inst-count">' + done.length + " of " + ids.length + " sent</span></p>" +
@@ -1539,8 +1608,8 @@ function openLeave(){
 }
 function openReport(id){
   openSheet("Report this playpack", '<form id="report" data-id="' + id + '" class="sec" novalidate><div class="radios" role="radiogroup" aria-label="What is wrong?">' +
-    ["Rude or hurtful","Shares personal information","Spam or a scam","Something else"].map(function(r, i){ return '<label><input type="radio" name="why" value="' + i + '"' + (i === 0 ? " checked" : "") + ">" + r + "</label>"; }).join("") +
-    '</div><p class="small muted">We review every report within 24 hours. The playpack is hidden for you right away.</p><div class="row"><button type="submit" class="btn btn-primary">Send report</button></div></form>');
+    ["Rude or hurtful","Shares personal information","Spam or a scam","Something else"].map(function(r, i){ return '<label><input type="radio" name="why" value="' + i + '"><span>' + keep(r) + "</span></label>"; }).join("") +
+    '</div><p class="small muted">Pick the closest one, or just send it. We review every report within 24 hours. The playpack is hidden for you right away.</p><div class="row"><button type="submit" class="btn btn-primary">Send report</button></div></form>');
 }
 function openSignin(){
   openSheet("Sign in", "<p>An account keeps your saved playpacks and mods on every device.</p>" +
@@ -1554,6 +1623,7 @@ function toggle(list, key, id){ var i = list.indexOf(id); if (i > -1) list.splic
 /* ---------- events ---------- */
 document.addEventListener("click", function(e){
   var b = e.target.closest("[data-action]"); if (!b) return;
+  if (b.getAttribute("aria-busy") === "true"){ e.preventDefault(); return; } // already on its way
   var a = b.getAttribute("data-action"), id = b.getAttribute("data-id"), p;
   if (a === "tier" && S.billing) return;
   if (a === "tier"){ S.tier = b.getAttribute("data-tier"); store.set("tier", S.tier); closeSheet(); render(false); toast(S.tier === "member" ? "Now showing the member view" : "Now showing the free view"); }
@@ -1583,7 +1653,7 @@ document.addEventListener("click", function(e){
     S.plan = (sheet.querySelector('input[name="plan"]:checked') || {}).value === "month" ? "month" : "year";
     if (!S.user){ openAccount("signup"); toast("Make an account first. Your membership lives on it."); } else openGate();
   }
-  else if (a === "portal") post({ op:"portal" }, "api/billing").then(function(d){ location.href = d.url; }, function(e){ toast(e.message); });
+  else if (a === "portal") pend(b, post({ op:"portal" }, "api/billing")).then(function(d){ location.href = d.url; }, function(e){ toast(e.message); });
   else if (a === "restore") toast("Nothing to restore in this preview");
   else if (a === "soon") toast("Not connected in this preview");
   else if (a === "signin"){ if (S.accounts) openAccount("login"); else openSignin(); }
@@ -1591,16 +1661,16 @@ document.addEventListener("click", function(e){
   else if (a === "forgot") openForgot();
   else if (a === "broken"){
     if (!S.user){ openAccount("signup"); toast("Make a free account to report a mod."); }
-    else if (S.brokenMine.indexOf(id) > -1) cpost({ op:"broken", mod:id, pack:b.getAttribute("data-pack"), on:false }).then(function(d){ S.brokenMine = d.broken || []; render(false); toast("Report taken back"); }, function(e){ toast(e.message); });
+    else if (S.brokenMine.indexOf(id) > -1) pend(b, cpost({ op:"broken", mod:id, pack:b.getAttribute("data-pack"), on:false })).then(function(d){ S.brokenMine = d.broken || []; render(false); toast("Report taken back"); }, function(e){ toast(e.message); });
     else openBroken(id, b.getAttribute("data-pack"));
   }
-  else if (a === "brokenwhy") cpost({ op:"broken", mod:id, pack:b.getAttribute("data-pack"), why:+b.getAttribute("data-why"), on:true }).then(function(d){ S.brokenMine = d.broken || []; closeSheet(); render(false); toast("Thank you. Hex will have words with it."); }, function(e){ toast(e.message); });
-  else if (a === "brokenclear") cpost({ op:"brokenclear", mod:id }).then(function(){ toast("Reports cleared. The mod is back in."); return loadCommunity(); }, function(e){ toast(e.message); });
+  else if (a === "brokenwhy") pend(b, cpost({ op:"broken", mod:id, pack:b.getAttribute("data-pack"), why:+b.getAttribute("data-why"), on:true })).then(function(d){ S.brokenMine = d.broken || []; closeSheet(); render(false); toast("Thank you. Hex will have words with it."); }, function(e){ toast(e.message); });
+  else if (a === "brokenclear") pend(b, cpost({ op:"brokenclear", mod:id })).then(function(){ toast("Reports cleared. The mod is back in."); return loadCommunity(); }, function(e){ toast(e.message); });
   else if (a === "badge") openBadge(id);
   else if (a === "badgecopy"){ var bt = b.getAttribute("data-copy") === "link" ? $("#badge-link").textContent : $("#badge-code").value; (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(bt) : Promise.reject()).then(function(){ toast(b.getAttribute("data-copy") === "link" ? "Link copied" : "Badge code copied"); }, function(){ $("#badge-code").focus(); $("#badge-code").select(); toast("Could not copy. Select the code and copy it by hand."); }); }
   else if (a === "vote"){
     if (LIVE && S.accounts && !S.user){ openAccount("signup"); toast("Make a free account to vote."); }
-    else if (LIVE && S.accounts) post({ op:"vote", idea:id }).then(function(){ S.pollMine = id; S.pollThanks = true; render(false); }, function(e){ toast(e.message); });
+    else if (LIVE && S.accounts) pend(b, post({ op:"vote", idea:id })).then(function(){ S.pollMine = id; S.pollThanks = true; render(false); }, function(e){ toast(e.message); });
     else { S.pollMine = id; S.pollThanks = true; store.set("vote", { poll:POLL.id, idea:id }); render(false); }
   }
   else if (a === "share") openShare(id);
@@ -1611,7 +1681,7 @@ document.addEventListener("click", function(e){
     '<div><button type="button" class="btn btn-ghost" data-action="close">Close</button></div>'); }
   else if (a === "testnews"){ b.disabled = true; post({ op:"test" }, "api/mail").then(function(){ b.disabled = false; toast("Test sent. Check your inbox."); }, function(e){ b.disabled = false; toast(e.message); }); }
   else if (a === "acctmode") openAccount(b.getAttribute("data-mode"));
-  else if (a === "signout") post({ op:"logout" }).catch(function(){}).then(function(){ forgetLocal(); render(false); toast("Signed out"); });
+  else if (a === "signout") pend(b, post({ op:"logout" })).catch(function(){}).then(function(){ forgetLocal(); render(false); toast("Signed out"); });
   else if (a === "doc") openDoc(b.getAttribute("data-doc"));
   else if (a === "term") openTerm(b.getAttribute("data-term"));
   else if (a === "close") closeSheet();
@@ -1625,24 +1695,25 @@ document.addEventListener("click", function(e){
   else if (a === "clear"){ S.q = ""; S.filter = "all"; S.fam = "all"; render(false); var q = $("#q"); if (q) q.focus(); }
   else if (a === "bqclear"){ S.bq = ""; var bq = $("#bq"); bq.value = ""; $("#bq-clear").hidden = true; if (LIVE) liveSearch(); $("#b-list").innerHTML = pickList(); bq.focus(); }
   else if (a === "retry"){ p = findPack(id); loadPack(p); render(false); }
+  else if (a === "bretry"){ S.berr = false; liveSearch(); $("#b-list").innerHTML = pickList(); var bq3 = $("#bq"); if (bq3) bq3.focus(); }
   else if (a === "bclear"){ S.bq = ""; S.bcat = "all"; S.bonly = false; render(false); var bq2 = $("#bq"); if (bq2) bq2.focus(); }
   else if (a === "copy"){
     var text = b.getAttribute("data-text"), ok = function(){ toast("Code copied"); }, fail = function(){ var r = document.createRange(); r.selectNodeContents($("#code")); var s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("Code selected. Copy it from here."); };
     try { navigator.clipboard.writeText(text).then(ok, fail); } catch (err) { fail(); }
   }
-  else if (a === "review"){ var okd = b.getAttribute("data-ok") === "1"; cpost({ op:"review", id:id, approve:okd }).then(function(){ toast(okd ? "Approved. Every member can see it now." : "Not approved. Only its builder can see it."); return loadCommunity(); }, function(e){ toast(e.message); }); }
-  else if (a === "dismiss") cpost({ op:"dismiss", id:id }).then(function(){ toast("Report cleared. The playpack stays."); return loadCommunity(); }, function(e){ toast(e.message); });
+  else if (a === "review"){ var okd = b.getAttribute("data-ok") === "1"; if (!okd && !twoTap(b, b.textContent === "Remove it" ? "Tap again to remove" : "Tap again to decline")) return; pend(b, cpost({ op:"review", id:id, approve:okd })).then(function(){ toast(okd ? "Approved. Every member can see it now." : "Not approved. Only its builder can see it."); return loadCommunity(); }, function(e){ toast(e.message); }); }
+  else if (a === "dismiss") pend(b, cpost({ op:"dismiss", id:id })).then(function(){ toast("Report cleared. The playpack stays."); return loadCommunity(); }, function(e){ toast(e.message); });
   else if (a === "report") openReport(id);
   else if (a === "block"){
     if (!twoTap(b, "Tap again to block")) return;
-    if (serverMode()){ cpost({ op:"block", id:id }).then(function(){ toast("Member blocked. Their playpacks are hidden."); return loadCommunity(); }, function(e){ toast(e.message); }).then(function(){ location.hash = "explore"; }); return; }
+    if (serverMode()){ pend(b, cpost({ op:"block", id:id })).then(function(){ toast("Member blocked. Their playpacks are hidden."); return loadCommunity(); }, function(e){ toast(e.message); }).then(function(){ location.hash = "explore"; }); return; }
     p = findPack(id); if (p && S.blocked.indexOf(p.by) < 0) S.blocked.push(p.by); store.set("blocked", S.blocked); toast("Member blocked. Their playpacks are hidden."); location.hash = "explore";
   }
-  else if (a === "unblock" && serverMode()) cpost({ op:"unblock", author:b.getAttribute("data-by") }).then(function(){ toast("Member unblocked"); return loadCommunity(); }, function(e){ toast(e.message); });
+  else if (a === "unblock" && serverMode()) pend(b, cpost({ op:"unblock", author:b.getAttribute("data-by") })).then(function(){ toast("Member unblocked"); return loadCommunity(); }, function(e){ toast(e.message); });
   else if (a === "unblock"){ S.blocked = S.blocked.filter(function(x){ return x !== b.getAttribute("data-by"); }); store.set("blocked", S.blocked); render(false); toast("Member unblocked"); }
   else if (a === "delacct" && S.user){
     if (!twoTap(b, "Tap again to delete everything")) return;
-    post({ op:"delete" }).then(function(){ forgetLocal(); render(false); toast("Your account and everything in it has been deleted"); }, function(e){ toast(e.message); });
+    pend(b, post({ op:"delete" })).then(function(){ forgetLocal(); render(false); toast("Your account and everything in it has been deleted"); }, function(e){ toast(e.message); });
   }
   else if (a === "delacct"){ if (!twoTap(b, "Tap again to delete everything")) return; b.removeAttribute("data-armed"); b.innerHTML = b.getAttribute("data-label"); toast("In the real app this deletes your account and all its data"); }
   else if (a === "reset"){
@@ -1651,26 +1722,26 @@ document.addEventListener("click", function(e){
   }
   else if (a === "del"){
     if (!twoTap(b, "Tap again to delete")) return;
-    if (serverMode()){ cpost({ op:"delete", id:id }).then(function(){ toast("Playpack deleted"); return loadCommunity(); }, function(e){ toast(e.message); }).then(function(){ location.hash = "explore"; }); return; }
+    if (serverMode()){ pend(b, cpost({ op:"delete", id:id })).then(function(){ toast("Playpack deleted"); return loadCommunity(); }, function(e){ toast(e.message); }).then(function(){ location.hash = "explore"; }); return; }
     S.mine = S.mine.filter(function(x){ return x.id !== id; }); S.saved = S.saved.filter(function(x){ return x !== id; });
     store.set("mine", S.mine); store.set("saved", S.saved); toast("Playpack deleted"); location.hash = "explore";
   }
 });
 document.addEventListener("input", function(e){
   var t = e.target;
-  if (t.id === "q"){ S.q = t.value; $("#q-clear").hidden = !S.q; $("#results").innerHTML = resultsHtml(); }
+  if (t.id === "q"){ S.q = t.value; $("#q-clear").hidden = !S.q; updateResults(true); }
   else if (t.id === "bq"){ S.bq = t.value; $("#bq-clear").hidden = !S.bq; if (LIVE) liveSearch(); $("#b-list").innerHTML = pickList(); }
   else if (t.id === "b-name"){ S.draft.name = t.value; S.dirty = true; }
   else if (t.id === "b-blurb"){ S.draft.blurb = t.value; S.dirty = true; }
 });
 document.addEventListener("change", function(e){
   var t = e.target;
-  if (t.id === "filter"){ S.filter = t.value; $("#results").innerHTML = resultsHtml(); }
-  else if (t.id === "fam"){ S.fam = t.value; $("#results").innerHTML = resultsHtml(); }
+  if (t.id === "filter"){ S.filter = t.value; updateResults(); }
+  else if (t.id === "fam"){ S.fam = t.value; updateResults(); }
   else if (t.id === "bcat"){ S.bcat = t.value; $("#b-list").innerHTML = pickList(); }
   else if (t.id === "bonly"){ S.bonly = t.checked; $("#b-list").innerHTML = pickList(); }
   else if (t.getAttribute("data-inst")){ var ip = findPack(t.getAttribute("data-inst")); markInstalled(ip, t.value, t.checked); if (sendTimer) return; /* a send is still opening: the sheet redraws when it is done */ openSheet("Play " + esc(ip.name), playBody(ip, "here")); var back = sheet.querySelector('input[value="' + t.value + '"]'); if (back) back.focus(); }
-  else if (t.id === "sort"){ S.sort = t.value; store.set("sort", S.sort); $("#results").innerHTML = resultsHtml(); }
+  else if (t.id === "sort"){ S.sort = t.value; store.set("sort", S.sort); updateResults(); }
   else if (t.id === "news-on"){ var want = t.checked; post({ op:"news", on:want }).then(function(){ S.user.news = want; toast(want ? "Weekly email is on" : "Weekly email is off"); }, function(){ t.checked = !want; toast("That did not save. Check your connection."); }); }
   else if (t.id === "theme"){ S.theme = t.value; store.set("theme", S.theme); applyTheme(); }
   else if (t.name === "mood"){ S.mood = t.value; store.set("mood", S.mood); $("#mood-sample").innerHTML = hex(say("greet")); }
@@ -1686,9 +1757,11 @@ document.addEventListener("toggle", function(e){ var d = e.target; if (d.classLi
 }, true);
 document.addEventListener("submit", function(e){
   var f = e.target; e.preventDefault();
+  var sub = f.querySelector('button[type="submit"]');
+  if (sub && sub.getAttribute("aria-busy") === "true") return; // already on its way
   if (f.id === "codeform"){
     var cerr = $("#code-err"); cerr.hidden = true;
-    api("api/handoff?code=" + encodeURIComponent($("#code-in").value)).then(function(d){
+    pend(sub, api("api/handoff?code=" + encodeURIComponent($("#code-in").value))).then(function(d){
       if (!d.enabled || !findPack(d.pack)){ cerr.textContent = "That playpack is not available here."; cerr.hidden = false; return; }
       closeSheet(); location.hash = "pack-" + d.pack; setTimeout(function(){ openPlay(d.pack, "here"); }, 250);
     }, function(){ cerr.textContent = "That code is not right, or it is more than a day old. Make a new one on your phone."; cerr.hidden = false; $("#code-in").focus(); });
@@ -1724,7 +1797,7 @@ document.addEventListener("submit", function(e){
     var rid = f.getAttribute("data-id");
     if (serverMode()){
       var why = (f.querySelector('input[name="why"]:checked') || {}).value || 3;
-      cpost({ op:"report", id:rid, why:why }).then(function(){ closeSheet(); toast("Report sent. We review reports within 24 hours."); return loadCommunity(); }, function(e){ toast(e.message); }).then(function(){ location.hash = "explore"; });
+      pend(sub, cpost({ op:"report", id:rid, why:why })).then(function(){ closeSheet(); toast("Report sent. We review reports within 24 hours."); return loadCommunity(); }, function(e){ toast(e.message); }).then(function(){ location.hash = "explore"; });
       return;
     }
     if (S.hidden.indexOf(rid) < 0) S.hidden.push(rid); store.set("hidden", S.hidden);

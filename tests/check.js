@@ -686,6 +686,9 @@ function makeAudit(p, bad) {
       await boss.click('[data-action="report"]'); await boss.click('#report button[type="submit"]'); await boss.waitForFunction(() => location.hash === "#explore"); await boss.waitForTimeout(400);
       if (await boss.locator(`a[href="#${mine}"]`).count()) bad("a reported playpack is still listed for the member who reported it");
       await boss.goto(url + "#you"); await boss.waitForSelector("#f-queue .qrow");
+      // removing a reported playpack takes two taps: the first only asks
+      await boss.click('#f-queue [data-action="review"][data-ok="0"]'); await boss.waitForTimeout(300);
+      if (!(await boss.locator('#f-queue [data-action="review"][data-ok="0"]').count()) || !/Tap again to remove/.test(await boss.textContent("#f-queue"))) bad("removing a reported playpack took one tap, not two");
       await boss.click('#f-queue [data-action="review"][data-ok="0"]'); await boss.waitForSelector("#queue-empty");
       await p.reload(); await p.waitForSelector("#view .page"); await p.waitForFunction(() => /Not approved/.test(document.querySelector("#view").textContent));
       await bossCtx.close();
