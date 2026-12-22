@@ -1,9 +1,8 @@
 # Media check
 
-Checked 2026-12-22T03:10:44.190Z. 16 of 16 files passed.
+Checked 2026-12-22T03:25:59.323Z. 15 of 15 files passed.
 
 - PASS promo/out/square/hello.jpg: 1080 by 1080. Contact sheet: promo-out-square-hello-sheet.png
-- PASS promo/out/square/monday.jpg: 1080 by 1080. Contact sheet: promo-out-square-monday-sheet.png
 - PASS promo/out/square/phone.jpg: 1080 by 1080. Contact sheet: promo-out-square-phone-sheet.png
 - PASS promo/out/square/vote.jpg: 1080 by 1080. Contact sheet: promo-out-square-vote-sheet.png
 - PASS promo/out/tall/everyone.jpg: 1080 by 1350. Contact sheet: promo-out-tall-everyone-sheet.png
