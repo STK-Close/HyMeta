@@ -41,7 +41,7 @@ module.exports = {
     site: "hymeta.vercel.app",                 // shown on every advert: change it here when the address changes
     fine: "An unofficial fan site",
     pill: "Picked by Hex",
-    icon: "web/icon.svg",
+    icon: "web/mark.svg",                // the earlier dark backpack, so adverts stay as drawn
     fonts: { display: "Grandstander", body: "Atkinson Hyperlegible",
       css: "https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" },
     colors: { navy: "#0e1223", navy2: "#1a2143", navy3: "#252d5a", line: "#6672b8", gold: "#f2b94b", goldInk: "#1d1503", ink: "#fffdf2", muted: "#b9c1de", teal: "#4fe3d4", pink: "#ff5aa5", edge: "#06080f" },
