@@ -6,6 +6,12 @@ Ligia approved on November 21, 2026 (promo/hex/hex-wave.png). The lettering is t
 no font is needed to open them. Fonts: Grandstander for the name and Atkinson Hyperlegible for the short lines on the
 banners, both free under the SIL Open Font License (GRANDSTANDER-FONT-LICENSE.txt, ATKINSON-HYPERLEGIBLE-FONT-LICENSE.txt).
 
+**App icon (2026-12-23):** the app icon is now "Hex on gold": Hex's head on the gold tile with its darker bottom
+band, approved by Jade on December 23, 2026. It is adapted from the approved waving pose (promo/hex/hex-wave.png),
+cut without the arm and coat, with a thin night-blue edge so her face stands off the gold. It is the home screen,
+browser tab and store icon only (png/icons/ and store/app-icon-1024.png). The logo, the tile alone (png/mark/) and the
+site's header keep the pixel backpack for now. Remake the icons with `node scripts/make-icons.js`.
+
 Colors: gold #f2b94b · deep gold #a8771a · backpack #1d1503 and #7a5200 · night #0e1223 · ink #eef1fb (on light: #121930)
 
 ## Which file to use
@@ -19,7 +25,7 @@ Colors: gold #f2b94b · deep gold #a8771a · backpack #1d1503 and #7a5200 · nig
 | Full logo on light backgrounds | png/logo/hymeta-logo-color-on-light.png (transparent) |
 | One-color logo (stamps, single-color printing) | png/logo/hymeta-logo-black.png, hymeta-logo-white.png |
 | The tile alone (small spaces, corners, watermarks) | png/mark/hymeta-mark-color.png, -black, -white |
-| The site's own icons and link preview (keep using these on the site) | png/icons/ (icon.svg, icon-192, icon-512, apple-touch-icon, favicon-32, og.png) |
+| The site's own icons (Hex on gold) and link preview (keep using these on the site) | png/icons/ (icon.svg, icon-192, icon-512, apple-touch-icon, favicon-32, og.png) |
 | A one-page look at the whole kit | preview.png |
 | Printers, sign makers, anything that needs to be sharp at any size | the matching file in svg/ |
 
