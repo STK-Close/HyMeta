@@ -11,7 +11,7 @@ password away: strangers see the front door, tap "Come in", and are in. Tick the
 - [ ] A support email address, added to the Help and contact page.
 - [ ] Connect an email service so password reset and the weekly email switch on (see "Email" below).
 - [ ] Check Perplexity's terms allow commercial use of the eight original pictures. The four newer ones were made with fal, which allows it.
-- [ ] Check Hypixel Studios' rules for fan sites, including the "Hy" in the name.
+- [x] Check Hypixel Studios' rules for fan sites (done 2026-12-23, see docs/rights-check-2026-12-23.md). The "Hy" name goes to the trademark lawyer.
 
 ## Waiting on CurseForge
 - [ ] Their written answer on a paid site, on storing mod details, and on not being treated as a competitor.
