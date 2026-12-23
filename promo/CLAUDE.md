@@ -13,9 +13,10 @@ list, repeat or ask about open questions, reminders or pending decisions:
 - Do not add advert items to the app's open-questions or to-do lists. Record what was made in the app's decision
   or status notes only if that app asks for it, in one or two plain lines.
 - No push notifications for promo work.
-- Ask Ligia a question only when the adverts cannot go forward without her answer, and ask one thing.
-  Otherwise choose sensibly, say what was chosen, and carry on. She will say if she wants it different.
-- End a reply with "Your next step" only if there truly is something she must do for the adverts.
+- Ask Jade a question only when the adverts cannot go forward without Jade's answer, and ask one thing
+  (Jade approves from 2026-12-23). Otherwise choose sensibly, say what was chosen, and carry on. Jade will say if
+  anything should be different.
+- End a reply with "Your next step" only if there truly is something Jade must do for the adverts.
 The app's rules that protect it still apply in full: confidentiality, privacy, wording rules, and never posting.
 
 ## Names stay whole, and everything has room (Ligia, November 21, 2026)
