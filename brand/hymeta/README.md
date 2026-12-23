@@ -10,8 +10,8 @@ banners, both free under the SIL Open Font License (GRANDSTANDER-FONT-LICENSE.tx
 approved by Jade on December 23, 2026. The darker bottom band the tile first had was removed on December 23, 2026,
 Jade's call. It is adapted from the approved waving pose (promo/hex/hex-wave.png),
 cut without the arm and coat, with a thin night-blue edge so her face stands off the gold. It is the home screen,
-browser tab and store icon only (png/icons/ and store/app-icon-1024.png). The logo, the tile alone (png/mark/) and the
-site's header keep the pixel backpack for now. Remake the icons with `node scripts/make-icons.js`.
+browser tab and store icon (png/icons/ and store/app-icon-1024.png), and since December 30, 2026 also the site's
+headers, the link preview (og.png) and the adverts. The logo and the tile alone (png/mark/) keep the pixel backpack for now. Remake the icons with `node scripts/make-icons.js`.
 
 Colors: gold #f2b94b · deep gold #a8771a · backpack #1d1503 and #7a5200 · night #0e1223 · ink #eef1fb (on light: #121930)
 

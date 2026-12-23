@@ -45,8 +45,6 @@ a{color:var(--link)}
 .muted{color:var(--muted)}
 /* no word sits alone on a last line: running text wraps "pretty", short labels balance */
 p,li,label,.pk-blurb,.vote span,.radios label span{text-wrap:pretty}
-/* this week's banner on the home screen is photographed for adverts posting until Dec 29, so it wraps as before */
-.hero[aria-labelledby="h-week"] p{text-wrap:wrap}
 #toast,.btn,details.plain>summary,.style-name strong,.seg button,.dare strong,.pk-name,.vote strong,details.fold>summary>span:first-child{text-wrap:balance}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -55,8 +53,7 @@ svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .app{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:4px 0;max-width:1180px;margin-inline:auto}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin-bottom:8px}
 .brand{display:inline-flex;align-items:center;gap:10px;font:900 1.375rem/1 var(--display);color:var(--fg);text-decoration:none;min-height:44px}
-.brand .mark{width:32px;height:32px;border-radius:8px;background:var(--gold);padding:5px;display:block;box-shadow:0 2px 0 var(--gold-deep)}
-.brand .mark svg{width:100%;height:100%;display:block}
+.brand .mark{width:32px;height:32px;border-radius:8px;background:var(--gold);display:block;box-shadow:0 2px 0 var(--gold-deep)}
 .viewas{display:flex;align-items:center;gap:8px}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg2);max-width:100%}
 .seg button{min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--fg);font:700 .9375rem var(--body);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
@@ -200,6 +197,8 @@ input[type="text"],input[type="search"],input[type="password"],select{font:400 1
   .toolbar.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .toolbar.filters .search{grid-column:1 / -1}
   .toolbar.filters select,.toolbar.filters .btn{width:100%;min-width:0}
+  /* the smallest phones: slimmer side padding so "Any dare level" fits beside its arrow */
+  @media (max-width:359px){.toolbar.filters select{padding-left:8px;padding-right:4px}}
 }
 .mods{padding:0 16px}
 details.fold{border-top:1px solid var(--line-soft)}
@@ -358,7 +357,7 @@ dialog::backdrop{background:rgba(8,10,22,.72)}
 
 <div class="app">
   <header class="top">
-    <a class="brand" href="#home"><span class="mark" id="mark"></span>HyMeta</a>
+    <a class="brand" href="#home"><img class="mark" src="/icon.svg" alt="" width="32" height="32">HyMeta</a>
     <div class="viewas">
       <span class="small muted" id="viewas-label">Preview as</span>
       <div class="seg" role="group" aria-labelledby="viewas-label">
@@ -430,7 +429,6 @@ var GLYPH = {
   heart:[".##..##.","########","########","########",".######.","..####..","...##...","........"],
   fish:["........","..###..#",".#####.#","#.######","########",".#####.#","..###..#","........"]
 };
-var PACKMARK = ["...####...","..#....#..",".########.","##########","##########","##oooooo##","##o####o##","##oooooo##","##########",".########."];
 function px(rows, colors){
   var r = "";
   rows.forEach(function(row, y){
@@ -1851,7 +1849,6 @@ document.addEventListener("submit", function(e){
 window.addEventListener("beforeunload", function(e){ if (S.dirty){ e.preventDefault(); e.returnValue = ""; } });
 window.addEventListener("hashchange", function(){ S.pollThanks = false; onRoute(); }); // her thank-you is said once, then she is gone until the next vote
 
-$("#mark").innerHTML = px(PACKMARK, { "#":"#1d1503", "o":"#7a5200" });
 applyTheme();
 current = routeName();
 render(false);
