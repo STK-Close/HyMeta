@@ -3,7 +3,7 @@
 The site is private until `SITE_OPEN` is set to `1` in the host's settings. Setting it takes the
 password away: strangers see the front door, tap "Come in", and are in. Tick these off first.
 
-## Only Ligia can do these
+## Only Jade can do these
 - [ ] Finish Stripe's business questions and replace the test key with the live key (`sk_live_...`) in `STRIPE_SECRET_KEY`.
 - [ ] In Stripe, set the statement descriptor to **LUMINA ART HOUSE** and the shortened descriptor to **LUMINA**. Stripe insists the main one resembles the business name. HyMeta adds its own name to each charge, so statements should read along the lines of "LUMINA* HYMETA". Check a real statement after the first live payment.
 - [ ] A lawyer reads the privacy policy, the terms, the community rules and the 13-and-up rule.
