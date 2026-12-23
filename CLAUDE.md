@@ -1,6 +1,7 @@
 # Standing instructions for HyMeta
 
-Owner: Ligia, Lumina Art House, LLC. She is not a developer: plain language, results not code.
+Owner: Jade, Lumina Art House, LLC. Jade approves and decides everything from 2026-12-23; dated rules below that
+name Ligia record what she set, and any approval they give her is now Jade's. Plain language, results not code.
 
 ## Look at every change on a phone and on a desktop before saying it is done
 Asked for by Ligia after a button bar and a filter row shipped broken on her phone.
@@ -37,7 +38,7 @@ A playpack whose week is settled (`lib/ledger.json`) is never moved or edited.
 `node scripts/make-promo.js` draws every advert into `promo/out/` (wide for Discord, Reddit and X; square and tall
 for Instagram and Pinterest) and `promo/index.html` shows them all with words to post. It replaced a trial of an
 outside screenshot tool. The look and the general adverts' wording live in `promo/promo.config.js`.
-The drawing and checking is done by the shared promo maker, which Ligia's other apps use too. HyMeta holds a copy
+The drawing and checking is done by the shared promo maker, which Lumina Art House's other apps use too. HyMeta holds a copy
 in `promo/tool/`: never edit it here. Change github.com/STK-Close/promo-maker, then run its `install.js` on this
 project, redraw, and run `npm test`.
 - Adverts say only what HyMeta wrote: the playpack's name, blurb and Hex's line, and `promo.config.js`. Never a mod's
@@ -45,9 +46,9 @@ project, redraw, and run `npm test`.
 - Site screenshots come from the sample mode and are cropped above the list of mods.
 - "Hytale" only describes what the site is for. Every advert carries "An unofficial fan site".
 - Hex's large poses are in `promo/hex/`, made by `python3 promo/tool/make-mascot.py <pose>` from `promo/poses.json` (about 2 cents a pose, an estimate).
-  Ligia approved all six (present, wave, peek, point, smug, parcels) on November 21, 2026. Show her any new pose
+  Ligia approved all six (present, wave, peek, point, smug, parcels) on November 21, 2026. Show Jade any new pose
   before it is used.
-- Ligia looks at the kit through a private page: https://claude.ai/artifact/TXy75CVURP7sjkmjEHS96J. It shows
+- Jade looks at the kit through a private page: https://claude.ai/artifact/TXy75CVURP7sjkmjEHS96J. It shows
   `promo/kit-page.html`. Refresh it the way `docs/weekly-run.md` step 7 says, always to that same address.
 - Posting (Ligia, November 27, 2026, launch campaign): Claude may post launch content that passed the rules check,
   and nothing else. The rules check is a separate reviewer agent reading each post against these rules (child safe,
@@ -67,13 +68,13 @@ licensing, or a business customer), first run a sale-readiness check and report 
 - Security records: how data is protected, who can reach it, backups, and a record of any incidents.
 - Formal certifications: say whether SOC 2, ISO 27001 or HIPAA would apply, and why. SOC 2 and ISO 27001
   are paid outside audits that business buyers often ask for. HIPAA applies only when health information
-  is handled for a doctor, insurer or health plan. None is bought or started without Ligia's approval.
+  is handled for a doctor, insurer or health plan. None is bought or started without Jade's approval (Jade approves from 2026-12-23).
 
 ## Always
 - Extra, unasked-for improvements are paused (Ligia, November 26, 2026: "it's in a good spot"). Do not add any
-  until she asks for them to restart. When restarted: add one to each build and tell her what it was.
-- Verify the live site (https://hymeta.vercel.app) after pushing, before telling her it is live.
+  until Jade asks for them to restart. When restarted: add one to each build and tell Jade what it was.
+- Verify the live site (https://hymeta.vercel.app) after pushing, before telling Jade it is live.
 - Never set `SITE_OPEN`. Never put keys or passwords in chat or in the repository (it is public).
 - Nothing from CurseForge is stored. New art is made with `scripts/make-art.py` in the chunky block style.
 - App text: sentence case, plain words, no em dashes, nothing unsuitable for children.
-- Replies start with "# 🟢 Start here" as a large heading, then a short summary (2 to 4 lines). End with "Your next step" only if she must act. (Ligia, November 2026.)
+- Replies start with "# 🟢 Start here" as a large heading, then a short summary (2 to 4 lines). End with "Your next step" only if Jade must act. (Ligia, November 2026.)
