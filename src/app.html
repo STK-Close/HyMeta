@@ -853,7 +853,7 @@ function liveSearch(){
 var KEPT = ["saved", "savedMods", "upnext"];
 function post(body, route){
   return fetch(route || "api/account", { method:"POST", credentials:"same-origin", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) })
-    .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw Object.assign(new Error(d.message || "Something went wrong. Try again."), { field:d.field }); return d; }); });
+    .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw Object.assign(new Error(d.message || "Something went wrong. Try again."), { field:d.field, code:d.error }); return d; }); });
 }
 // merge: on signing in, anything saved on this device before is added to the account
 function loadAccount(merge){
@@ -1793,7 +1793,10 @@ document.addEventListener("submit", function(e){
     var perr = $("#pc-err"), pcur = $("#pc-cur"), pnew = $("#pc-new");
     perr.hidden = true; pcur.removeAttribute("aria-invalid"); pcur.removeAttribute("aria-describedby"); pnew.removeAttribute("aria-invalid"); pnew.setAttribute("aria-describedby", "pc-hint");
     pend(sub, post({ op:"password", current:pcur.value, password:pnew.value })).then(function(){ closeSheet(); toast("Password changed. Other devices are signed out."); },
-      function(e){ perr.innerHTML = keepShort(esc(e.message)); perr.hidden = false;
+      function(e){
+        // five wrong tries signed this device out: the sign-in sheet opens with the reason
+        if (e.code === "toomany"){ forgetLocal(); render(false); openAccount("login"); var aerr = $("#a-err"); aerr.textContent = e.message; aerr.hidden = false; return; }
+        perr.innerHTML = keepShort(esc(e.message)); perr.hidden = false;
         var box = e.field === "new" ? pnew : e.field === "current" ? pcur : null;
         if (box){ box.setAttribute("aria-invalid", "true"); box.setAttribute("aria-describedby", box === pnew ? "pc-err pc-hint" : "pc-err"); box.focus(); } });
   }

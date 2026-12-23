@@ -36,8 +36,9 @@ module.exports = async (req, res) => {
     if (body.op === "news") { await accounts.setNews(user, body.on === true && news.enabled()); return json(res, 200, { ok: true }); }
     if (body.op === "password") {
       // a wrong current password waits half a second, like a wrong sign-in, to slow down guessing
-      try { await accounts.changePassword(req, body); }
+      try { res.setHeader("Set-Cookie", await accounts.changePassword(req, body)); }
       catch (e) { if (e.code === "signedout") return json(res, 401, { error: "signedout", message: e.message });
+        if (e.code === "toomany") { await new Promise((r) => setTimeout(r, 500)); res.setHeader("Set-Cookie", await accounts.signOut(req)); return json(res, 401, { error: "toomany", message: e.message }); }
         if (e.field) { if (e.field === "current") await new Promise((r) => setTimeout(r, 500)); return json(res, 400, { error: "invalid", field: e.field, message: e.message }); } throw e; }
       return json(res, 200, { ok: true });
     }

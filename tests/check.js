@@ -712,7 +712,7 @@ function makeAudit(p, bad) {
       let seen = await marks();
       if (seen !== "That is not your current password. | current-password true pc-err | new-password null pc-hint") bad("a wrong current password is not refused and marked for screen readers: " + seen);
       await audit("change password, wrong current password");
-      await fill(pass, "short"); await p.waitForFunction(() => /8 characters/.test(document.querySelector("#pc-err").textContent));
+      await fill(pass, "short"); await p.waitForFunction(() => /too short/.test(document.querySelector("#pc-err").textContent));
       seen = await marks();
       if (!/\| current-password null null \| new-password true pc-err pc-hint$/.test(seen)) bad("a weak new password is not refused and marked for screen readers: " + seen);
       expecting401 = false;
