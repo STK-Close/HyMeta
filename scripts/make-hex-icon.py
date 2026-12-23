@@ -1,7 +1,8 @@
 # Draws the HyMeta app icon, "Hex on gold" (approved by Jade on 2026-12-23), and saves every size the web and Apple need.
 # Hex's head is cut from her approved waving pose (promo/hex/hex-wave.png), without the arm and coat (her left ear,
 # hidden by the arm in the pose, is her right ear mirrored), given a thin
-# night-blue edge so her green face stands off the gold, and set on the gold tile with its darker bottom band.
+# night-blue edge so her green face stands off the gold, and set on a plain gold tile. The darker bottom band the tile
+# once had (#e0a431, carried over from the backpack icon) was removed on 2026-12-23, Jade's call.
 # Run through `node scripts/make-icons.js`, which also writes web/icon.svg and copies everything into the brand kit.
 # Uses Pillow, as scripts/place-art.py does. Same input, same Pillow, same bytes out.
 import base64, io, os
@@ -9,8 +10,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 S = 1024
-GOLD, GOLD_DEEP, NIGHT = (242, 185, 75), (224, 164, 49), (14, 18, 35)  # #f2b94b, #e0a431, #0e1223
-BAND_Y = 860  # the darker band runs from here to the bottom, as on the earlier icon
+GOLD, NIGHT = (242, 185, 75), (14, 18, 35)  # #f2b94b, #0e1223
+ART_BOTTOM = 834  # where Hex's chin sits; unchanged from when the tile had its band, so only the band went away
 
 
 UP = 2  # the cut is smoothed at twice the pose's size, so its edges come out round, not stair-stepped
@@ -96,13 +97,12 @@ def edged(art, pad=24 * UP, width=10 * UP):
 
 def icon():
     art = edged(head())
-    # Fit the art in a box that leaves a gap above the darker band, so her chin never touches it.
-    box_w, box_h, bottom = 880, 800, BAND_Y - 26
+    # Fit the art in a box whose foot is ART_BOTTOM.
+    box_w, box_h, bottom = 880, 800, ART_BOTTOM
     k = min(box_w / art.width, box_h / art.height)
     w, h = round(art.width * k), round(art.height * k)
     art = art.convert("RGBa").resize((w, h), Image.LANCZOS).convert("RGBA")
     tile = Image.new("RGBA", (S, S), GOLD + (255,))
-    ImageDraw.Draw(tile).rectangle((0, BAND_Y, S, S), fill=GOLD_DEEP + (255,))
     tile.alpha_composite(art, (round(S / 2 - w / 2), bottom - h))
     return tile.convert("RGB")  # opaque: Apple refuses icons with transparency
 
