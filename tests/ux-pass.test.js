@@ -170,6 +170,18 @@ const LONE = () => {
       if (now !== "Checking true") bad(`while the password is checked, Come in shows no busy state ("${now}")`);
       await p.waitForSelector("#err:not([hidden])"); await p.unroute("**/api/login");
       if (await p.textContent('#f button[type="submit"]') !== "Come in") bad("Come in stays busy after a wrong password");
+      // a right password, then Back before the app has loaded: Come in must work again, not just read "Come in"
+      let sent = 0;
+      await p.route("**/api/login", (r) => { sent++; r.fulfill({ status: 200, contentType: "application/json", body: "{}" }); });
+      const home = (u) => u.pathname === "/";
+      await p.route(home, (r) => r.request().isNavigationRequest() ? r.fulfill({ status: 204 }) : r.continue()); // a 204 keeps the page put, as if the app never arrived
+      await p.click('button[type="submit"]'); await p.waitForTimeout(300);
+      await p.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }))); // what Back does
+      await p.unroute("**/api/login"); await p.unroute(home);
+      await p.route("**/api/login", (r) => { sent++; r.fulfill({ status: 401, contentType: "application/json", body: "{}" }); });
+      await p.click('button[type="submit"]'); await p.waitForTimeout(300); await p.unroute("**/api/login");
+      if (sent !== 2) bad(`after going Back, Come in reads "${(await p.textContent('#f button[type="submit"]')).trim()}" but pressing it sends nothing`);
+      await p.goto(server.url); await p.waitForSelector("#pw"); // a fresh page, so a stuck button cannot stop sign-in below
     });
     await p.fill("#pw", PASSWORD); await p.click('button[type="submit"]'); await p.waitForSelector("#view .page"); await p.evaluate(() => document.fonts.ready);
     if (w === 768) await step(bad, "the home banner", async () => {
