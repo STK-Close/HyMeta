@@ -77,6 +77,17 @@ const a = require("../lib/accounts"), { query } = require("../lib/db");
     let after6 = ""; try { await a.changePassword(tryReq, { current: "new-password-2", password: "new-password-3" }); } catch (e) { after6 = e.code; }
     if (after6 !== "signedout") bad("after too many tries the right password still changed it (" + after6 + ")");
     if (!(await a.currentUser(here))) bad("too many tries on one device signed out a different device");
+    // guesses sent all at once share the same five tries: at most five password checks, and no change
+    const burstReq = { headers: { cookie: (await a.signIn({ ...pw, password: "new-password-2" })).split(";")[0] } };
+    const nodeCrypto = require("crypto"), realScrypt = nodeCrypto.scrypt; let checks = 0;
+    nodeCrypto.scrypt = (...args) => { checks++; return realScrypt(...args); };
+    const burst = Array.from({ length: 20 }, (_, i) => ({ current: "burst-guess-" + i, password: "stolen-password-9" })).concat([{ current: "new-password-2", password: "stolen-password-9" }]);
+    const results = await Promise.allSettled(burst.map((b) => a.changePassword(burstReq, b)));
+    nodeCrypto.scrypt = realScrypt;
+    if (checks > 5) bad("20 guesses sent at once got " + checks + " password checks, not at most 5");
+    if (results.some((r) => r.status === "fulfilled")) bad("a burst of guesses sent at once changed the password");
+    if (await a.currentUser(burstReq)) bad("a burst of guesses left the device signed in");
+    await a.signIn({ ...pw, password: "new-password-2" }).catch(() => bad("a burst of guesses changed the password"));
   }
   console.log(problems.length ? problems.join("\n") : "ACCOUNTS OK");
   process.exit(problems.length ? 1 : 0);
