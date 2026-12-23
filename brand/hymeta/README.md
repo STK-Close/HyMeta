@@ -6,8 +6,9 @@ Ligia approved on November 21, 2026 (promo/hex/hex-wave.png). The lettering is t
 no font is needed to open them. Fonts: Grandstander for the name and Atkinson Hyperlegible for the short lines on the
 banners, both free under the SIL Open Font License (GRANDSTANDER-FONT-LICENSE.txt, ATKINSON-HYPERLEGIBLE-FONT-LICENSE.txt).
 
-**App icon (2026-12-23):** the app icon is now "Hex on gold": Hex's head on the gold tile with its darker bottom
-band, approved by Jade on December 23, 2026. It is adapted from the approved waving pose (promo/hex/hex-wave.png),
+**App icon (2026-12-23):** the app icon is now "Hex on gold": Hex's head on a plain gold tile (#f2b94b all over),
+approved by Jade on December 23, 2026. The darker bottom band the tile first had was removed on December 23, 2026,
+Jade's call. It is adapted from the approved waving pose (promo/hex/hex-wave.png),
 cut without the arm and coat, with a thin night-blue edge so her face stands off the gold. It is the home screen,
 browser tab and store icon only (png/icons/ and store/app-icon-1024.png). The logo, the tile alone (png/mark/) and the
 site's header keep the pixel backpack for now. Remake the icons with `node scripts/make-icons.js`.

@@ -7,7 +7,7 @@
 // Run: node tests/icon.test.js
 const fs = require("fs"), path = require("path"), zlib = require("zlib");
 const root = path.join(__dirname, ".."), problems = [], bad = (m) => problems.push(m);
-const GOLD = "#f2b94b", GOLD_DEEP = "#e0a431", DARK_TILE = "#1c1c1e";
+const GOLD = "#f2b94b", DARK_TILE = "#1c1c1e";
 
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const hex = (c) => "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
@@ -37,15 +37,22 @@ function checkIcon(name, png, size) {
   if (png.w !== size || png.h !== size) { bad(`${name} is ${png.w} by ${png.h}, not ${size}`); return; }
   if (!png.opaque()) bad(`${name} is not opaque (Apple and home screens need a solid tile)`);
   const e = Math.max(1, Math.round(size / 64));
-  // The gold tile: gold at the top corners, the darker band at the bottom corners.
-  for (const [x, y, want] of [[e, e, GOLD], [size - 1 - e, e, GOLD], [e, size - 1 - e, GOLD_DEEP], [size - 1 - e, size - 1 - e, GOLD_DEEP]])
-    if (!near(png.at(x, y).slice(0, 3), rgb(want))) bad(`${name} has no gold tile: ${hex(png.at(x, y).slice(0, 3))} at ${x},${y}, wanted ${want}`);
+  // The gold tile: gold at the top corners.
+  for (const [x, y] of [[e, e], [size - 1 - e, e]])
+    if (!near(png.at(x, y).slice(0, 3), rgb(GOLD))) bad(`${name} has no gold tile: ${hex(png.at(x, y).slice(0, 3))} at ${x},${y}, wanted ${GOLD}`);
+  // No darker bottom band (removed 2026-12-23, Jade's call): the bottom rows, edge to edge, are the same gold as the top
+  // left corner. Checked across the full width of the bottom 12% (the old band was the bottom 16%), a few pixels in.
+  const top = png.at(e, e).slice(0, 3);
+  let off = null;
+  for (let y = Math.floor(size * 0.88); y < size - e && !off; y++) for (let x = e; x < size - e; x++)
+    if (!near(png.at(x, y).slice(0, 3), top, 3)) { off = [x, y]; break; }
+  if (off) bad(`${name} has a bottom band: ${hex(png.at(off[0], off[1]).slice(0, 3))} at ${off[0]},${off[1]}, wanted the top's gold ${hex(top)}`);
   if (size < 64) return; // the favicon is too small to measure a face in; the larger sizes cover the drawing
   // iPhone dark mode: the gold tile turns dark, the drawing stays. Paint tile pixels #1c1c1e, then read the face.
   let green = 0, standsOut = 0, n = 0;
   for (let y = Math.floor(FACE[1] * size); y < Math.ceil(FACE[3] * size); y++) for (let x = Math.floor(FACE[0] * size); x < Math.ceil(FACE[2] * size); x++) {
     let c = png.at(x, y).slice(0, 3); n++;
-    if (near(c, rgb(GOLD), 12) || near(c, rgb(GOLD_DEEP), 12)) c = rgb(DARK_TILE);
+    if (near(c, rgb(GOLD), 12)) c = rgb(DARK_TILE);
     if (c[1] > c[0] + 10 && c[1] > c[2] + 30) green++;
     if (ratio(c, rgb(DARK_TILE)) >= 3) standsOut++;
   }
