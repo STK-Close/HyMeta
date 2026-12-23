@@ -63,7 +63,7 @@ Status key: **Designed** = already in the preview. **Build** = needs the real ap
 | A demo account for the reviewer, with purchases visible and working | **Build**. |
 | More than a repackaged website or a list of links | **Build**: saved items, the stamp card, building and sharing, weekly notifications and send-to-computer make it an app in its own right. |
 | Accurate screenshots, description and age rating answers | **Build / You**. |
-| App icon, 1024 pixels, no transparency | **Designed**: `store/app-icon-1024.png` (placeholder art, to be redrawn). |
+| App icon, 1024 pixels, no transparency | **Designed**: `store/app-icon-1024.png` (Hex on gold, approved by Jade on 2026-12-23; `node scripts/make-icons.js`). |
 
 ## What Ligia needs to supply
 
