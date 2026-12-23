@@ -853,7 +853,7 @@ function liveSearch(){
 var KEPT = ["saved", "savedMods", "upnext"];
 function post(body, route){
   return fetch(route || "api/account", { method:"POST", credentials:"same-origin", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) })
-    .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d.message || "Something went wrong. Try again."); return d; }); });
+    .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw Object.assign(new Error(d.message || "Something went wrong. Try again."), { field:d.field, code:d.error }); return d; }); });
 }
 // merge: on signing in, anything saved on this device before is added to the account
 function loadAccount(merge){
@@ -918,14 +918,27 @@ function openAccount(mode){
     '<p id="a-err" class="err" role="alert" hidden></p>' +
     '<div class="row"><button type="submit" class="btn btn-primary">' + (up ? "Make my account" : "Sign in") + "</button>" +
     '<button type="button" class="linkbtn" data-action="acctmode" data-mode="' + (up ? "login" : "signup") + '">' + (up ? "I already have an account" : "Make an account") + "</button>" +
-    (!up && S.mail ? '<button type="button" class="linkbtn" data-action="forgot">Forgot your password?</button>' : "") + "</div></form>");
+    (up ? "" : '<button type="button" class="linkbtn" data-action="forgot">Forgot your password?</button>') + "</div></form>");
 }
 function openForgot(){
+  // with no email service connected yet there is nothing to send, so it says so plainly instead of showing a form
+  if (!S.mail) return openSheet("Forgot your password?", '<p id="fg-later">' + keepShort("Password reset by email is being set up. It will be ready before memberships go on sale.") + "</p>" +
+    '<div class="row"><button type="button" class="linkbtn" data-action="signin">Back to sign in</button></div>');
   openSheet("Forgot your password?",
     '<form id="forgot" class="sec" novalidate><p>Enter the email on your account. Hex will send a link for choosing a new password.</p>' +
     '<div class="field"><label for="fg-email">Email</label><input type="text" inputmode="email" id="fg-email" autocomplete="email" autocapitalize="none"></div>' +
     '<p id="fg-err" class="err" role="alert" hidden></p>' +
     '<div class="row"><button type="submit" class="btn btn-primary">Send the link</button><button type="button" class="linkbtn" data-action="signin">Back to sign in</button></div></form>');
+}
+// a signed-in member changes their password: the current one first, then the new one
+function openPasswordChange(){
+  openSheet("Change password",
+    '<form id="pwchange" class="sec" novalidate>' +
+    '<div class="field"><label for="pc-cur">Current password</label><input type="password" id="pc-cur" autocomplete="current-password"></div>' +
+    '<div class="field"><label for="pc-new">New password</label><input type="password" id="pc-new" autocomplete="new-password" aria-describedby="pc-hint"><span id="pc-hint" class="small muted">At least 8 characters.</span></div>' +
+    '<label class="check"><input type="checkbox" id="pc-show">Show the passwords</label>' +
+    '<p id="pc-err" class="err" role="alert" hidden></p>' +
+    '<div class="row"><button type="submit" class="btn btn-primary">Change password</button></div></form>');
 }
 function goLive(){
   LIVE = true;
@@ -1269,7 +1282,7 @@ function vYou(){
       ? '<div id="acct-who"><p>Signed in as <strong>' + esc(S.user.name) + '</strong></p><p class="small muted">' + esc(S.user.email) + '</p></div><p class="muted">Your saved playpacks and saved mods follow you to any device.</p>' +
         (S.news ? '<label class="check"><input type="checkbox" id="news-on"' + (S.user.news ? " checked" : "") + '>Email me the new playpacks each week</label>' : "") +
         (S.news && S.user.owner ? '<div><button type="button" class="btn btn-ghost" data-action="testnews">Send me a test of the weekly email</button></div>' : "") +
-        '<div class="row"><button type="button" class="btn btn-ghost" data-action="signout">Sign out</button><button type="button" class="btn btn-danger" data-action="delacct">Delete my account</button></div>'
+        '<div class="row"><button type="button" class="btn btn-ghost" data-action="pwchange">Change password</button><button type="button" class="btn btn-ghost" data-action="signout">Sign out</button><button type="button" class="btn btn-danger" data-action="delacct">Delete my account</button></div>'
       : S.accounts
       ? '<p>You are not signed in. Make an account to keep your saved playpacks and saved mods on every device.</p>' +
         '<div class="row"><button type="button" class="btn btn-primary" data-action="signup">Make an account</button><button type="button" class="btn btn-ghost" data-action="signin">Sign in</button></div>'
@@ -1659,6 +1672,7 @@ document.addEventListener("click", function(e){
   else if (a === "signin"){ if (S.accounts) openAccount("login"); else openSignin(); }
   else if (a === "signup") openAccount("signup");
   else if (a === "forgot") openForgot();
+  else if (a === "pwchange" && S.user) openPasswordChange();
   else if (a === "broken"){
     if (!S.user){ openAccount("signup"); toast("Make a free account to report a mod."); }
     else if (S.brokenMine.indexOf(id) > -1) pend(b, cpost({ op:"broken", mod:id, pack:b.getAttribute("data-pack"), on:false })).then(function(d){ S.brokenMine = d.broken || []; render(false); toast("Report taken back"); }, function(e){ toast(e.message); });
@@ -1743,6 +1757,7 @@ document.addEventListener("change", function(e){
   else if (t.getAttribute("data-inst")){ var ip = findPack(t.getAttribute("data-inst")); markInstalled(ip, t.value, t.checked); if (sendTimer) return; /* a send is still opening: the sheet redraws when it is done */ openSheet("Play " + esc(ip.name), playBody(ip, "here")); var back = sheet.querySelector('input[value="' + t.value + '"]'); if (back) back.focus(); }
   else if (t.id === "sort"){ S.sort = t.value; store.set("sort", S.sort); updateResults(); }
   else if (t.id === "news-on"){ var want = t.checked; post({ op:"news", on:want }).then(function(){ S.user.news = want; toast(want ? "Weekly email is on" : "Weekly email is off"); }, function(){ t.checked = !want; toast("That did not save. Check your connection."); }); }
+  else if (t.id === "pc-show"){ ["#pc-cur", "#pc-new"].forEach(function(s){ $(s).type = t.checked ? "text" : "password"; }); }
   else if (t.id === "theme"){ S.theme = t.value; store.set("theme", S.theme); applyTheme(); }
   else if (t.name === "mood"){ S.mood = t.value; store.set("mood", S.mood); $("#mood-sample").innerHTML = hex(say("greet")); }
   else if (t.name === "mods"){
@@ -1773,6 +1788,17 @@ document.addEventListener("submit", function(e){
     btn.disabled = true; aerr.hidden = true;
     post(body).then(function(){ return loadAccount(true); }).then(function(){ closeSheet(); toast(up ? "Account made. You are signed in." : "Signed in"); },
       function(e){ btn.disabled = false; aerr.textContent = e.message; aerr.hidden = false; aerr.focus && $("#a-email").focus(); });
+  }
+  else if (f.id === "pwchange"){
+    var perr = $("#pc-err"), pcur = $("#pc-cur"), pnew = $("#pc-new");
+    perr.hidden = true; pcur.removeAttribute("aria-invalid"); pcur.removeAttribute("aria-describedby"); pnew.removeAttribute("aria-invalid"); pnew.setAttribute("aria-describedby", "pc-hint");
+    pend(sub, post({ op:"password", current:pcur.value, password:pnew.value })).then(function(){ closeSheet(); toast("Password changed. Other devices are signed out."); },
+      function(e){
+        // five wrong tries signed this device out: the sign-in sheet opens with the reason
+        if (e.code === "toomany"){ forgetLocal(); render(false); openAccount("login"); var aerr = $("#a-err"); aerr.textContent = e.message; aerr.hidden = false; return; }
+        perr.innerHTML = keepShort(esc(e.message)); perr.hidden = false;
+        var box = e.field === "new" ? pnew : e.field === "current" ? pcur : null;
+        if (box){ box.setAttribute("aria-invalid", "true"); box.setAttribute("aria-describedby", box === pnew ? "pc-err pc-hint" : "pc-err"); box.focus(); } });
   }
   else if (f.id === "forgot"){
     var ferr = $("#fg-err"), fbtn = f.querySelector('button[type="submit"]'), fmail = $("#fg-email").value.trim();

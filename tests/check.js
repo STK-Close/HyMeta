@@ -641,7 +641,16 @@ function makeAudit(p, bad) {
       q.setDefaultTimeout(6000);
       await q.goto(url); await q.fill("#pw", PASSWORD); await q.click('button[type="submit"]'); await q.waitForSelector("#view .page");
       await q.goto(url + "#you"); await q.waitForSelector("#f-acct"); await q.click("#f-acct > summary"); await q.click('[data-action="signin"]');
-      if (await q.locator('[data-action="forgot"], #a-news, #news-on').count()) bad("password reset or the weekly email is offered with no email service connected");
+      if (await q.locator('#a-news, #news-on').count()) bad("the weekly email is offered with no email service connected");
+      // Forgot your password? is always there; with no email service yet it says so plainly, with no form
+      if (!(await q.locator('#acct [data-action="forgot"]').count())) bad("Forgot your password? is hidden on the sign-in sheet when no email service is connected");
+      else {
+        await q.click('#acct [data-action="forgot"]'); await q.waitForSelector("dialog[open] #fg-later");
+        const later = await q.evaluate(() => ({ text: document.querySelector("#fg-later").textContent, form: document.querySelectorAll("dialog[open] form, dialog[open] input").length }));
+        if (later.text !== "Password reset by email is being set up. It will be ready before memberships go on sale." || later.form) bad("with no email service, Forgot your password? does not give the plain message without a form: " + JSON.stringify(later));
+        await makeAudit(q, bad)("forgot password, email not set up yet");
+        await q.click('dialog[open] [data-action="signin"]'); await q.waitForSelector("#acct");
+      }
       await q.fill("#a-email", email); await q.fill("#a-pass", "not-the-password"); await q.click('#acct button[type="submit"]'); await q.waitForSelector("#a-err:not([hidden])");
       if (await q.locator("#acct-who").count()) bad("a wrong account password was accepted");
       await q.fill("#a-pass", pass); await q.click('#acct button[type="submit"]'); await q.waitForSelector("#acct-who");
@@ -692,11 +701,34 @@ function makeAudit(p, bad) {
       await boss.click('#f-queue [data-action="review"][data-ok="0"]'); await boss.waitForSelector("#queue-empty");
       await p.reload(); await p.waitForSelector("#view .page"); await p.waitForFunction(() => /Not approved/.test(document.querySelector("#view").textContent));
       await bossCtx.close();
+      // changing the password: a wrong current one and a weak new one are refused, then only this device stays signed in
+      const pass2 = "battery-staple-7";
+      await go("you"); await p.waitForSelector("#f-acct"); await p.click("#f-acct > summary"); await p.click('[data-action="pwchange"]'); await p.waitForSelector("#pwchange");
+      await audit("change password");
+      const fill = async (cur, nw) => { await p.fill("#pc-cur", cur); await p.fill("#pc-new", nw); await p.click('#pwchange button[type="submit"]'); };
+      const marks = () => p.evaluate(() => ["#pc-err", "#pc-cur", "#pc-new"].map((s, i) => { const e = document.querySelector(s); return i ? e.getAttribute("autocomplete") + " " + e.getAttribute("aria-invalid") + " " + e.getAttribute("aria-describedby") : e.textContent; }).join(" | "));
+      expecting401 = true; // the refused changes are meant to be refused
+      await fill("not-the-password", pass2); await p.waitForSelector("#pc-err:not([hidden])");
+      let seen = await marks();
+      if (seen !== "That is not your current password. | current-password true pc-err | new-password null pc-hint") bad("a wrong current password is not refused and marked for screen readers: " + seen);
+      await audit("change password, wrong current password");
+      await fill(pass, "short"); await p.waitForFunction(() => /too short/.test(document.querySelector("#pc-err").textContent));
+      seen = await marks();
+      if (!/\| current-password null null \| new-password true pc-err pc-hint$/.test(seen)) bad("a weak new password is not refused and marked for screen readers: " + seen);
+      expecting401 = false;
+      await p.check("#pc-show"); if ((await p.getAttribute("#pc-cur", "type")) !== "text" || (await p.getAttribute("#pc-new", "type")) !== "text") bad("Show the passwords does not show them");
+      await fill(pass, pass2); await p.waitForFunction(() => /Password changed\. Other devices are signed out\./.test(document.querySelector("#toast").textContent));
+      if (await count("dialog[open]")) bad("the change password sheet stays open after a change");
+      if (!(await (await ctx.request.get(url + "api/account")).json()).user) bad("changing the password signed out the device that changed it");
+      if ((await (await other.request.get(url + "api/account")).json()).user) bad("changing the password left another device signed in");
+      if ((await other.request.post(url + "api/account", { data: { op: "login", email, password: pass } })).ok()) bad("the old password still signs in after a change");
+      if (!(await other.request.post(url + "api/account", { data: { op: "login", email, password: pass2 } })).ok()) bad("the new password does not sign in after a change");
+      await p.reload(); await p.waitForSelector("#view .page");
       // deleting the account signs out every device and the login stops working
       await go("you"); await p.waitForSelector("#f-acct"); await p.click("#f-acct > summary"); await p.click('[data-action="delacct"]'); await p.click('[data-action="delacct"]'); await p.waitForSelector('[data-action="signup"]');
       const after = await (await other.request.get(url + "api/account")).json();
       if (after.user) bad("the account was deleted but another device is still signed in");
-      const again = await other.request.post(url + "api/account", { data: { op: "login", email, password: pass } });
+      const again = await other.request.post(url + "api/account", { data: { op: "login", email, password: pass2 } });
       if (again.status() !== 400) bad("a deleted account can still sign in (status " + again.status() + ")");
       await other.close();
       if (leaked.size) bad("the CurseForge key was sent to the browser by " + [...leaked].join(", "));
