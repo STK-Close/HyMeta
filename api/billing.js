@@ -23,6 +23,6 @@ module.exports = async (req, res) => {
   } catch (e) {
     if (e.code === "invalid") return json(res, 400, { error: "invalid", message: e.message });
     console.error("billing error", e && e.message);
-    return json(res, 502, { error: "payments", message: "The payment service did not answer. Try again in a moment." });
+    return json(res, 502, { error: "payments", message: "The payment service did not answer. Try again in a moment" + (body.op === "portal" ? ", or email hello@luminaarthouse.com." : ".") });
   }
 };

@@ -133,6 +133,7 @@ function pretendStripe() {
       const all = st.portals.slice().reverse(), from = u.searchParams.has("starting_after") ? all.findIndex((x) => x.id === u.searchParams.get("starting_after")) + 1 : 0, size = +u.searchParams.get("limit") || 10, data = all.slice(from, from + size);
       await new Promise((r) => setTimeout(r, 20)); return send({ object: "list", data, has_more: all.length > from + size });
     }
+    if (path.startsWith("/billing_portal/configurations/") && method === "GET") { const c = st.portals.find((x) => x.id === path.slice(31)); return c ? send(c) : send({ error: { code: "resource_missing", message: "No such configuration" } }, 404); }
     if (path === "/billing_portal/configurations") {
       const key = init.headers["Idempotency-Key"], had = key && st.keys[key];
       if (had && had.body !== init.body) return send({ error: { type: "idempotency_error", message: "Keys can only be used with the same parameters" } }, 400);
@@ -143,7 +144,7 @@ function pretendStripe() {
       const c = st.portalMake(body); slot.done = [JSON.parse(JSON.stringify(c))]; return send(c);
     }
     if (path === "/billing_portal/sessions") {
-      const id = body.get("configuration"), c = id ? st.portals.find((x) => x.id === id) : st.portals.find((x) => x.is_default);
+      const id = st.ignoreChoice ? null : body.get("configuration"), c = id ? st.portals.find((x) => x.id === id) : st.portals.find((x) => x.is_default);
       if (id && !c) return send({ error: { type: "invalid_request_error", code: "resource_missing", param: "configuration", message: "No such configuration: '" + id + "'" } }, 400);
       if (id && !c.active) return send({ error: { type: "invalid_request_error", param: "configuration", message: "The configuration " + id + " is not active." } }, 400);
       if (!c) return send({ error: { message: "No configuration provided and your test mode default configuration has not been created." } }, 400);

@@ -301,6 +301,7 @@ dialog::backdrop{background:rgba(8,10,22,.72)}
 .doc{display:flex;flex-direction:column;gap:10px}
 .doc h3{margin-top:6px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabs-h) + 84px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--fg);color:var(--bg2);padding:10px 16px;border-radius:10px;font-weight:700;max-width:calc(100vw - 32px);box-shadow:0 10px 24px -8px var(--shade)}
+#toast.long{width:max-content}
 
 @media (min-width:640px){
   .shelf{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
@@ -1641,7 +1642,8 @@ function openSignin(){
     '<p class="small muted">Accounts are for ages 13 and up. You can browse without one. Preview only. Sign-in is not connected yet.</p>');
 }
 var toastTimer;
-function toast(msg){ var t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.hidden = true; }, 3200); }
+// ms: for a longer message, how long it stays; it may then also use the full width
+function toast(msg, ms){ var t = $("#toast"); t.textContent = msg; t.classList.toggle("long", !!ms); t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.hidden = true; }, ms || 3200); }
 function toggle(list, key, id){ var i = list.indexOf(id); if (i > -1) list.splice(i, 1); else list.push(id); store.set(key, list); remember(key, id, i < 0); return i < 0; }
 
 /* ---------- events ---------- */
@@ -1677,7 +1679,7 @@ document.addEventListener("click", function(e){
     S.plan = (sheet.querySelector('input[name="plan"]:checked') || {}).value === "month" ? "month" : "year";
     if (!S.user){ openAccount("signup"); toast("Make an account first. Your membership lives on it."); } else openGate();
   }
-  else if (a === "portal") pend(b, post({ op:"portal" }, "api/billing")).then(function(d){ location.href = d.url; }, function(e){ toast(e.message); });
+  else if (a === "portal") pend(b, post({ op:"portal" }, "api/billing")).then(function(d){ location.href = d.url; }, function(e){ toast(e.message.replace(/ email (?=\S+@)/, " email\u00a0"), 10000); }); // long enough to read the email address, which stays beside the word email
   else if (a === "restore") toast("Nothing to restore in this preview");
   else if (a === "soon") toast("Not connected in this preview");
   else if (a === "signin"){ if (S.accounts) openAccount("login"); else openSignin(); }

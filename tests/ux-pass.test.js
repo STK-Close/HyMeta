@@ -19,9 +19,9 @@ const { start } = require("../scripts/dev-server");
 const PASSWORD = "open-sesame-123";
 
 // the last word of a block of text sits alone on its own line
-const LONE = () => {
+const LONE = (only) => { // only: look at this one piece
   const res = [], scope = document.querySelector("dialog[open]") || document.querySelector(".app");
-  for (const el of scope.querySelectorAll("*")) {
+  for (const el of only ? document.querySelectorAll(only) : scope.querySelectorAll("*")) {
     const cs = getComputedStyle(el); if (cs.display === "inline" || cs.display === "contents" || cs.display === "none" || el.closest(".sr,svg,[hidden]")) continue;
     if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
     const r = el.getBoundingClientRect(); if (r.width < 3 || r.height < 3) continue;
@@ -275,6 +275,14 @@ const LONE = () => {
       });
       await step(bad, "the delete note", async () => {
         const p = await open(held); await p.evaluate(() => { document.querySelector("#f-acct").open = true; }); await p.click('[data-action="delacct"]'); await p.waitForSelector("#del-note:visible"); await look(p, "delete note"); await p.context().close();
+      });
+      await step(bad, "the message when the member page cannot open", async () => {
+        const p = await open(held); s.stripe.state.refusePortal = () => true; await p.evaluate(() => { document.querySelector("#f-mem").open = true; }); await p.click('[data-action="portal"]'); await p.waitForSelector("#toast:visible");
+        const said = (await p.innerText("#toast")).replace(/\u00a0/g, " "); if (said !== "The payment service did not answer. Try again in a moment, or email hello@luminaarthouse.com.") bad("the message is: " + said);
+        const lone = await p.evaluate(LONE, "#toast"); if (lone.length) bad("the message leaves a word alone on its last line: " + lone[0]);
+        const box = await p.locator("#toast").boundingBox(); if (box.x < 0 || box.x + box.width > w) bad("the message runs off the screen");
+        await p.waitForTimeout(5000); if (!(await p.locator("#toast").isVisible())) bad("the message is gone before the email address can be read");
+        s.stripe.state.refusePortal = null; await p.context().close();
       });
     }
     s.close();

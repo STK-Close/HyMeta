@@ -34,9 +34,11 @@ async function portalSettings({ S, bad, member, rowFor }) {
   }
   // two presses at once, on one server and on two servers that share nothing
   clean(); n = made(); await Promise.all([opens("two at once"), opens("two at once")]); if (made() !== n + 1 || mine().length !== 1) bad("portal: two presses at once made " + mine().length + " copies");
-  clean(); const file = require.resolve("../lib/billing"), kept = require.cache[file]; delete require.cache[file]; const twin = require(file); require.cache[file] = kept;
+  const file = require.resolve("../lib/billing"), another = () => { const kept = require.cache[file]; delete require.cache[file]; const m = require(file); require.cache[file] = kept; return m; }; // a second server
+  clean(); const twin = another(), clock = Date.now, now0 = clock(); Date.now = () => now0; // the clock stands still: the request key changes every five minutes
   const user = { id: 0, stripe_customer: (await rowFor("pam@example.test")).stripe_customer };
   const pair = await Promise.all([billing.portal(user, "http://localhost"), twin.portal(user, "http://localhost")].map((x) => x.catch((e) => e.message)));
+  Date.now = clock;
   if (mine().length !== 1 || pair.some((x) => !/^https:/.test(x))) bad("portal: two servers at once made " + mine().length + " copies: " + pair.join(" | "));
   // another key (the live one, say) never uses what was remembered for this one
   const key = process.env.STRIPE_SECRET_KEY; process.env.STRIPE_SECRET_KEY = "sk_live_pretend"; st.portalOpened = []; await billing.portal(user, "http://localhost").catch(() => {}); process.env.STRIPE_SECRET_KEY = key;
@@ -44,8 +46,36 @@ async function portalSettings({ S, bad, member, rowFor }) {
   // Stripe has trouble: no page with unknown settings, the usual message, and it works again afterwards
   for (const [what, flag, value] of [["reading the settings", "refusePortal", (m, p) => m === "GET"], ["making the settings", "refusePortalCreate", true]]) {
     clean(); others({ is_default: true }); st[flag] = value; const r = await press(); st[flag] = null;
-    if (r.status !== 502 || r.data.message !== "The payment service did not answer. Try again in a moment." || st.portalOpened.length) bad("portal: Stripe failed at " + what + ", and a page with unknown settings opened or the message is wrong: " + JSON.stringify(r));
+    if (r.status !== 502 || r.data.message !== "The payment service did not answer. Try again in a moment, or email hello@luminaarthouse.com." || st.portalOpened.length) bad("portal: Stripe failed at " + what + ", and a page with unknown settings opened or the message is wrong: " + JSON.stringify(r));
     await opens("after Stripe failed at " + what);
+  }
+  // Stripe repeats a saved failure for the same request key for a day: a server that has just started is over it within five minutes
+  clean(); const tryIt = (m) => m.portal(user, "http://localhost").then(() => "opened", (e) => e.message);
+  Date.now = () => now0; st.refusePortalCreate = true; await tryIt(another()); st.refusePortalCreate = null; Date.now = () => now0 + 300000;
+  const later = await tryIt(another()); Date.now = clock; if (later !== "opened") bad("portal: five minutes after a failure, a new server still gets the old failure: " + later);
+  // the longer message is only for managing or cancelling
+  st.refuseRead = true; const other = await pam("api/billing", { op: "checkout", plan: "month" }); st.refuseRead = false;
+  if (other.status !== 502 || other.data.message !== "The payment service did not answer. Try again in a moment.") bad("portal: the message for managing a membership is used elsewhere: " + JSON.stringify(other));
+
+  // scripts/check-portal.js, the check of the real thing, tried here on the pretend Stripe
+  const script = require("../scripts/check-portal"), run = async (args = []) => { const out = [], from = st.customers.length, code = await script.main(args, (l) => out.push(l)); return { code, text: out.join("\n"), temp: st.customers.slice(from) }; };
+  const tidy = (r) => r.temp.length === 1 && r.temp[0].deleted === true, secret = "sk_test_pretend";
+  clean(); others({ is_default: true }); let c = await run();
+  if (c.code !== 0 || !/^OK/m.test(c.text) || !/at_period_end/.test(c.text) || !tidy(c)) bad("check-portal: does not pass when all is well, or leaves its customer: " + JSON.stringify(c));
+  if (/_pretend|billing\.stripe\.test/.test(c.text)) bad("check-portal: prints the key or the page's address");
+  clean(); others({ is_default: true }); st.ignoreChoice = true; c = await run(); st.ignoreChoice = false;
+  if (c.code === 0 || !/NOT HyMeta's own/.test(c.text) || !tidy(c)) bad("check-portal: passes a page that has other settings, or leaves its customer: " + JSON.stringify(c));
+  clean(); st.refusePortal = () => true; c = await run(); st.refusePortal = null; if (c.code === 0 || !tidy(c)) bad("check-portal: passes while Stripe is failing, or leaves its customer: " + JSON.stringify(c));
+  clean(); st.refuseDelete = true; c = await run(); st.refuseDelete = false; if (c.code === 0 || !c.text.includes(c.temp[0].id + " could not be deleted")) bad("check-portal: does not say that its customer was left behind: " + JSON.stringify(c));
+  const real = global.fetch; global.fetch = async () => new Response(JSON.stringify({ error: { message: "Invalid API Key provided: " + secret + " or sk_test_*****tend" } }), { status: 401 }); c = await run(); global.fetch = real;
+  if (c.code === 0 || !/\[key\]/.test(c.text) || /sk_/.test(c.text)) bad("check-portal: prints the key when Stripe refuses it: " + c.text);
+  process.env.STRIPE_SECRET_KEY = "odd-shaped-key-1"; global.fetch = async () => new Response(JSON.stringify({ error: { message: "Invalid API Key provided: odd-shaped-key-1" } }), { status: 401 }); c = await run(["--live"]); global.fetch = real; process.env.STRIPE_SECRET_KEY = secret;
+  if (c.code === 0 || !/\[key\]/.test(c.text) || c.text.includes("odd-shaped")) bad("check-portal: prints a key of an unusual shape: " + c.text);
+  for (const [name, value] of [["the live key", "sk_live_pretend"], ["a restricted live key", "rk_live_pretend"], ["a key of an unknown kind", "pretend"], ["no key", ""]]) {
+    clean(); process.env.STRIPE_SECRET_KEY = value; const asked = st.calls.length, no = await run(), quiet = st.calls.length === asked, yes = value ? await run(["--live"]) : { code: 0, temp: [{ deleted: true }], text: "" }; process.env.STRIPE_SECRET_KEY = secret;
+    if (no.code === 0 || !quiet) bad("check-portal: used " + name + " without --live");
+    if (value && no.text.includes(value) && value !== "pretend") bad("check-portal: prints " + name);
+    if (yes.code !== 0 || !tidy(yes)) bad("check-portal: does not work with " + name + " and --live: " + yes.text);
   }
   // the account can still be deleted while all of this is failing
   clean(); st.refusePortal = () => true; const gone = await pam("api/account", { op: "delete" }); st.refusePortal = null;
