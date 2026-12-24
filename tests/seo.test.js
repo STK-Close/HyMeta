@@ -23,10 +23,16 @@ const { start } = require("../scripts/dev-server");
     const r = await get(p);
     if (r.status !== 200 || !/noindex/.test(r.robots) || !/noindex/.test(metaRobots(r.body))) bad("private: /" + p + " does not tell search engines to stay away (status " + r.status + ", header '" + r.robots + "', tag '" + metaRobots(r.body) + "')");
   }
+  for (const p of PUBLIC) if (/rel="canonical"/.test((await get(p)).body)) bad("private: /" + p + " carries a canonical tag");
   const closedRobots = await get("robots.txt");
   if (closedRobots.body !== "User-agent: *\nDisallow: /\n") bad("private: robots.txt is not the same block-everyone file as before: " + JSON.stringify(closedRobots.body));
   if ((await get("sitemap.xml")).status !== 404) bad("private: a sitemap is served while the site is private");
   if (!/noindex/.test((await get("api/health")).robots)) bad("private: /api/health is not noindex");
+  const closedDoor = (await get("")).body;
+  for (const q of ["?doc=terms", "?file=robots", "?file=sitemap", "?doc=help&file=robots"]) {
+    const r = await get(q);
+    if (r.status !== 200 || r.body !== closedDoor) bad("private: /" + q + " shows something other than the front door");
+  }
   server.close();
 
   // ---- open ----
@@ -49,6 +55,24 @@ const { start } = require("../scripts/dev-server");
     if (!/noindex/.test(r.robots)) bad("open: /" + p + " is not noindex (header '" + r.robots + "')");
     if (/text\/html/.test(r.type) && !/noindex/.test(metaRobots(r.body))) bad("open: the page at /" + p + " has no noindex tag");
   }
+  // a visitor's own ?query never picks a page, and /api/app asked for directly is never listed
+  const door = await get("");
+  for (const q of ["?doc=terms", "?file=robots", "?file=sitemap"]) {
+    const r = await get(q);
+    if (r.status !== 200 || !/id="come-in"|Come in/.test(r.body) || /doc-title|User-agent|<urlset/.test(r.body)) bad("open: /" + q + " shows something other than the front door");
+  }
+  for (const p of ["api/app", "api/app?doc=terms", "api/app?file=robots", "api/app?p=gone-fishing", "api/app?door=1"]) {
+    const r = await get(p);
+    if (!/noindex/.test(r.robots) || /index, follow/.test(r.robots) || /doc-title|User-agent/.test(r.body)) bad("open: /" + p + " asked for directly is not noindex, or shows a page it should not (header '" + r.robots + "')");
+  }
+  const dup = await get("p/gone-fishing?doc=terms");
+  if (dup.status !== 200 || /doc-title/.test(dup.body) || !/id="pack-name"/.test(dup.body)) bad("open: /p/gone-fishing?doc=terms is not the playpack page");
+  // canonical tags: on every listed page, pointing at its own address; never on a page that is not listed
+  const canon = (html) => (html.match(/<link rel="canonical" href="([^"]*)">/) || [])[1] || "";
+  for (const [p, want] of [["", "https://hymeta.test/"], ["terms.html", "https://hymeta.test/terms.html"], ["help.html", "https://hymeta.test/help.html"], ["p/gone-fishing", "https://hymeta.test/p/gone-fishing"], ["p/gone-fishing?doc=terms", "https://hymeta.test/p/gone-fishing"]])
+    if (canon((await get(p)).body) !== want) bad("open: /" + p + " does not name " + want + " as its one address (found '" + canon((await get(p)).body) + "')");
+  for (const p of ["?door=1", "p/no-such-pack", "api/app", "api/mail?reset=whatever"]) if (canon((await get(p)).body)) bad("open: /" + p + " carries a canonical tag but is not listed");
+  if (canon((await get("", "hymeta_in=1")).body)) bad("open: the app itself carries a canonical tag");
   const robots = (await get("robots.txt")).body;
   if (!/^User-agent: \*\nDisallow: \/api\/\nAllow: \/$/m.test(robots)) bad("open: robots.txt does not let search engines in while keeping /api/ out:\n" + robots);
   let AI_CRAWLERS = []; try { AI_CRAWLERS = require("../lib/robots").AI_CRAWLERS; } catch (e) { bad("lib/robots.js is missing"); }
@@ -68,8 +92,9 @@ const { start } = require("../scripts/dev-server");
   const matches = (p) => !!rule && new RegExp("^" + rule.source + "$").test(p);
   for (const p of PUBLIC.concat(["robots.txt", "sitemap.xml"])) if (matches("/" + p)) bad("the host stamps noindex on /" + p + " no matter what (vercel.json)");
   for (const p of ["/api/mail", "/api/health", "/icon.svg", "/images/hex-face.jpg"]) if (!matches(p)) bad("the host no longer stamps noindex on " + p + " (vercel.json)");
-  for (const [src, dest] of [["/robots.txt", "/api/app?file=robots"], ["/sitemap.xml", "/api/app?file=sitemap"], ["/terms.html", "/api/app?doc=terms"], ["/help.html", "/api/app?doc=help"]])
-    if (!host.rewrites.some((r) => r.source === src && r.destination === dest)) bad("the host is not told where " + src + " goes (vercel.json)");
+  for (const [src, val] of [["/", "home"], ["/p/:id", "pack"], ["/robots.txt", "robots"], ["/sitemap.xml", "sitemap"], ["/terms.html", "doc-terms"], ["/help.html", "doc-help"]])
+    if (!host.rewrites.some((r) => r.source === src && /^\/api\/app(\?|$)/.test(r.destination) && (r.transforms || []).some((t) => t.type === "request.headers" && t.op === "set" && t.target.key === "x-hymeta-route" && t.args === val))) bad("the host does not send " + src + " to the app marked as '" + val + "' (vercel.json)");
+  if (matches("/api/app") === false) bad("the host does not stamp noindex on /api/app asked for directly (vercel.json)");
   // a file in web/ would be served instead of the server's answer
   for (const f of ["robots.txt", "sitemap.xml", "terms.html", "privacy.html", "rules.html", "help.html", "credits.html"]) if (fs.existsSync(path.join(__dirname, "../web", f))) bad("web/" + f + " exists, so the host would serve it instead of following SITE_OPEN");
 

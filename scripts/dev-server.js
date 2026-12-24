@@ -155,7 +155,11 @@ function start({ port = 0, pretend = false, password, key, accounts, owners, pay
       let rewritten = null;
       if (!isFile(u.pathname)) for (const r of HOST.rewrites) {
         const m = u.pathname.match(new RegExp("^" + r.source.replace(/[.]/g, "\\.").replace(/:[a-z]+/g, "([^/]+)") + "$"));
-        if (m) { let i = 1; rewritten = r.destination.replace(/:[a-z]+/g, () => encodeURIComponent(decodeURIComponent(m[i++]))); break; }
+        if (m) {
+          let i = 1; rewritten = r.destination.replace(/:[a-z]+/g, () => encodeURIComponent(decodeURIComponent(m[i++])));
+          for (const t of r.transforms || []) if (t.type === "request.headers" && t.op === "set") req.headers[t.target.key.toLowerCase()] = t.args; // replaces any the visitor sent
+          break;
+        }
       }
       if (rewritten) { const to = new URL(rewritten, "http://localhost"); u.searchParams.forEach((v, k) => { if (!to.searchParams.has(k)) to.searchParams.append(k, v); }); req.url = to.pathname + to.search; } // the host keeps the visitor's own ?query too
       const name = (new URL(req.url, "http://localhost").pathname.match(/^\/api\/([a-z]+)$/) || [])[1];
