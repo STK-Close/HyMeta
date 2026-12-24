@@ -126,7 +126,7 @@ function pretendStripe() {
     if (s && !page[2]) return send(s);
     if (s) { if (st.onExpire) await st.onExpire(s.id); if (s.status !== "open") return send({ error: { message: "Only Checkout Sessions with a status in [\"open\"] can be expired." } }, 400); s.status = "expired"; return send(s); }
     if (path === "/checkout/sessions") { if (!st.customers.some((x) => x.id === body.get("customer") && !x.deleted)) return send(gone(body.get("customer")), 400); const id = "cs_" + ++st.n; await new Promise((r) => setTimeout(r, 20)); st.sessions[id] = { id, status: "open", created: Math.floor(Date.now() / 1000), url: "https://checkout.stripe.test/pay/" + id, customer: body.get("customer"), client_reference_id: body.get("client_reference_id"), price: body.get("line_items[0][price]"), mode: body.get("mode"), success_url: body.get("success_url") }; return send(st.sessions[id]); }
-    if (path === "/billing_portal/configurations") { st.portalReady = true; return send({ id: "bpc_1" }); }
+    if (path === "/billing_portal/configurations") { st.portalReady = true; st.portalSettings = decodeURIComponent(String(init.body)); return send({ id: "bpc_1" }); }
     if (path === "/billing_portal/sessions") return st.portalReady ? send({ url: "https://billing.stripe.test/p/" + body.get("customer") }) : send({ error: { message: "No configuration provided and your default configuration has not been created." } }, 400);
     if (path.startsWith("/events/")) { const e = st.events[path.slice(8)]; return e ? send(e) : send({ error: { message: "No such event" } }, 404); }
     if (path === "/subscriptions") return send({ data: Object.values(st.subs).filter((x) => x.customer === u.searchParams.get("customer")) });

@@ -254,6 +254,32 @@ const LONE = () => {
     await ctx.close();
   }
   server.close();
+  // ---------- payments on: the refund words are on the payment sheet before paying, beside the Terms link, with no lone words ----------
+  {
+    const s = await start({ pretend: true, password: PASSWORD, key: "pretend-key", week: 0, open: true, accounts: true, payments: true }), host = new URL(s.url).hostname, db = require("../lib/db");
+    const join = async (email) => { const r = await fetch(s.url + "api/account", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "signup", email, password: "correct-horse-9", name: "Tester", over13: true }) }); const [name, value] = r.headers.getSetCookie()[0].split(";")[0].split("="); return { name, value, domain: host, path: "/" }; };
+    await join("owner@example.test");
+    const free = await join("free@example.test"), held = await join("held@example.test");
+    await db.query("update users set sub_id = 'sub_held', stripe_customer = 'cus_held' where email = 'held@example.test'");
+    for (const [w, h] of [[320, 640], [390, 844], [1366, 900]]) for (const scheme of ["light", "dark"]) {
+      const bad = (m) => problems.push(`refund-${w}-${scheme}: ${m}`), look = async (p, name) => { const found = await p.evaluate(LONE); if (found.length) bad(`${name}: a word sits alone on its last line: ${[...new Set(found)].slice(0, 4).join(", ")}`); };
+      const open = async (who) => { const ctx = await ctxFor(w, h, scheme); await ctx.addCookies([{ name: "hymeta_in", value: "1", domain: host, path: "/" }, who]); const p = await page(ctx, bad); await p.goto(s.url + "#you"); await p.waitForSelector("#f-mem"); await p.evaluate(() => document.fonts.ready); return p; };
+      await step(bad, "the payment sheet", async () => {
+        const p = await open(free); await p.locator('#f-mem [data-action="join"]').evaluate((e) => e.click()); await p.waitForSelector("dialog[open]"); await p.waitForTimeout(250);
+        const at = await p.evaluate(() => { const sheet = document.querySelector("dialog[open]"), box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return r.height ? [r.top, r.bottom] : null; };
+          return { words: box([...sheet.querySelectorAll("p")].find((x) => x.textContent.includes("Membership renews automatically until you cancel, and you can cancel any time under You. No refunds for unused time."))), terms: box(sheet.querySelector('[data-doc="terms"]')), pay: box(sheet.querySelector('[data-action="pay"]')) }; });
+        if (!at.words) bad("the payment sheet does not say how to cancel and that unused time is not refunded");
+        else if (!at.terms || !at.pay || at.words[1] > at.pay[0] || at.terms[1] > at.pay[0] || Math.abs(at.terms[0] - at.words[1]) > 24) bad("the refund words and the Terms link are not together above the payment button: " + JSON.stringify(at));
+        await look(p, "payment sheet"); await p.locator('dialog[open] [data-doc="terms"]').click(); await p.waitForTimeout(150); await look(p, "Terms sheet");
+        await p.goto(s.url + "terms.html"); await p.waitForSelector("#doc-title"); await p.evaluate(() => document.fonts.ready); await look(p, "Terms page"); await p.context().close();
+      });
+      await step(bad, "the delete note", async () => {
+        const p = await open(held); await p.evaluate(() => { document.querySelector("#f-acct").open = true; }); await p.click('[data-action="delacct"]'); await p.waitForSelector("#del-note:visible"); await look(p, "delete note"); await p.context().close();
+      });
+    }
+    s.close();
+  }
+
   await b.close();
   if (problems.length) { console.log("Laws of UX pass problems:\n- " + problems.join("\n- ")); process.exit(1); }
   console.log("Laws of UX pass: counts, Show and Hide, footer links, sticky sheets, honest reports, focus, no lone words, build states, single sends and two-tap declines all check out.");

@@ -248,7 +248,13 @@ async function secondRound({ S, bad, signUp, member, client, rowFor, tier, db, b
     const portal = await ann("api/billing", { op: "portal" });
     if (!/^https:\/\/billing\.stripe\.test\//.test(portal.data.url || "")) bad("no page to manage or cancel the membership: " + JSON.stringify(portal.data));
     if ((await bob("api/billing", { op: "portal" })).status !== 400) bad("an account with no membership was sent to the manage page");
-    await client()("api/billing", S.end(session.customer));
+    // cancelling on Stripe's page is set to the end of the paid time, and nothing here ever gives money back
+    if (!/subscription_cancel\]\[enabled\]=true/.test(S.state.portalSettings) || !/subscription_cancel\]\[mode\]=at_period_end/.test(S.state.portalSettings) || /create_prorations|always_invoice/.test(S.state.portalSettings)) bad("Stripe's page is not set to cancel at the end of the paid time: " + S.state.portalSettings);
+    // the member cancels: Stripe keeps the subscription active until the paid time runs out, and so does HyMeta
+    realSub.cancel_at_period_end = true; S.state.events.evt_cancel = { id: "evt_cancel", object: "event", type: "customer.subscription.updated", data: { object: { id: realSub.id } } };
+    await client()("api/billing", S.state.events.evt_cancel);
+    if ((await tier(ann)) !== "member" || (await ann("api/pack?id=dungeon-gremlin")).status !== 200) bad("a member who cancelled lost the membership before the paid time ran out");
+    await client()("api/billing", S.end(session.customer)); // the paid time runs out
     if ((await tier(ann)) !== "free" || (await ann("api/pack?id=dungeon-gremlin")).status !== 403) bad("ending the membership did not lock the playpacks again");
 
     // coming back from paying refreshes the member's own status, even if Stripe's message is late

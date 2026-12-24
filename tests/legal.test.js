@@ -16,6 +16,13 @@ const root = path.join(__dirname, "..");
 
   // 1. the legal pages are final
   const docs = require("../lib/docs");
+  // the refund policy (Jade, 2026-12-24: no refunds for unused time, except mistakes), in the same words on the Terms page and in the app
+  const DELETE_NOTE = "Deleting your account also ends your membership right away, with no refund for unused time.";
+  const plain = (html) => html.replace(/\\"/g, '"').replace(/<\/p>/g, "\n").replace(/<[^>]*>/g, "");
+  for (const [where, text] of [["the Terms page", plain(docs.terms[1])], ["the app", plain(require("../lib/page"))]])
+    if (!text.includes("If you cancel, you keep your membership until the end of the time you paid for. We do not give refunds for unused time, except where the law requires it. If you were charged twice or by mistake, email hello@luminaarthouse.com and we will look into it.")) bad(where + " does not give the refund policy");
+  for (const [where, text] of [["the app", require("../lib/page")], ["the front door", require("../lib/front")(true)], ...Object.keys(docs).map((f) => ["the " + f + " page", docs[f][1]])])
+    if (/money.?back|full refund|cancel in two taps/i.test(text)) bad(where + " promises something the refund policy does not");
   for (const f of ["terms", "privacy"]) {
     if (/Draft for review/i.test(docs[f][1])) bad("the " + f + " page still says it is a draft");
     if (!docs[f][1].includes("Last updated December 2026.")) bad("the " + f + " page does not say Last updated December 2026.");
@@ -73,7 +80,7 @@ const root = path.join(__dirname, "..");
         await p.click('[data-action="delacct"]').catch(() => {});
         const note = (await p.locator("#del-note:visible").count()) ? await p.innerText("#del-note") : "";
         const armed = await p.getAttribute('[data-action="delacct"]', "data-armed").catch(() => null);
-        if (isMember && (before || !/ends your membership right away/.test(note) || /refund/i.test(note) || armed !== "1")) bad("a member is not told before the second tap that the membership ends right away (or the button deleted on one tap)");
+        if (isMember && (before || note !== DELETE_NOTE || armed !== "1")) bad("a member is not told before the second tap that the membership ends right away (or the button deleted on one tap)");
         if (!isMember && note) bad("a free account is told about a membership it does not have");
         if (await p.evaluate(() => fetch("api/account").then((r) => r.json()).then((d) => !d.user)).catch(() => true)) bad("one tap deleted the account");
         await ctx.close();
@@ -92,7 +99,7 @@ const root = path.join(__dirname, "..");
         // deleting ends a membership on hold too, so the same warning shows before the second tap
         await p.evaluate(() => { const d = document.querySelector("#f-acct"); if (d) d.open = true; });
         const early = await p.locator("#del-note:visible").count(); await p.click('[data-action="delacct"]').catch(() => {});
-        if (early || !(await p.locator("#del-note:visible").count()) || !/ends your membership right away/.test(await p.innerText("#del-note").catch(() => ""))) bad("a member on hold is not told before the second tap that deleting ends the membership");
+        if (early || !(await p.locator("#del-note:visible").count()) || (await p.innerText("#del-note").catch(() => "")) !== DELETE_NOTE) bad("a member on hold is not told before the second tap that deleting ends the membership");
         await ctx.close();
       }
       server.close();

@@ -190,6 +190,8 @@ function makeAudit(p, bad) {
     if (await count("#welcome")) bad("home: the welcome came back after it was dismissed");
     if (await count(".top .hex, .top .face")) bad("home: troll is in the top bar");
     if (!(await count('.hex .face img[src$="hex-face.jpg"]')) || await count(".hex .face svg")) bad("home: Hex is not shown with her portrait face");
+    // like the front door, up to 15 seconds for the picture to arrive on a busy machine
+    await p.waitForFunction(() => { const i = document.querySelector(".hex .face img"); return i && i.naturalWidth; }, null, { timeout: 15000 }).catch(() => {});
     if (await p.evaluate(() => { const i = document.querySelector(".hex .face img"); return !i || !i.naturalWidth; })) bad("home: Hex's face did not load");
     // Hex says one thing at a time: her line first, and tapping her swaps to the playpack's caution and back
     { const said = () => p.locator(".hero .hex .line").allTextContents(), one = await said();
