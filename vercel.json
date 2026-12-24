@@ -11,6 +11,34 @@
     {
       "source": "/p/:id",
       "destination": "/api/app?p=:id"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/app?file=robots"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/app?file=sitemap"
+    },
+    {
+      "source": "/terms.html",
+      "destination": "/api/app?doc=terms"
+    },
+    {
+      "source": "/privacy.html",
+      "destination": "/api/app?doc=privacy"
+    },
+    {
+      "source": "/rules.html",
+      "destination": "/api/app?doc=rules"
+    },
+    {
+      "source": "/help.html",
+      "destination": "/api/app?doc=help"
+    },
+    {
+      "source": "/credits.html",
+      "destination": "/api/app?doc=credits"
     }
   ],
   "headers": [
@@ -18,16 +46,21 @@
       "source": "/(.*)",
       "headers": [
         {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        },
-        {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
         },
         {
           "key": "Referrer-Policy",
           "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/((?!$|p/[^/]+$|robots\\.txt$|sitemap\\.xml$|terms\\.html$|privacy\\.html$|rules\\.html$|help\\.html$|credits\\.html$|api/app$).*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }

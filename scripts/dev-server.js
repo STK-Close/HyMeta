@@ -3,6 +3,7 @@
 // Tests start it with a pretend CurseForge instead, so they never depend on the real service.
 const http = require("http"), fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
+const HOST = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json", ".txt": "text/plain" };
 
 // A pretend CurseForge with an invented catalog. No real mod data lives in this repository.
@@ -147,9 +148,17 @@ function start({ port = 0, pretend = false, password, key, accounts, owners, pay
   const server = http.createServer(async (req, res) => {
     try {
       const u = new URL(req.url, "http://localhost");
-      const sharedPack = u.pathname.match(/^\/p\/([^/]+)$/); // the host rewrites /p/<playpack> the same way (vercel.json)
-      if (sharedPack) req.url = "/api/app?p=" + encodeURIComponent(decodeURIComponent(sharedPack[1]));
-      const name = u.pathname === "/" || sharedPack ? "app" : (u.pathname.match(/^\/api\/([a-z]+)$/) || [])[1];
+      // The host's headers and rewrites, read from vercel.json so the two can never differ. Like the host,
+      // a file in web/ wins over a rewrite, and a header rule matches the address as it was asked for.
+      for (const h of HOST.headers) if (new RegExp("^" + h.source + "$").test(u.pathname)) h.headers.forEach(({ key, value }) => res.setHeader(key, value));
+      const isFile = (p) => { const f = path.join(root, "web", path.normalize(p)); return f.startsWith(path.join(root, "web") + path.sep) && fs.existsSync(f) && !fs.statSync(f).isDirectory(); };
+      let rewritten = null;
+      if (!isFile(u.pathname)) for (const r of HOST.rewrites) {
+        const m = u.pathname.match(new RegExp("^" + r.source.replace(/[.]/g, "\\.").replace(/:[a-z]+/g, "([^/]+)") + "$"));
+        if (m) { let i = 1; rewritten = r.destination.replace(/:[a-z]+/g, () => encodeURIComponent(decodeURIComponent(m[i++]))); break; }
+      }
+      if (rewritten) { const to = new URL(rewritten, "http://localhost"); u.searchParams.forEach((v, k) => { if (!to.searchParams.has(k)) to.searchParams.append(k, v); }); req.url = to.pathname + to.search; } // the host keeps the visitor's own ?query too
+      const name = (new URL(req.url, "http://localhost").pathname.match(/^\/api\/([a-z]+)$/) || [])[1];
       // the host answers form posts too (mail apps use one for one-click unsubscribe)
       if (name && fs.existsSync(path.join(root, "api", name + ".js"))) {
         if (req.method === "POST") { let raw = ""; for await (const c of req) raw += c; try { req.body = JSON.parse(raw); } catch (e) { req.body = {}; } }

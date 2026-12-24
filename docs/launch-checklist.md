@@ -29,14 +29,19 @@ password away: strangers see the front door, tap "Come in", and are in. Tick the
 - [x] The weekly run: every Thursday a scheduled session writes next Monday's playpack from the players' vote
       and the newest mods, with new art (`docs/weekly-run.md`). The twelve written in advance are now the reserve.
 - [ ] A record of exactly which mods were in each past week (needs CurseForge's answer).
-- [ ] Decide whether search engines may list the site. It is hidden from them today, even when open.
+- [x] Decide whether search engines may list the site. Decided 2026-12-24 (errand H11, the owner's decision): yes, once
+      the site is open. Built: with `SITE_OPEN` on, the front door, the legal pages and the shared-playpack pages may be
+      listed, and `/sitemap.xml` lists them. The app itself, the email pages and everything under `/api/` (sign-in,
+      accounts, password reset, unsubscribe, billing) stay unlisted. AI crawlers are blocked by name in `robots.txt`
+      either way (`lib/robots.js`). While the site is private nothing changes: every page says noindex and there is no sitemap.
 - [x] A way to be told when a playpack is waiting for review: an email to the owner, at most one an hour (needs the email service).
 
 ## Pages anyone can see, even while the site is private
 - The front door (`/`), the legal pages, and one page per playpack for shared links (`/p/<playpack>`).
 - A shared-link page shows only HyMeta's own picture and words for that playpack, so link previews work in
   Discord and Messages. It never shows mods, and never a playpack before its week.
-- All of them tell search engines not to list them.
+- While the site is private, all of them tell search engines not to list them. Once it is open, search engines may
+  list them (see the search-engine decision above); AI crawlers stay blocked.
 
 ## Email
 Off until these are added under Settings, Environment Variables in Vercel, followed by a redeploy.

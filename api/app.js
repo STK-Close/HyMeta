@@ -1,6 +1,25 @@
 // Serves the app to signed-in visitors and the sign-in screen to everyone else.
 const { authed, isOpen, cookies, query } = require("../lib/gate");
+const seo = require("../lib/robots");
 module.exports = (req, res) => {
+  // robots.txt, sitemap.xml and the legal pages come through here (vercel.json), so they can follow SITE_OPEN.
+  const file = query(req).get("file"), doc = query(req).get("doc");
+  if (file === "robots" || file === "sitemap") {
+    const body = file === "robots" ? seo.robots(req) : seo.sitemap(req);
+    res.statusCode = body === null ? 404 : 200;
+    res.setHeader("Content-Type", body === null ? "text/plain; charset=utf-8" : file === "robots" ? "text/plain; charset=utf-8" : "application/xml; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
+    res.setHeader("X-Robots-Tag", seo.NOINDEX);
+    return res.end(body === null ? "Not found" : body);
+  }
+  if (doc !== null) {
+    const page = seo.DOC_FILES.includes(doc) && require("../lib/docs")[doc];
+    res.statusCode = page ? 200 : 404;
+    res.setHeader("Content-Type", page ? "text/html; charset=utf-8" : "text/plain; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
+    res.setHeader("X-Robots-Tag", page && isOpen() ? seo.INDEX : seo.NOINDEX);
+    return res.end(page ? require("../lib/shell").shell(page[0], page[1], "", "", isOpen()) : "Not found");
+  }
   res.statusCode = 200;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
@@ -9,11 +28,13 @@ module.exports = (req, res) => {
   res.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' data: https://media.forgecdn.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   // A shared playpack link (/p/<playpack>) is a public page of its own.
   const shared = query(req).get("p");
-  if (shared !== null) { const out = require("../lib/sharepage").page(req, shared); res.statusCode = out.status; return res.end(out.html); }
+  if (shared !== null) { const out = require("../lib/sharepage").page(req, shared, isOpen()); res.statusCode = out.status; if (out.index) res.setHeader("X-Robots-Tag", seo.INDEX); return res.end(out.html); }
   // Private: the app after the password, the front door before it.
   // Open: the front door on a first visit, the app once the visitor has chosen "Come in".
   // Adding ?door=1 shows the front door to anyone, for a preview.
   const wantDoor = query(req).get("door") === "1", open = isOpen();
   const inside = open ? cookies(req).hymeta_in === "1" : authed(req);
+  // Once open, search engines may list the front door. The app itself (after "Come in") keeps noindex.
+  if (open && !(inside && !wantDoor)) res.setHeader("X-Robots-Tag", seo.INDEX);
   res.end(inside && !wantDoor ? require("../lib/page") : require("../lib/front")(open));
 };

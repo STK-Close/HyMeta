@@ -114,7 +114,7 @@ function makeAudit(p, bad) {
         await p.click("a.back"); await p.waitForSelector("#h-main");
       }
       // the same words as inside the app, so the two can never say different things
-      { const inApp = require("fs").readFileSync(path.join(__dirname, "../src/app.html"), "utf8"), onPage = require("fs").readFileSync(path.join(__dirname, "../web/terms.html"), "utf8");
+      { const inApp = require("fs").readFileSync(path.join(__dirname, "../src/app.html"), "utf8"), onPage = require("../lib/docs").terms[1];
         if (!inApp.includes("auto-renewing subscription at $3.99 a month or $24.99 a year") || !onPage.includes("auto-renewing subscription at $3.99 a month or $24.99 a year")) bad("the terms page and the app's terms have drifted apart"); }
       if (await count(".steps li") !== 3 || await count(".style") !== 7) bad("the front door is missing its three steps or seven playstyles");
       if (await p.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).length)) bad("a front door picture did not load");

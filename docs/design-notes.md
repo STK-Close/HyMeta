@@ -79,7 +79,8 @@ Decisions made so far, and who made them. Anything marked "Claude's call" is ope
 - Shared playpacks reject links, emails and phone numbers, and can be reported or their author blocked.
 
 ## How the test site works (Claude's call)
-- Hosted on Vercel, behind one shared password, hidden from search engines.
+- Hosted on Vercel, behind one shared password, hidden from search engines until the site opens (then search engines
+  may list the public pages; AI crawlers stay blocked).
 - The app page is only handed out after sign-in, and every data route checks the sign-in too.
 - Mods are fetched live from CurseForge and nothing is stored, to stay inside their rules while permission is pending.
 - Each playpack is a list of jobs (for the cozy farmer: crops, farm animals, cooking, a cozy home, fishing and seasons). Each job is filled by the best-fitting mod found by live searches.
