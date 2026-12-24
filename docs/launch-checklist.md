@@ -18,8 +18,8 @@ password away: strangers see the front door, tap "Come in", and are in. Tick the
 - [x] Check Hypixel Studios' rules for fan sites (done 2026-12-23, see docs/rights-check-2026-12-23.md). The "Hy" name goes to the trademark lawyer.
 
 ## Waiting on CurseForge
-- [x] Their written answer on a paid site, on storing mod details, and on not being treated as a competitor.
-      CurseForge said yes in writing on 2026-12-13.
+- [ ] Their written answer on a paid site, on storing mod details, and on not being treated as a competitor.
+      So far the yes was spoken only (noted 2026-12-13). Written confirmation was asked for on 2026-12-24.
 - [ ] Opening to the public means many more requests to CurseForge with one key. Ask them about usage limits.
 
 ## Claude can build these

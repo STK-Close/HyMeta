@@ -32,7 +32,13 @@ module.exports = async (req, res) => {
     const user = await accounts.currentUser(req);
     if (!user) return json(res, 401, { error: "signedout", message: "Sign in first." });
     // Stripe first: if the membership cannot be ended, nothing is deleted
-    if (body.op === "delete") { await billing.forget(user); res.setHeader("Set-Cookie", await accounts.deleteAccount(user)); return json(res, 200, { ok: true }); }
+    if (body.op === "delete") {
+      const ended = await billing.forget(user);
+      const remove = () => accounts.deleteAccount(user); // safe to repeat
+      try { res.setHeader("Set-Cookie", await remove().catch(remove)); }
+      catch (e) { if (!ended) throw e; console.error("account not deleted after its membership ended", e && e.message); return json(res, 503, { error: "kept", message: billing.HALF }); }
+      return json(res, 200, { ok: true });
+    }
     if (body.op === "vote") { await accounts.vote(user, openPoll(), String(body.idea || "")); return json(res, 200, { ok: true, counts: (await accounts.tally(openPoll(), user)).counts }); }
     if (body.op === "news") { await accounts.setNews(user, body.on === true && news.enabled()); return json(res, 200, { ok: true }); }
     if (body.op === "password") {

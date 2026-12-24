@@ -75,7 +75,8 @@ function pretendCurseForge() {
 
 // A pretend Stripe, so payments can be checked without a real account or real money.
 function pretendStripe() {
-  const st = { prices: [], customers: [], sessions: {}, subs: {}, events: {}, webhooks: [], portalReady: false, n: 0, calls: [] };
+  const st = { prices: [], customers: [], sessions: {}, subs: {}, events: {}, webhooks: [], portalReady: false, n: 0, calls: [], keys: {} };
+  const gone = (id) => ({ error: { type: "invalid_request_error", code: "resource_missing", param: "customer", message: "No such customer: '" + id + "'" } });
   const inner = global.fetch;
   global.fetch = async (url, init) => {
     const u = new URL(String(url));
@@ -91,14 +92,33 @@ function pretendStripe() {
     if (path.startsWith("/customers/") && method === "DELETE") {
       const id = path.slice(11), c = st.customers.find((x) => x.id === id && !x.deleted);
       if (st.onDelete) await st.onDelete(id);
+      if (st.loseRequest) throw new TypeError("fetch failed"); // Stripe never heard about it
       if (st.refuseDelete) return send({ error: { message: "Stripe is having trouble" } }, 500);
       if (!c) return send({ error: { code: "resource_missing", message: "No such customer: '" + id + "'" } }, 404);
       c.deleted = true; Object.values(st.subs).forEach((x) => { if (x.customer === id) x.status = "canceled"; }); // deleting a customer ends its subscriptions at once
+      if (st.loseReplies > 0) { st.loseReplies--; throw new TypeError("fetch failed"); } // done, but the answer never arrives
       return send({ id, object: "customer", deleted: true });
     }
+    if (path.startsWith("/customers") && method === "GET" && (st.refuseRead || (st.refuseReadAfterDelete && st.calls.some((c) => c.startsWith("DELETE"))))) return send({ error: { message: "Stripe is having trouble" } }, 500);
+    if (path === "/customers" && method === "GET") { // newest first, only the exact email, never a deleted one
+      const all = st.customers.filter((x) => !x.deleted && (!u.searchParams.has("email") || x.email === u.searchParams.get("email"))).reverse();
+      const from = u.searchParams.has("starting_after") ? all.findIndex((x) => x.id === u.searchParams.get("starting_after")) + 1 : 0, size = +u.searchParams.get("limit") || 10;
+      return send({ object: "list", data: all.slice(from, from + size), has_more: all.length > from + size });
+    }
     if (path.startsWith("/customers/") && method === "GET") { const c = st.customers.find((x) => x.id === path.slice(11)); return c ? send(c.deleted ? { id: c.id, deleted: true } : c) : send({ error: { code: "resource_missing", message: "No such customer" } }, 404); }
-    if (path === "/customers") { const c = { id: "cus_" + ++st.n, email: body.get("email"), metadata: { hymeta_user: body.get("metadata[hymeta_user]") } }; st.customers.push(c); return send(c); }
-    if (path === "/checkout/sessions") { const id = "cs_" + ++st.n; st.sessions[id] = { id, url: "https://checkout.stripe.test/pay/" + id, customer: body.get("customer"), client_reference_id: body.get("client_reference_id"), price: body.get("line_items[0][price]"), mode: body.get("mode"), success_url: body.get("success_url") }; return send(st.sessions[id]); }
+    if (path === "/customers") {
+      // like Stripe: a repeated Idempotency-Key gets the first answer again (a saved 500 too), a second request with the
+      // same key while the first is running gets 409, and the same key with other details is refused
+      const key = init.headers["Idempotency-Key"], had = key && st.keys[key];
+      if (had && had.body !== init.body) return send({ error: { type: "idempotency_error", message: "Keys can only be used with the same parameters" } }, 400);
+      if (had) return had.done ? send(...had.done) : send({ error: { code: "idempotency_key_in_use", message: "Another request is using this key" } }, 409);
+      const slot = { body: init.body }; if (key) st.keys[key] = slot;
+      await new Promise((r) => setTimeout(r, 60));
+      if (st.refuseCreate) { slot.done = [{ error: { message: "Stripe is having trouble" } }, 500]; return send(...slot.done); }
+      const metadata = {}; body.forEach((v, k) => { const m = k.match(/^metadata\[(.+)\]$/); if (m) metadata[m[1]] = v; });
+      const c = { id: "cus_" + ++st.n, email: body.get("email"), livemode: true, metadata }; st.customers.push(c); slot.done = [{ ...c }]; return send(c);
+    }
+    if (path === "/checkout/sessions") { if (!st.customers.some((x) => x.id === body.get("customer") && !x.deleted)) return send(gone(body.get("customer")), 400); const id = "cs_" + ++st.n; st.sessions[id] = { id, url: "https://checkout.stripe.test/pay/" + id, customer: body.get("customer"), client_reference_id: body.get("client_reference_id"), price: body.get("line_items[0][price]"), mode: body.get("mode"), success_url: body.get("success_url") }; return send(st.sessions[id]); }
     if (path === "/billing_portal/configurations") { st.portalReady = true; return send({ id: "bpc_1" }); }
     if (path === "/billing_portal/sessions") return st.portalReady ? send({ url: "https://billing.stripe.test/p/" + body.get("customer") }) : send({ error: { message: "No configuration provided and your default configuration has not been created." } }, 400);
     if (path.startsWith("/events/")) { const e = st.events[path.slice(8)]; return e ? send(e) : send({ error: { message: "No such event" } }, 404); }
@@ -140,13 +160,13 @@ function pretendMail() {
 
 // `week` pins the week (see lib/weeks.js). Tests use "after" by default: the first week after the weekly
 // list has run out, when The cozy farmer is free. That stays true however many weekly playpacks are added.
-function start({ port = 0, pretend = false, password, key, accounts, owners, payments, open, mail, week = "after" } = {}) {
+function start({ port = 0, pretend = false, password, key, accounts, owners, payments, open, mail, week = "after", site = "production" } = {}) {
   if (week === null) delete process.env.HYMETA_WEEK; else process.env.HYMETA_WEEK = String(week);
   for (const k of ["BREVO_API_KEY", "RESEND_API_KEY", "MAIL_FROM", "MAIL_ADDRESS", "SITE_URL", "MAIL_DAILY_CAP"]) delete process.env[k];
   if (mail) { process.env.BREVO_API_KEY = "pretend-mail-key"; process.env.MAIL_FROM = "hello@hymeta.test"; process.env.MAIL_ADDRESS = "1 Pretend Street, Testville, FL 00000"; }
   if (open) process.env.SITE_OPEN = "1"; else delete process.env.SITE_OPEN;
   if (payments !== undefined) { if (payments) process.env.STRIPE_SECRET_KEY = "sk_test_pretend"; else delete process.env.STRIPE_SECRET_KEY; }
-
+  process.env.VERCEL_ENV = site; // the host says which copy of the site this is
   if (owners !== undefined) { if (owners) process.env.OWNER_EMAILS = owners; else delete process.env.OWNER_EMAILS; }
   if (accounts !== undefined) { if (accounts) process.env.HYMETA_LOCAL_DB = "1"; else delete process.env.HYMETA_LOCAL_DB; }
   if (password !== undefined) { if (password) process.env.SITE_PASSWORD = password; else delete process.env.SITE_PASSWORD; }
