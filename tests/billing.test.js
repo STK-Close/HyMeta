@@ -173,7 +173,7 @@ async function secondRound({ S, bad, signUp, member, client, rowFor, tier, db, b
     if ((await m("api/billing", { op: "sync" })).data.tier !== "free") bad("D: " + status + " gives member access, which it did not before");
     const r = await buy(m);
     if (r.status === 200 || Object.keys(st.sessions).length !== pages) bad("D: a member whose membership is " + status + " could start a second one");
-    else if (!/last payment did not go through.*update your card under You, Membership, Manage membership/.test(r.data.message || "")) bad("D: " + status + ": the member is not told what to do: " + JSON.stringify(r));
+    else if (!/last payment did not go through.*update your card and pay under You, Membership, Manage membership/.test(r.data.message || "")) bad("D: " + status + ": the member is not told what to do: " + JSON.stringify(r));
     if ((await m("api/account")).data.user.hold !== true) bad("D: " + status + ": the app is not told to show Manage membership");
     if (!/^https:\/\/billing\.stripe\.test\//.test((await m("api/billing", { op: "portal" })).data.url || "")) bad("D: " + status + ": the manage page does not open");
     if ((await m("api/pack?id=dungeon-gremlin")).status !== 403) bad("D: " + status + " opens members-only playpacks");

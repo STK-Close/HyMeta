@@ -117,7 +117,11 @@ function makeAudit(p, bad) {
       { const inApp = require("fs").readFileSync(path.join(__dirname, "../src/app.html"), "utf8"), onPage = require("../lib/docs").terms[1];
         if (!inApp.includes("auto-renewing subscription at $3.99 a month or $24.99 a year") || !onPage.includes("auto-renewing subscription at $3.99 a month or $24.99 a year")) bad("the terms page and the app's terms have drifted apart"); }
       if (await count(".steps li") !== 3 || await count(".style") !== 7) bad("the front door is missing its three steps or seven playstyles");
-      if (await p.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).length)) bad("a front door picture did not load");
+      // the pictures get up to 15 seconds to arrive, so a busy machine is not mistaken for a missing picture
+      await p.evaluate(() => { [...document.images].forEach((i) => { i.loading = "eager"; }); });
+      await p.waitForFunction(() => [...document.images].every((i) => i.naturalWidth), null, { timeout: 15000 }).catch(() => {});
+      { const missing = await p.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).map((i) => i.getAttribute("src")));
+        if (missing.length) bad("a front door picture did not load: " + missing.join(", ")); }
       const doorText = await p.textContent("main");
       // Hex is introduced before she is asked to pick anything: who she is, what she looks like, how she talks
       if (!(await count('#hex-pic img[alt*="troll"]')) || !/Meet Hex/.test(await p.textContent("#h-quiz")) || !/resident troll/.test(await p.textContent(".meet"))) bad("the front door asks Hex to pick without saying who Hex is");

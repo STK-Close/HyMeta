@@ -87,7 +87,12 @@ const root = path.join(__dirname, "..");
         await p.evaluate(() => { const d = document.querySelector("#f-mem"); if (d) d.open = true; });
         const words = await p.innerText("#f-mem").catch(() => "");
         if (!(await p.locator('#f-mem [data-action="portal"]:visible').count()) || !/Manage membership/.test(words) || !/last payment did not go through/.test(words)) bad("a member whose renewal failed cannot reach Manage membership");
+        if (!/Update your card and pay what is due to switch it back on\./.test(words) || !/Opens a secure Stripe page where you can change your card and pay\./.test(words)) bad("a member whose renewal failed is not told to pay what is due as well as update the card");
         if (await p.locator('#f-mem [data-action="join"]:visible').count()) bad("a member whose renewal failed is invited to buy a second membership");
+        // deleting ends a membership on hold too, so the same warning shows before the second tap
+        await p.evaluate(() => { const d = document.querySelector("#f-acct"); if (d) d.open = true; });
+        const early = await p.locator("#del-note:visible").count(); await p.click('[data-action="delacct"]').catch(() => {});
+        if (early || !(await p.locator("#del-note:visible").count()) || !/ends your membership right away/.test(await p.innerText("#del-note").catch(() => ""))) bad("a member on hold is not told before the second tap that deleting ends the membership");
         await ctx.close();
       }
       server.close();

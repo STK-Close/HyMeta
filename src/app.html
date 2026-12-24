@@ -1289,7 +1289,7 @@ function vYou(){
         (S.news ? '<label class="check"><input type="checkbox" id="news-on"' + (S.user.news ? " checked" : "") + '>Email me the new playpacks each week</label>' : "") +
         (S.news && S.user.owner ? '<div><button type="button" class="btn btn-ghost" data-action="testnews">Send me a test of the weekly email</button></div>' : "") +
         '<div class="row"><button type="button" class="btn btn-ghost" data-action="pwchange">Change password</button><button type="button" class="btn btn-ghost" data-action="signout">Sign out</button><button type="button" class="btn btn-danger" data-action="delacct">Delete my account</button></div>' +
-        (S.user.tier === "member" ? '<p class="small" id="del-note" hidden>Deleting your account also ends your membership right away.</p>' : "")
+        (S.user.tier === "member" || S.user.hold ? '<p class="small" id="del-note" hidden>Deleting your account also ends your membership right away.</p>' : "")
       : S.accounts
       ? '<p>You are not signed in. Make an account to keep your saved playpacks and saved mods on every device.</p>' +
         '<div class="row"><button type="button" class="btn btn-primary" data-action="signup">Make an account</button><button type="button" class="btn btn-ghost" data-action="signin">Sign in</button></div>'
@@ -1300,7 +1300,7 @@ function vYou(){
       ? '<p id="mem-on"><strong>You are a member.</strong> Every playpack is open. Thank you for keeping the lanterns lit.</p>' +
         (S.user && S.user.owner ? '<p class="small muted">As the owner you are a member without paying.</p>' : '<div class="row"><button type="button" class="btn btn-ghost" data-action="portal">Manage or cancel membership</button></div><p class="small muted">Opens a secure Stripe page where you can change your card or cancel. Cancelling keeps your membership until the end of the time you paid for.</p>')
       : S.billing && S.user && S.user.hold
-      ? '<p>Your last payment did not go through, so your membership is on hold. Update your card to switch it back on.</p><div class="row"><button type="button" class="btn btn-primary" data-action="portal">Manage membership</button></div><p class="small muted">Opens a secure Stripe page where you can change your card.</p>'
+      ? '<p>Your last payment did not go through, so your membership is on hold. Update your card and pay what is due to switch it back on.</p><div class="row"><button type="button" class="btn btn-primary" data-action="portal">Manage membership</button></div><p class="small muted">Opens a secure Stripe page where you can change your card and pay.</p>'
       : "<p>Membership is $3.99 a month or $24.99 a year." + (S.billing ? "" : " You are looking at the " + (S.tier === "member" ? "member" : "free") + " view.") + "</p>" +
       '<div class="row"><button type="button" class="btn ' + (S.billing ? "btn-primary" : "btn-ghost") + '" data-action="join">See what members get</button></div>', false, "", true) +
     fold("f-legal", "Help and legal", '<div style="display:flex;flex-direction:column;align-items:flex-start">' +
