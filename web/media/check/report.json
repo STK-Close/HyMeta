@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-22T06:20:55.850Z",
+ "checked": "2026-12-23T02:34:52.613Z",
  "tool": "promo-maker media check",
  "note": "Each file passed only if problems is empty. The poster compares a file's sha256 with this report before posting it. Contact sheets: one frame a second, left to right, top to bottom.",
  "items": [
@@ -7,7 +7,7 @@
    "kind": "picture",
    "file": "promo/out/square/hello.jpg",
    "published": "web/media/square/hello.jpg",
-   "sha256": "a8a2ce9feb242c4482dc48f4b1d218daf454250b2e123f97d6938fa35adb9c84",
+   "sha256": "837a08cd4d8631645e72462d189877d70ae2fa82b8d73666ea2bdeb968541d86",
    "problems": [],
    "notes": [
     "1080 by 1080"
@@ -20,7 +20,7 @@
    "kind": "picture",
    "file": "promo/out/square/monday.jpg",
    "published": "web/media/square/monday.jpg",
-   "sha256": "f904450c2695c56ca6313ca204b845fe861751a288b0bd0f593581a918479e22",
+   "sha256": "24b11b7f53d62d2f1d146718030b7348516dbabefd4ba15e5248d73025fa8272",
    "problems": [],
    "notes": [
     "1080 by 1080"
@@ -33,7 +33,7 @@
    "kind": "picture",
    "file": "promo/out/square/phone.jpg",
    "published": "web/media/square/phone.jpg",
-   "sha256": "48729f79eb9591c9f429f96a4d8a46347839df86f499f878e37e68ff5de37fba",
+   "sha256": "15118c048af4ab89b3e4e4d87f84cf3773a30fdfbe67d0ec23fd95809f164237",
    "problems": [],
    "notes": [
     "1080 by 1080"
@@ -46,7 +46,7 @@
    "kind": "picture",
    "file": "promo/out/square/vote.jpg",
    "published": "web/media/square/vote.jpg",
-   "sha256": "9319bab7fb92e4d581b952aa931c3565b39a1262a9a7dc284847d7e2981957dd",
+   "sha256": "305d51ef5a12f6d2f14f63210e2de709415eb34a8ea8bc18f6fef10a8b13bf4d",
    "problems": [],
    "notes": [
     "1080 by 1080"
@@ -59,7 +59,7 @@
    "kind": "picture",
    "file": "promo/out/tall/everyone.jpg",
    "published": "web/media/tall/everyone.jpg",
-   "sha256": "dac1bea171e78144aabb67e7c487207e95ae53460f70926d1a56d6bd55005477",
+   "sha256": "fc382747f95bb82bbc232e0e670cef60a25b0e9884d5cd027f0280f6de833688",
    "problems": [],
    "notes": [
     "1080 by 1350"
@@ -72,7 +72,7 @@
    "kind": "picture",
    "file": "promo/out/tall/hello.jpg",
    "published": "web/media/tall/hello.jpg",
-   "sha256": "fecec01c20bdb4aa58ccf1b183b1bc15fadab9fda4ccf8543e0b025485aa1237",
+   "sha256": "bb95fc1d69c737d80ad5ff1066c91012c2faed1d635a721c342889904be244db",
    "problems": [],
    "notes": [
     "1080 by 1350"
@@ -85,7 +85,7 @@
    "kind": "picture",
    "file": "promo/out/tall/monday.jpg",
    "published": "web/media/tall/monday.jpg",
-   "sha256": "223772b926d89755a7ab7641eb9ae9666b226b13ab80eea2a799464194ca7201",
+   "sha256": "ad67d7204a869b9422bd44907a4826452829dd2c0a89dcdf6a91142c64a29775",
    "problems": [],
    "notes": [
     "1080 by 1350"
@@ -98,7 +98,7 @@
    "kind": "picture",
    "file": "promo/out/tall/phone.jpg",
    "published": "web/media/tall/phone.jpg",
-   "sha256": "33bd04206c085a8cce18f5c9e951a1a895ae9169e0a914d1676076cb771ac971",
+   "sha256": "a4d56f06885b904573fadf8d7f8ff990e3216cc619b24de9edcf58b3b7c58da6",
    "problems": [],
    "notes": [
     "1080 by 1350"
@@ -111,7 +111,7 @@
    "kind": "picture",
    "file": "promo/out/tall/pick.jpg",
    "published": "web/media/tall/pick.jpg",
-   "sha256": "c91dd62730f121f2938a375112ba8409cb75055e693d66ea0d2b5151c0089843",
+   "sha256": "49c906f38bbe7d7b7728bdd58fbfcfd73d2ef3e008118522e4296db0d8ce2813",
    "problems": [],
    "notes": [
     "1080 by 1350"
@@ -124,7 +124,7 @@
    "kind": "picture",
    "file": "promo/out/tall/vote.jpg",
    "published": "web/media/tall/vote.jpg",
-   "sha256": "91fbb56a92b0c43fa2ddcb9bbb10ed490405ae1f396fd0101e714eadaa9d7600",
+   "sha256": "9e637eff81e9d355bd04c092e50b3661a37778a9afee58114bbd69af739b1b23",
    "problems": [],
    "notes": [
     "1080 by 1350"
@@ -137,7 +137,7 @@
    "kind": "picture",
    "file": "promo/out/wide/everyone.jpg",
    "published": "web/media/wide/everyone.jpg",
-   "sha256": "e7c2ad9d5c9ebe801f8c0b581df9d1dbe034656e36d788e66940e62edba73ac8",
+   "sha256": "ad7673f6b66d586dfbb9717008f4ad3650d3f53c5c89fefcbccf1483f897f173",
    "problems": [],
    "notes": [
     "1600 by 900"
@@ -150,7 +150,7 @@
    "kind": "picture",
    "file": "promo/out/wide/hello.jpg",
    "published": "web/media/wide/hello.jpg",
-   "sha256": "4e01c8d3818e3f8a7c9006bc02e79c6245d813fa1545588234c1c87a0bdc0155",
+   "sha256": "ba0152d934e62fbb28b682679293d5304fe615f9095446873b2b69c3cb131bf5",
    "problems": [],
    "notes": [
     "1600 by 900"
@@ -163,7 +163,7 @@
    "kind": "picture",
    "file": "promo/out/wide/monday.jpg",
    "published": "web/media/wide/monday.jpg",
-   "sha256": "5a15a1f5456e295dbdee50d55016fb656223a8d520744bd3ca0ec17834ab6a1b",
+   "sha256": "bdfd9de0b3c093b039bdd3c38452625b293a9d22b18be43806082f0c67a93138",
    "problems": [],
    "notes": [
     "1600 by 900"
@@ -176,7 +176,7 @@
    "kind": "picture",
    "file": "promo/out/wide/phone.jpg",
    "published": "web/media/wide/phone.jpg",
-   "sha256": "03eb2800e28341bf1fd3c8c85906d808d3fb4ed659478abc8cdc60dce10b4325",
+   "sha256": "9b926e916a1e008b334912ab6b54404cb69ab53c4937747d61ef77dcc1f27fd6",
    "problems": [],
    "notes": [
     "1600 by 900"
@@ -189,7 +189,7 @@
    "kind": "picture",
    "file": "promo/out/wide/pick.jpg",
    "published": "web/media/wide/pick.jpg",
-   "sha256": "9caa6bcd3e83142eb64091f00e7ec7cd61ae98a86d8eccfe008e8f7ddc13a966",
+   "sha256": "07703b99ea2b480c207f4183f14d260dfe97ad6f74622bef26931916818311c4",
    "problems": [],
    "notes": [
     "1600 by 900"
@@ -202,7 +202,7 @@
    "kind": "picture",
    "file": "promo/out/wide/vote.jpg",
    "published": "web/media/wide/vote.jpg",
-   "sha256": "0909fc78ae66897d0a78f80083516943d82b478f7edf20dc97fe0623d24d00e6",
+   "sha256": "e2ab6166c8bb76b2abb8f3e06253b3ef879ab770fb743dfdfa9a93643448ba20",
    "problems": [],
    "notes": [
     "1600 by 900"

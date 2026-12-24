@@ -67,7 +67,8 @@ Decisions made so far, and who made them. Anything marked "Claude's call" is ope
 - Her portrait (`web/images/hex.jpg`) was made with fal to match the small pixel face used inside the app. The front door introduces her before she is asked to pick anything.
 - Logo: a pixel backpack, for "playpack". Placeholder quality, to be redrawn. The app icon (home screen, browser tab,
   store) is no longer the backpack: since December 23, 2026 it is "Hex on gold", Hex's head from her approved waving
-  pose on the gold tile, approved by Jade. The site header and the logo kit still show the backpack.
+  pose on the gold tile, approved by Jade. Since December 30, 2026 the site's headers, the link preview (og.png)
+  and the adverts show it too. Only the logo kit still shows the backpack.
 - Dare levels: cozy, spicy, send help.
 - Stamp card: one stamp per playstyle survived, with ranks.
 - Look: a game storefront at night. One key-art banner per screen, compact rows on phones, a tight grid on wide screens. Navy and gold base, hot pink only for warnings and experimental packs. Nothing taken from Hytale.
