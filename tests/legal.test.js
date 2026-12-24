@@ -24,6 +24,7 @@ const root = path.join(__dirname, "..");
   for (const [what, words] of [["CurseForge and Overwolf", /CurseForge, which is run by a company called Overwolf/], ["the picture host seeing internet addresses", /Mod pictures load straight from CurseForge, so CurseForge sees your device's internet address/],
     ["search words going to CurseForge", /we send the words you type to CurseForge/], ["playpack reports and reasons", /report a mod or a playpack, we keep the report and the reason/], ["blocked members", /block another member, we keep/],
     ["the weekly email choice", /whether you want the weekly email/], ["membership and the Stripe number", /whether you have a membership, and your customer number at Stripe/], ["the scrambled password", /your password in a scrambled form/],
+    ["the date the account was made, sign-in and password reset records", /We keep the date you made your account, a record that you are signed in, and a record when you ask to reset your password\./],
     ["the code kept after deleting", /we keep one random code/]]) if (!words.test(docs.privacy[1])) bad("the privacy policy leaves out " + what);
   for (const f of Object.keys(docs)) if (/\bdraft\b|placeholder|to be added|in this preview|lorem|data-mode/i.test(docs[f][1])) bad("the " + f + " page has draft or placeholder wording");
   if (!/The mods shown, with their authors, download counts and pictures, come from CurseForge and belong to their creators\./.test(docs.credits[1])) bad("the credits page does not say the mods and their details come from CurseForge");

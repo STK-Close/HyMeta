@@ -95,14 +95,86 @@ async function moreDeleting({ S, bad, signUp, member, client, rowFor, tier, db }
   const never = await del(sam); st.loseRequest = false;
   if (never.status === 200 || customer(samRow.stripe_customer).deleted || !(await rowFor("sam@example.test"))) bad("5: a request Stripe never got still deleted the account");
 }
+// The second round of fixes, before the launch: old test customers, missing host settings, two memberships at once.
+async function secondRound({ S, bad, signUp, member, client, rowFor, tier, db, base }) {
+  const st = S.state, hook = (event) => client()("api/billing", event), customer = (id) => st.customers.find((c) => c.id === id);
+  const buy = (c, plan = "month") => c("api/billing", { op: "checkout", plan }), del = (c) => c("api/account", { op: "delete" });
+  const sessionOf = (r) => st.sessions[String(r.data.url).split("/").pop()];
+  const active = (id) => Object.values(st.subs).filter((x) => x.customer === id && x.status === "active");
+  const TEST_ONLY = "; a similar object exists in test mode, but a live mode key was used to make this request.";
+  const LIVE_ONLY = "; a similar object exists in live mode, but a test mode key was used to make this request.";
+
+  // A. the stored customer is an old test one, and the site now holds the live key
+  for (const what of ["checkout", "delete"]) {
+    const email = "old" + what + "@example.test", old = await signUp(email, "Old Tester"); await buy(old);
+    const id = (await rowFor(email)).stripe_customer; st.elsewhere[id] = TEST_ONLY;
+    const r = await (what === "checkout" ? buy(old) : del(old)), now = await rowFor(email);
+    if (r.status !== 200 || (what === "checkout" ? now.stripe_customer === id : now)) bad("A: an account with an old test customer can never " + what + ": " + JSON.stringify(r));
+  }
+  for (const [what, words] of [["a live customer seen with a test key", LIVE_ONLY], ["wording we do not know", "; it moved somewhere new."]]) {
+    const email = "kept" + words.length + "@example.test", m = await member(email, "Kept Member"), id = (await rowFor(email)).stripe_customer;
+    st.elsewhere[id] = words; const r = await del(m); delete st.elsewhere[id];
+    if (r.status === 200 || !(await rowFor(email)) || !active(id).length) bad("A: " + what + " counted as gone, so the account was deleted while its membership runs");
+  }
+
+  // B. on the host, but the host's own settings (VERCEL_ENV) are missing. Requests carry the host's mark and address.
+  const http = require("http");
+  const viaHost = (c, host, body) => new Promise((ok, no) => { const q = http.request(base + (body.op === "delete" ? "api/account" : "api/billing"), { method: "POST", headers: { Host: host, "x-vercel-id": "iad1::abc", "Content-Type": "application/json", Cookie: c.cookie ? c.cookie() : "" } },
+    (r) => { let t = ""; r.on("data", (d) => { t += d; }); r.on("end", () => ok({ status: r.statusCode, data: JSON.parse(t || "{}") })); }); q.on("error", no); q.end(JSON.stringify(body)); });
+  const REAL = "hymeta.vercel.app", PREVIEW = "hymeta-git-something.vercel.app";
+  const una = await signUp("una@example.test", "Una Player"), made = st.customers.length; process.env.VERCEL_ENV = "";
+  const off = await viaHost(una, REAL, { op: "checkout", plan: "month" });
+  if (off.status !== 400 || !/cannot be started right now/.test(off.data.message || "") || st.customers.length !== made) bad("B: with the host's settings missing, a checkout was started: " + JSON.stringify(off));
+  process.env.VERCEL_ENV = "production";
+  if ((await viaHost(una, REAL, { op: "checkout", plan: "month" })).status !== 200) bad("B: with the host's settings there, checkout does not work through the host");
+  // a member marked "production" can still delete on the real site's address, and not from a preview or a copy elsewhere
+  const vic = await member("vic@example.test", "Vic Player"), vicId = (await rowFor("vic@example.test")).stripe_customer;
+  const wes = await signUp("wes@example.test", "Wes Player"), wesPage = sessionOf(await buy(wes)); await require("../lib/accounts").deleteAccount(await rowFor("wes@example.test")); const wesPaid = S.pay(wesPage.id);
+  const plain = await member("xan@example.test", "Xan Player"), xanId = (await rowFor("xan@example.test")).stripe_customer; customer(xanId).metadata = { hymeta_user: customer(xanId).metadata.hymeta_user }; // from before the marks
+  process.env.VERCEL_ENV = "";
+  for (const [c, id, who] of [[vic, vicId, "a marked"], [plain, xanId, "an unmarked"]]) {
+    const no = [await viaHost(c, PREVIEW, { op: "delete" }), await del(c)];
+    if (no.some((r) => r.status === 200 || !/Nothing was deleted/.test(r.data.message || "")) || customer(id).deleted) bad("B: with the host's settings missing, a preview or a copy could end " + who + " real membership: " + JSON.stringify(no));
+  }
+  const gone = await viaHost(vic, REAL, { op: "delete" });
+  if (gone.status !== 200 || (await rowFor("vic@example.test")) || active(vicId).length) bad("B: with the host's settings missing, a member cannot delete their account on the real site: " + JSON.stringify(gone));
+  const early = await viaHost({}, PREVIEW, wesPaid); if (customer(wesPage.customer).deleted) bad("B: with the host's settings missing, a preview ended a real site's membership (" + early.status + ")");
+  if ((await viaHost({}, REAL, wesPaid)).status !== 200 || active(wesPage.customer).length) bad("B: with the host's settings missing, a payment after deleting fails forever");
+  process.env.VERCEL_ENV = "production";
+
+  // C. two memberships on one customer: ending one must not switch the member to free
+  const yul = await member("yul@example.test", "Yul Player"), yulId = (await rowFor("yul@example.test")).stripe_customer, first = active(yulId)[0];
+  st.subs.sub_second = { id: "sub_second", customer: yulId, status: "active" };
+  first.status = "canceled"; st.events.evt_first = { id: "evt_first", object: "event", type: "customer.subscription.deleted", data: { object: { id: first.id } } };
+  if ((await hook(st.events.evt_first)).status !== 200 || (await tier(yul)) !== "member") bad("C: a member who still pays for one membership was set to free when another ended");
+  st.subs.sub_second.status = "canceled"; await hook(st.events.evt_first);
+  if ((await tier(yul)) !== "free") bad("C: with every membership ended the member is still a member");
+  // starting again closes the page left open in another tab
+  const zed = await signUp("zed@example.test", "Zed Player"), one = sessionOf(await buy(zed)), two = sessionOf(await buy(zed, "year"));
+  if (one.status !== "expired" || two.status !== "open") bad("C: a second checkout left the first page open, so both can be paid (" + one.status + ", " + two.status + ")");
+  // paid, but Stripe's message has not arrived yet: a second checkout is refused and the member is switched on
+  if (two.status === "open") S.pay(two.id);
+  const twice = await buy(zed);
+  if (twice.status === 200 || !/already a member/.test(twice.data.message || "")) bad("C: a member who has just paid could pay again: " + JSON.stringify(twice));
+  if ((await tier(zed)) !== "member") bad("C: a second checkout did not notice the membership that is already running");
+  // paid at the very moment the page is being closed
+  const abe = await signUp("abe@example.test", "Abe Player"), open = sessionOf(await buy(abe)); st.onExpire = async () => { st.onExpire = null; S.pay(open.id); };
+  const raced = await buy(abe); st.onExpire = null;
+  if (raced.status === 200) bad("C: a page paid while it was being closed did not stop a second checkout");
+  // two at the same moment leave one page that can be paid
+  const bea = await signUp("bea@example.test", "Bea Player"), both = await Promise.all([buy(bea), buy(bea)]), beaId = (await rowFor("bea@example.test")).stripe_customer;
+  const left = Object.values(st.sessions).filter((x) => x.customer === beaId && x.status === "open");
+  if (left.length !== 1 || !both.some((r) => r.data.url === left[0].url)) bad("C: two checkouts started together left " + left.length + " pages open");
+}
 (async () => {
   const problems = [], bad = (m) => problems.push(m);
   const server = await start({ pretend: true, password: "gate-pass-1", key: "pretend-key", accounts: true, payments: true });
   const S = server.stripe;
-  const client = () => { const jar = {}; return async (path, body) => {
+  const client = () => { const jar = {}; const call = async (path, body) => {
     const r = await fetch(server.url + path, { method: body ? "POST" : "GET", headers: { ...(body ? { "Content-Type": "application/json" } : {}), Cookie: Object.entries(jar).map(([k, v]) => k + "=" + v).join("; ") }, body: body ? JSON.stringify(body) : undefined });
     (r.headers.getSetCookie ? r.headers.getSetCookie() : []).forEach((c) => { const [k, v] = c.split(";")[0].split("="); jar[k] = v; });
-    return { status: r.status, data: await r.json().catch(() => ({})) }; }; };
+    return { status: r.status, data: await r.json().catch(() => ({})) }; };
+    call.cookie = () => Object.entries(jar).map(([k, v]) => k + "=" + v).join("; "); return call; };
   const signUp = async (email, name) => { const c = client(); await c("api/login", { password: "gate-pass-1" }); await c("api/account", { op: "signup", email, password: "correct-horse-9", name, over13: true }); return c; };
   const owner = await signUp("owner@example.test", "The Owner"), ann = await signUp("ann@example.test", "Ann Player"), bob = await signUp("bob@example.test", "Bob Player");
   const tier = async (c) => (await c("api/account")).data.user.tier;
@@ -118,13 +190,14 @@ async function moreDeleting({ S, bad, signUp, member, client, rowFor, tier, db }
   // paying
   if ((await ann("api/billing", { op: "checkout", plan: "weekly" })).status !== 400) bad("an unknown plan was accepted");
   const pay = await ann("api/billing", { op: "checkout", plan: "year" });
-  const session = pay.data.url && S.state.sessions[pay.data.url.split("/").pop()];
+  let session = pay.data.url && S.state.sessions[pay.data.url.split("/").pop()];
   if (!session) { bad("checkout did not return a Stripe page: " + JSON.stringify(pay.data)); }
   else {
     const price = S.state.prices.find((p) => p.id === session.price);
     if (!price || price.unit_amount !== 2499 || price.interval !== "year") bad("the yearly plan is not $24.99 a year: " + JSON.stringify(price));
     if (session.mode !== "subscription" || !/\?paid=1$/.test(session.success_url)) bad("checkout is not set up as a renewing membership that returns to HyMeta");
-    await ann("api/billing", { op: "checkout", plan: "month" }); await ann("api/billing", { op: "checkout", plan: "year" });
+    await ann("api/billing", { op: "checkout", plan: "month" }); const last = await ann("api/billing", { op: "checkout", plan: "year" });
+    session = S.state.sessions[last.data.url.split("/").pop()]; // starting again closes the page from before, so the last one is paid
     if (S.state.prices.length !== 2 || S.state.prices.find((p) => p.lookup_key === "hymeta_monthly").unit_amount !== 399) bad("prices should be made once each, $3.99 monthly: " + JSON.stringify(S.state.prices));
     if (S.state.customers.length !== 1) bad("the same member was given more than one Stripe customer");
     if ((await tier(ann)) !== "free") bad("membership was given before any payment was made");
@@ -199,6 +272,7 @@ async function moreDeleting({ S, bad, signUp, member, client, rowFor, tier, db }
     if (lateHook.status !== 200) bad("a late Stripe message for a deleted account caused an error: " + lateHook.status);
     if (!S.state.customers.find((c) => c.id === lateSession.customer).deleted || Object.values(S.state.subs).some((x) => x.customer === lateSession.customer && x.status === "active")) bad("a membership bought for a deleted account keeps running");
     await moreDeleting({ S, bad, signUp, member, client, rowFor, tier, db });
+    await secondRound({ S, bad, signUp, member, client, rowFor, tier, db, base: server.url });
     // and a late message about Dee, long gone, changes nothing and breaks nothing
     if ((await client()("api/billing", S.end(deeRow.stripe_customer))).status !== 200) bad("a late Stripe message about a deleted member caused an error");
   }

@@ -33,7 +33,7 @@ module.exports = async (req, res) => {
     if (!user) return json(res, 401, { error: "signedout", message: "Sign in first." });
     // Stripe first: if the membership cannot be ended, nothing is deleted
     if (body.op === "delete") {
-      const ended = await billing.forget(user);
+      const ended = await billing.forget(user, req);
       const remove = () => accounts.deleteAccount(user); // safe to repeat
       try { res.setHeader("Set-Cookie", await remove().catch(remove)); }
       catch (e) { if (!ended) throw e; console.error("account not deleted after its membership ended", e && e.message); return json(res, 503, { error: "kept", message: billing.HALF }); }

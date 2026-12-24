@@ -14,6 +14,11 @@ password away: strangers see the front door, tap "Come in", and are in. Tick the
 - [x] A support email address, added to the Help and contact page (done 2026-12-23: hello@luminaarthouse.com).
 - [x] Connect an email service so password reset and the weekly email switch on (see "Email" below). Done 2026-12-24:
       Brevo is connected and a password reset email was tested.
+- [ ] In Vercel, under Settings, Environment Variables, confirm that access to system environment variables is switched on.
+      Without it nobody can start a membership, on purpose, because HyMeta cannot tell the real site from a preview.
+- [ ] In Vercel, confirm that previews hold neither the live Stripe key (`STRIPE_SECRET_KEY`) nor the production database
+      address (`DATABASE_URL`, `POSTGRES_URL`, or either with a prefix). Both belong to Production only.
+- [ ] In Vercel, confirm that `BREVO_API_KEY` is set for Production. If it is missing, password reset and the weekly email stop.
 - [ ] Check Perplexity's terms allow commercial use of the eight original pictures. The four newer ones were made with fal, which allows it.
 - [x] Check Hypixel Studios' rules for fan sites (done 2026-12-23, see docs/rights-check-2026-12-23.md). The "Hy" name goes to the trademark lawyer.
 

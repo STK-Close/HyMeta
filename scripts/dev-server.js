@@ -75,7 +75,7 @@ function pretendCurseForge() {
 
 // A pretend Stripe, so payments can be checked without a real account or real money.
 function pretendStripe() {
-  const st = { prices: [], customers: [], sessions: {}, subs: {}, events: {}, webhooks: [], portalReady: false, n: 0, calls: [], keys: {} };
+  const st = { prices: [], customers: [], sessions: {}, subs: {}, events: {}, webhooks: [], portalReady: false, n: 0, calls: [], keys: {}, elsewhere: {} };
   const gone = (id) => ({ error: { type: "invalid_request_error", code: "resource_missing", param: "customer", message: "No such customer: '" + id + "'" } });
   const inner = global.fetch;
   global.fetch = async (url, init) => {
@@ -89,6 +89,9 @@ function pretendStripe() {
     if (path === "/prices") { const p = { id: "price_" + ++st.n, lookup_key: body.get("lookup_key"), unit_amount: +body.get("unit_amount"), interval: body.get("recurring[interval]") }; st.prices.push(p); return send(p); }
     if (path === "/webhook_endpoints" && method === "GET") return send({ data: st.webhooks });
     if (path === "/webhook_endpoints") { const w = { id: "we_" + ++st.n, url: body.get("url"), status: "enabled" }; st.webhooks.push(w); return send(w); }
+    // a customer this key cannot see: elsewhere[id] is what Stripe adds after "No such customer"
+    const named = path.startsWith("/customers/") ? path.slice(11) : path === "/checkout/sessions" ? body.get("customer") || u.searchParams.get("customer") : path === "/subscriptions" ? u.searchParams.get("customer") : "";
+    if (named && st.elsewhere[named]) { const no = gone(named); no.error.message += st.elsewhere[named]; return send(no, method === "POST" ? 400 : 404); }
     if (path.startsWith("/customers/") && method === "DELETE") {
       const id = path.slice(11), c = st.customers.find((x) => x.id === id && !x.deleted);
       if (st.onDelete) await st.onDelete(id);
@@ -101,11 +104,11 @@ function pretendStripe() {
     }
     if (path.startsWith("/customers") && method === "GET" && (st.refuseRead || (st.refuseReadAfterDelete && st.calls.some((c) => c.startsWith("DELETE"))))) return send({ error: { message: "Stripe is having trouble" } }, 500);
     if (path === "/customers" && method === "GET") { // newest first, only the exact email, never a deleted one
-      const all = st.customers.filter((x) => !x.deleted && (!u.searchParams.has("email") || x.email === u.searchParams.get("email"))).reverse();
+      const all = st.customers.filter((x) => !x.deleted && !st.elsewhere[x.id] && (!u.searchParams.has("email") || x.email === u.searchParams.get("email"))).reverse();
       const from = u.searchParams.has("starting_after") ? all.findIndex((x) => x.id === u.searchParams.get("starting_after")) + 1 : 0, size = +u.searchParams.get("limit") || 10;
       return send({ object: "list", data: all.slice(from, from + size), has_more: all.length > from + size });
     }
-    if (path.startsWith("/customers/") && method === "GET") { const c = st.customers.find((x) => x.id === path.slice(11)); return c ? send(c.deleted ? { id: c.id, deleted: true } : c) : send({ error: { code: "resource_missing", message: "No such customer" } }, 404); }
+    if (path.startsWith("/customers/") && method === "GET") { const c = st.customers.find((x) => x.id === path.slice(11)); return c ? send(c.deleted ? { id: c.id, deleted: true } : c) : send(gone(path.slice(11)), 404); }
     if (path === "/customers") {
       // like Stripe: a repeated Idempotency-Key gets the first answer again (a saved 500 too), a second request with the
       // same key while the first is running gets 409, and the same key with other details is refused
@@ -118,7 +121,11 @@ function pretendStripe() {
       const metadata = {}; body.forEach((v, k) => { const m = k.match(/^metadata\[(.+)\]$/); if (m) metadata[m[1]] = v; });
       const c = { id: "cus_" + ++st.n, email: body.get("email"), livemode: true, metadata }; st.customers.push(c); slot.done = [{ ...c }]; return send(c);
     }
-    if (path === "/checkout/sessions") { if (!st.customers.some((x) => x.id === body.get("customer") && !x.deleted)) return send(gone(body.get("customer")), 400); const id = "cs_" + ++st.n; st.sessions[id] = { id, url: "https://checkout.stripe.test/pay/" + id, customer: body.get("customer"), client_reference_id: body.get("client_reference_id"), price: body.get("line_items[0][price]"), mode: body.get("mode"), success_url: body.get("success_url") }; return send(st.sessions[id]); }
+    if (path === "/checkout/sessions" && method === "GET") return send({ data: Object.values(st.sessions).filter((s) => s.customer === u.searchParams.get("customer") && (!u.searchParams.has("status") || s.status === u.searchParams.get("status"))).reverse().slice(0, +u.searchParams.get("limit") || 10) });
+    const page = path.match(/^\/checkout\/sessions\/(cs_\w+)(\/expire)?$/), s = page && st.sessions[page[1]];
+    if (s && !page[2]) return send(s);
+    if (s) { if (st.onExpire) await st.onExpire(s.id); if (s.status !== "open") return send({ error: { message: "Only Checkout Sessions with a status in [\"open\"] can be expired." } }, 400); s.status = "expired"; return send(s); }
+    if (path === "/checkout/sessions") { if (!st.customers.some((x) => x.id === body.get("customer") && !x.deleted)) return send(gone(body.get("customer")), 400); const id = "cs_" + ++st.n; await new Promise((r) => setTimeout(r, 20)); st.sessions[id] = { id, status: "open", created: Math.floor(Date.now() / 1000), url: "https://checkout.stripe.test/pay/" + id, customer: body.get("customer"), client_reference_id: body.get("client_reference_id"), price: body.get("line_items[0][price]"), mode: body.get("mode"), success_url: body.get("success_url") }; return send(st.sessions[id]); }
     if (path === "/billing_portal/configurations") { st.portalReady = true; return send({ id: "bpc_1" }); }
     if (path === "/billing_portal/sessions") return st.portalReady ? send({ url: "https://billing.stripe.test/p/" + body.get("customer") }) : send({ error: { message: "No configuration provided and your default configuration has not been created." } }, 400);
     if (path.startsWith("/events/")) { const e = st.events[path.slice(8)]; return e ? send(e) : send({ error: { message: "No such event" } }, 404); }
@@ -130,7 +137,7 @@ function pretendStripe() {
   return {
     state: st,
     // what Stripe does when a member finishes paying: starts the subscription and tells HyMeta
-    pay(sessionId) { const s = st.sessions[sessionId], sub = { id: "sub_" + ++st.n, customer: s.customer, status: "active" }; st.subs[sub.id] = sub; return event("checkout.session.completed", { mode: "subscription", subscription: sub.id, customer: s.customer, client_reference_id: s.client_reference_id }); },
+    pay(sessionId) { const s = st.sessions[sessionId]; if (s.status !== "open") return { object: "event", id: "evt_closed" }; s.status = "complete"; const sub = { id: "sub_" + ++st.n, customer: s.customer, status: "active" }; st.subs[sub.id] = sub; return event("checkout.session.completed", { mode: "subscription", subscription: sub.id, customer: s.customer, client_reference_id: s.client_reference_id }); },
     // what Stripe does when a membership ends
     end(customer) { const sub = Object.values(st.subs).find((x) => x.customer === customer); sub.status = "canceled"; return event("customer.subscription.deleted", { id: sub.id, customer }); },
   };
