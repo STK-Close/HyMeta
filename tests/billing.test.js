@@ -4,6 +4,54 @@
 const { start } = require("../scripts/dev-server");
 
 // Each block below is one way a deleted account could keep being charged, or a real member could be cancelled by mistake.
+// Stripe's page for managing a membership must always use HyMeta's own settings (cancel at the end of the paid time, no
+// money back), whatever else is saved in the Stripe account, and must stay shut when that cannot be made sure.
+async function portalSettings({ S, bad, member, rowFor }) {
+  const st = S.state, billing = require("../lib/billing"), pam = await member("pam@example.test", "Pam Player");
+  const press = () => pam("api/billing", { op: "portal" }), mine = () => st.portals.filter((c) => c.metadata.app === "hymeta"), made = () => st.calls.filter((c) => c === "POST /billing_portal/configurations").length;
+  const clean = () => { Object.keys(st.keys).filter((k) => /portal/.test(k)).forEach((k) => { delete st.keys[k]; }); st.portals = []; st.portalOpened = []; billing.forgetPortal(); }; // a Stripe account with nothing saved, and a server that has just started
+  const good = (c) => !!c && c.active && !c.livemode && c.metadata.app === "hymeta" && c.features.subscription_cancel.enabled && c.features.subscription_cancel.mode === "at_period_end" && c.features.subscription_cancel.proration_behavior === "none" && c.features.payment_method_update.enabled && c.features.invoice_history.enabled;
+  const opens = async (what) => { const n = st.portalOpened.length, r = await press(), c = st.portalOpened[n]; if (r.status !== 200 || !good(c)) bad("portal, " + what + ": it did not open with HyMeta's own settings: " + r.status + " " + JSON.stringify(c || r.data)); return c; };
+  const others = (more) => st.portalMake(new URLSearchParams({ "features[subscription_cancel][enabled]": "true", "features[subscription_cancel][mode]": "immediately", "features[subscription_cancel][proration_behavior]": "create_prorations" }), more);
+
+  // the account's saved default cancels at once and gives money back: it is not used, and not touched
+  clean(); const theirs = others({ is_default: true }), before = JSON.stringify(theirs), first = await opens("a saved default that cancels at once");
+  if (JSON.stringify(theirs) !== before || !st.portals.includes(theirs) || (first && first.is_default)) bad("portal: the account's own saved settings were changed");
+  // remembered while the server runs; found again, not made again, after a restart
+  let n = made(), calls = st.calls.length; await opens("a second press"); if (st.calls.slice(calls).some((c) => /configurations/.test(c))) bad("portal: Stripe is asked for the settings again on every press");
+  billing.forgetPortal(); await opens("after a restart"); if (made() !== n || mine().length !== 1) bad("portal: a restart made a second copy of the settings");
+  // nothing saved at all
+  clean(); await opens("nothing saved");
+  // ours is found behind more than a hundred others, and beside one of ours in the other mode
+  clean(); const old = await opens("setup"); for (let i = 0; i < 120; i++) others(); billing.forgetPortal(); n = made(); if ((await opens("many others")) !== old || made() !== n) bad("portal: ours was not found among many others");
+  // switched off, an older version, or changed by hand: a new one is made, and the old one is left as it is. Also when
+  // the server still remembers it
+  for (const [what, spoil, restart] of [["switched off", (c) => { c.active = false; }, true], ["switched off while remembered", (c) => { c.active = false; }, false], ["an older version", (c) => { c.metadata.version = "0"; }, true],
+    ["changed to cancel at once", (c) => { c.features.subscription_cancel.mode = "immediately"; }, true], ["from the other mode", (c) => { c.livemode = true; }, true], ["removed while remembered", (c) => { st.portals = st.portals.filter((x) => x !== c); }, false], ["removed", (c) => { st.portals = st.portals.filter((x) => x !== c); }, true]]) {
+    clean(); const was = await opens("setup"); if (!was) continue; spoil(was); const left = JSON.stringify(was); if (restart) billing.forgetPortal();
+    const from = st.calls.length, now = await opens(what); if (restart && what !== "removed" && st.calls.slice(from).filter((c) => /portal\/sessions/.test(c)).length !== 1) bad("portal: settings " + what + " were tried before the good ones"); if (now === was) bad("portal: settings " + what + " were used again"); if (JSON.stringify(was) !== left) bad("portal: settings " + what + " were changed by HyMeta");
+    billing.forgetPortal(); if ((await opens(what + ", after a restart")) !== now) bad("portal: after settings " + what + ", every restart makes another copy");
+  }
+  // two presses at once, on one server and on two servers that share nothing
+  clean(); n = made(); await Promise.all([opens("two at once"), opens("two at once")]); if (made() !== n + 1 || mine().length !== 1) bad("portal: two presses at once made " + mine().length + " copies");
+  clean(); const file = require.resolve("../lib/billing"), kept = require.cache[file]; delete require.cache[file]; const twin = require(file); require.cache[file] = kept;
+  const user = { id: 0, stripe_customer: (await rowFor("pam@example.test")).stripe_customer };
+  const pair = await Promise.all([billing.portal(user, "http://localhost"), twin.portal(user, "http://localhost")].map((x) => x.catch((e) => e.message)));
+  if (mine().length !== 1 || pair.some((x) => !/^https:/.test(x))) bad("portal: two servers at once made " + mine().length + " copies: " + pair.join(" | "));
+  // another key (the live one, say) never uses what was remembered for this one
+  const key = process.env.STRIPE_SECRET_KEY; process.env.STRIPE_SECRET_KEY = "sk_live_pretend"; st.portalOpened = []; await billing.portal(user, "http://localhost").catch(() => {}); process.env.STRIPE_SECRET_KEY = key;
+  if (!st.portalOpened[0] || !st.portalOpened[0].livemode) bad("portal: the settings remembered for one Stripe key were used with another");
+  // Stripe has trouble: no page with unknown settings, the usual message, and it works again afterwards
+  for (const [what, flag, value] of [["reading the settings", "refusePortal", (m, p) => m === "GET"], ["making the settings", "refusePortalCreate", true]]) {
+    clean(); others({ is_default: true }); st[flag] = value; const r = await press(); st[flag] = null;
+    if (r.status !== 502 || r.data.message !== "The payment service did not answer. Try again in a moment." || st.portalOpened.length) bad("portal: Stripe failed at " + what + ", and a page with unknown settings opened or the message is wrong: " + JSON.stringify(r));
+    await opens("after Stripe failed at " + what);
+  }
+  // the account can still be deleted while all of this is failing
+  clean(); st.refusePortal = () => true; const gone = await pam("api/account", { op: "delete" }); st.refusePortal = null;
+  if (gone.status !== 200 || (await rowFor("pam@example.test"))) bad("portal: a member cannot delete the account while Stripe's portal is failing");
+}
+
 async function moreDeleting({ S, bad, signUp, member, client, rowFor, tier, db }) {
   const st = S.state, hook = (event) => client()("api/billing", event);
   const customer = (id) => st.customers.find((c) => c.id === id), sessionOf = (r) => st.sessions[String(r.data.url).split("/").pop()];
@@ -249,7 +297,8 @@ async function secondRound({ S, bad, signUp, member, client, rowFor, tier, db, b
     if (!/^https:\/\/billing\.stripe\.test\//.test(portal.data.url || "")) bad("no page to manage or cancel the membership: " + JSON.stringify(portal.data));
     if ((await bob("api/billing", { op: "portal" })).status !== 400) bad("an account with no membership was sent to the manage page");
     // cancelling on Stripe's page is set to the end of the paid time, and nothing here ever gives money back
-    if (!/subscription_cancel\]\[enabled\]=true/.test(S.state.portalSettings) || !/subscription_cancel\]\[mode\]=at_period_end/.test(S.state.portalSettings) || /create_prorations|always_invoice/.test(S.state.portalSettings)) bad("Stripe's page is not set to cancel at the end of the paid time: " + S.state.portalSettings);
+    const shown = S.state.portalOpened.pop(), cancel = shown && shown.features.subscription_cancel;
+    if (!cancel || !cancel.enabled || cancel.mode !== "at_period_end" || cancel.proration_behavior !== "none") bad("Stripe's page is not set to cancel at the end of the paid time: " + JSON.stringify(shown));
     // the member cancels: Stripe keeps the subscription active until the paid time runs out, and so does HyMeta
     realSub.cancel_at_period_end = true; S.state.events.evt_cancel = { id: "evt_cancel", object: "event", type: "customer.subscription.updated", data: { object: { id: realSub.id } } };
     await client()("api/billing", S.state.events.evt_cancel);
@@ -301,6 +350,7 @@ async function secondRound({ S, bad, signUp, member, client, rowFor, tier, db, b
     const lateHook = await client()("api/billing", S.pay(lateSession.id));
     if (lateHook.status !== 200) bad("a late Stripe message for a deleted account caused an error: " + lateHook.status);
     if (!S.state.customers.find((c) => c.id === lateSession.customer).deleted || Object.values(S.state.subs).some((x) => x.customer === lateSession.customer && x.status === "active")) bad("a membership bought for a deleted account keeps running");
+    await portalSettings({ S, bad, member, rowFor });
     await moreDeleting({ S, bad, signUp, member, client, rowFor, tier, db });
     await secondRound({ S, bad, signUp, member, client, rowFor, tier, db, base: server.url });
     // and a late message about Dee, long gone, changes nothing and breaks nothing

@@ -75,7 +75,7 @@ function pretendCurseForge() {
 
 // A pretend Stripe, so payments can be checked without a real account or real money.
 function pretendStripe() {
-  const st = { prices: [], customers: [], sessions: {}, subs: {}, events: {}, webhooks: [], portalReady: false, n: 0, calls: [], keys: {}, elsewhere: {} };
+  const st = { prices: [], customers: [], sessions: {}, subs: {}, events: {}, webhooks: [], portals: [], portalOpened: [], n: 0, calls: [], keys: {}, elsewhere: {} };
   const gone = (id) => ({ error: { type: "invalid_request_error", code: "resource_missing", param: "customer", message: "No such customer: '" + id + "'" } });
   const inner = global.fetch;
   global.fetch = async (url, init) => {
@@ -126,12 +126,41 @@ function pretendStripe() {
     if (s && !page[2]) return send(s);
     if (s) { if (st.onExpire) await st.onExpire(s.id); if (s.status !== "open") return send({ error: { message: "Only Checkout Sessions with a status in [\"open\"] can be expired." } }, 400); s.status = "expired"; return send(s); }
     if (path === "/checkout/sessions") { if (!st.customers.some((x) => x.id === body.get("customer") && !x.deleted)) return send(gone(body.get("customer")), 400); const id = "cs_" + ++st.n; await new Promise((r) => setTimeout(r, 20)); st.sessions[id] = { id, status: "open", created: Math.floor(Date.now() / 1000), url: "https://checkout.stripe.test/pay/" + id, customer: body.get("customer"), client_reference_id: body.get("client_reference_id"), price: body.get("line_items[0][price]"), mode: body.get("mode"), success_url: body.get("success_url") }; return send(st.sessions[id]); }
-    if (path === "/billing_portal/configurations") { st.portalReady = true; st.portalSettings = decodeURIComponent(String(init.body)); return send({ id: "bpc_1" }); }
-    if (path === "/billing_portal/sessions") return st.portalReady ? send({ url: "https://billing.stripe.test/p/" + body.get("customer") }) : send({ error: { message: "No configuration provided and your default configuration has not been created." } }, 400);
+    // Portal settings. Like Stripe: made through the API they never become the account's default, a session without an id
+    // uses the default, one that is switched off or unknown is refused, and an Idempotency-Key repeats the first answer.
+    if (path.startsWith("/billing_portal/") && st.refusePortal && st.refusePortal(method, path)) return send({ error: { message: "Stripe is having trouble" } }, 500);
+    if (path === "/billing_portal/configurations" && method === "GET") {
+      const all = st.portals.slice().reverse(), from = u.searchParams.has("starting_after") ? all.findIndex((x) => x.id === u.searchParams.get("starting_after")) + 1 : 0, size = +u.searchParams.get("limit") || 10, data = all.slice(from, from + size);
+      await new Promise((r) => setTimeout(r, 20)); return send({ object: "list", data, has_more: all.length > from + size });
+    }
+    if (path === "/billing_portal/configurations") {
+      const key = init.headers["Idempotency-Key"], had = key && st.keys[key];
+      if (had && had.body !== init.body) return send({ error: { type: "idempotency_error", message: "Keys can only be used with the same parameters" } }, 400);
+      if (had) return had.done ? send(...had.done) : send({ error: { code: "idempotency_key_in_use", message: "Another request is using this key" } }, 409);
+      const slot = { body: init.body }; if (key) st.keys[key] = slot;
+      await new Promise((r) => setTimeout(r, 60));
+      if (st.refusePortalCreate) { slot.done = [{ error: { message: "Stripe is having trouble" } }, 500]; return send(...slot.done); }
+      const c = st.portalMake(body); slot.done = [JSON.parse(JSON.stringify(c))]; return send(c);
+    }
+    if (path === "/billing_portal/sessions") {
+      const id = body.get("configuration"), c = id ? st.portals.find((x) => x.id === id) : st.portals.find((x) => x.is_default);
+      if (id && !c) return send({ error: { type: "invalid_request_error", code: "resource_missing", param: "configuration", message: "No such configuration: '" + id + "'" } }, 400);
+      if (id && !c.active) return send({ error: { type: "invalid_request_error", param: "configuration", message: "The configuration " + id + " is not active." } }, 400);
+      if (!c) return send({ error: { message: "No configuration provided and your test mode default configuration has not been created." } }, 400);
+      st.portalOpened.push(c); return send({ url: "https://billing.stripe.test/p/" + body.get("customer"), configuration: c.id });
+    }
     if (path.startsWith("/events/")) { const e = st.events[path.slice(8)]; return e ? send(e) : send({ error: { message: "No such event" } }, 404); }
     if (path === "/subscriptions") return send({ data: Object.values(st.subs).filter((x) => x.customer === u.searchParams.get("customer")) });
     if (path.startsWith("/subscriptions/")) { const x = st.subs[path.slice(15)]; return x ? send(x) : send({ error: { message: "No such subscription" } }, 404); }
     return send({ error: { message: "Unknown route " + path } }, 404);
+  };
+  // the settings Stripe would keep for a form like this one, with Stripe's own defaults for what is left out
+  st.portalMake = (body, more) => {
+    const on = (k) => body.get("features[" + k + "][enabled]") === "true", metadata = {}; body.forEach((v, k) => { const m = k.match(/^metadata\[(.+)\]$/); if (m) metadata[m[1]] = v; });
+    const c = { id: "bpc_" + ++st.n, object: "billing_portal.configuration", active: true, is_default: false, livemode: /_live_/.test(process.env.STRIPE_SECRET_KEY || ""), metadata, features: {
+      subscription_cancel: { enabled: on("subscription_cancel"), mode: body.get("features[subscription_cancel][mode]") || "at_period_end", proration_behavior: body.get("features[subscription_cancel][proration_behavior]") || "none" },
+      payment_method_update: { enabled: on("payment_method_update") }, invoice_history: { enabled: on("invoice_history") } }, ...more };
+    st.portals.push(c); return c;
   };
   const event = (type, object) => { const e = { id: "evt_" + ++st.n, object: "event", type, data: { object } }; st.events[e.id] = e; return e; };
   return {
