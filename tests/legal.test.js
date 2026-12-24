@@ -78,6 +78,18 @@ const root = path.join(__dirname, "..");
         if (await p.evaluate(() => fetch("api/account").then((r) => r.json()).then((d) => !d.user)).catch(() => true)) bad("one tap deleted the account");
         await ctx.close();
       }
+      // a member whose renewal failed counts as free, and must still find the button that opens Stripe's page
+      {
+        const [k, v] = await make("hold@example.test"), ctx = await browser.newContext(), db = require("../lib/db");
+        await db.query("update users set sub_id = 'sub_hold', stripe_customer = 'cus_hold' where email = 'hold@example.test'");
+        await ctx.addCookies([{ name: "hymeta_in", value: "1", domain: host, path: "/" }, { name: k, value: v, domain: host, path: "/" }]);
+        const p = await ctx.newPage(); await p.goto(server.url + "#you"); await p.waitForSelector('[data-action="delacct"]', { state: "attached", timeout: 15000 }).catch(() => {});
+        await p.evaluate(() => { const d = document.querySelector("#f-mem"); if (d) d.open = true; });
+        const words = await p.innerText("#f-mem").catch(() => "");
+        if (!(await p.locator('#f-mem [data-action="portal"]:visible').count()) || !/Manage membership/.test(words) || !/last payment did not go through/.test(words)) bad("a member whose renewal failed cannot reach Manage membership");
+        if (await p.locator('#f-mem [data-action="join"]:visible').count()) bad("a member whose renewal failed is invited to buy a second membership");
+        await ctx.close();
+      }
       server.close();
     }
     await browser.close();

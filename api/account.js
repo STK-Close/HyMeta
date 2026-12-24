@@ -7,7 +7,7 @@ const billing = require("../lib/billing");
 const mail = require("../lib/mail"), news = require("../lib/news");
 const openPoll = () => require("../lib/catalog").poll;
 
-const publicUser = (u) => ({ name: u.name, email: u.email, tier: u.tier, news: !!u.news });
+const publicUser = (u) => ({ name: u.name, email: u.email, tier: u.tier, news: !!u.news, hold: u.tier !== "member" && !!u.sub_id });
 
 module.exports = async (req, res) => {
   if (!guard(req, res)) return;

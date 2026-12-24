@@ -165,6 +165,30 @@ async function secondRound({ S, bad, signUp, member, client, rowFor, tier, db, b
   const bea = await signUp("bea@example.test", "Bea Player"), both = await Promise.all([buy(bea), buy(bea)]), beaId = (await rowFor("bea@example.test")).stripe_customer;
   const left = Object.values(st.sessions).filter((x) => x.customer === beaId && x.status === "open");
   if (left.length !== 1 || !both.some((r) => r.data.url === left[0].url)) bad("C: two checkouts started together left " + left.length + " pages open");
+
+  // D. a renewal that failed: no second membership, a plain message, and the app is told to show the manage page
+  for (const status of ["past_due", "unpaid", "paused"]) {
+    const email = status + "@example.test", m = await member(email, "Late Player"), id = (await rowFor(email)).stripe_customer, sub = active(id)[0], pages = Object.keys(st.sessions).length;
+    sub.status = status; // the webhook has not arrived yet
+    if ((await m("api/billing", { op: "sync" })).data.tier !== "free") bad("D: " + status + " gives member access, which it did not before");
+    const r = await buy(m);
+    if (r.status === 200 || Object.keys(st.sessions).length !== pages) bad("D: a member whose membership is " + status + " could start a second one");
+    else if (!/last payment did not go through.*update your card under You, Membership, Manage membership/.test(r.data.message || "")) bad("D: " + status + ": the member is not told what to do: " + JSON.stringify(r));
+    if ((await m("api/account")).data.user.hold !== true) bad("D: " + status + ": the app is not told to show Manage membership");
+    if (!/^https:\/\/billing\.stripe\.test\//.test((await m("api/billing", { op: "portal" })).data.url || "")) bad("D: " + status + ": the manage page does not open");
+    if ((await m("api/pack?id=dungeon-gremlin")).status !== 403) bad("D: " + status + " opens members-only playpacks");
+    // the card is fixed: a member again. Then it ends: free, and free to start over.
+    const tell = async (s) => { sub.status = s; const e = { id: "evt_hold" + ++st.n, object: "event", type: "customer.subscription.updated", data: { object: { id: sub.id } } }; st.events[e.id] = e; await hook(e); return (await m("api/account")).data.user; };
+    let u = await tell("active"); if (u.tier !== "member" || u.hold) bad("D: paying after " + status + " did not switch membership back on");
+    u = await tell(status); if (u.tier !== "free" || u.hold !== true) bad("D: Stripe's message about " + status + " did not put the membership on hold");
+    u = await tell("canceled"); if (u.tier !== "free" || u.hold || (await buy(m)).status !== 200) bad("D: after a " + status + " membership ended, the member cannot start over");
+  }
+  // a first payment that failed locks nobody out
+  for (const status of ["incomplete", "incomplete_expired"]) {
+    const m = await signUp(status.replace("_", "") + "@example.test", "First Try"), page = sessionOf(await buy(m)); S.pay(page.id); active(page.customer)[0].status = status;
+    if ((await buy(m)).status !== 200) bad("D: a first payment that is " + status + " locks the member out of trying again");
+    if ((await m("api/account")).data.user.hold) bad("D: a first payment that is " + status + " shows as a membership on hold");
+  }
 }
 (async () => {
   const problems = [], bad = (m) => problems.push(m);

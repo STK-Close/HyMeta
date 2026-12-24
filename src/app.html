@@ -1292,6 +1292,8 @@ function vYou(){
     fold("f-mem", "Membership", S.billing && S.tier === "member"
       ? '<p id="mem-on"><strong>You are a member.</strong> Every playpack is open. Thank you for keeping the lanterns lit.</p>' +
         (S.user && S.user.owner ? '<p class="small muted">As the owner you are a member without paying.</p>' : '<div class="row"><button type="button" class="btn btn-ghost" data-action="portal">Manage or cancel membership</button></div><p class="small muted">Opens a secure Stripe page where you can change your card or cancel. Cancelling keeps your membership until the end of the time you paid for.</p>')
+      : S.billing && S.user && S.user.hold
+      ? '<p>Your last payment did not go through, so your membership is on hold. Update your card to switch it back on.</p><div class="row"><button type="button" class="btn btn-primary" data-action="portal">Manage membership</button></div><p class="small muted">Opens a secure Stripe page where you can change your card.</p>'
       : "<p>Membership is $3.99 a month or $24.99 a year." + (S.billing ? "" : " You are looking at the " + (S.tier === "member" ? "member" : "free") + " view.") + "</p>" +
       '<div class="row"><button type="button" class="btn ' + (S.billing ? "btn-primary" : "btn-ghost") + '" data-action="join">See what members get</button></div>', false, "", true) +
     fold("f-legal", "Help and legal", '<div style="display:flex;flex-direction:column;align-items:flex-start">' +
@@ -1818,7 +1820,7 @@ document.addEventListener("submit", function(e){
     if (parseInt(inp.value, 10) !== gateAnswer){ err.textContent = "That is not it. Ask a grown-up to try."; err.hidden = false; inp.focus(); return; }
     if (S.billing){
       var gbtn = f.querySelector('button[type="submit"]'); gbtn.disabled = true; err.hidden = true;
-      startCheckout().catch(function(e){ gbtn.disabled = false; err.textContent = e.message; err.hidden = false; });
+      startCheckout().catch(function(e){ gbtn.disabled = false; err.textContent = e.message; err.hidden = false; loadAccount(false); }); // the refusal may be news about the membership
       return;
     }
     S.tier = "member"; store.set("tier", "member"); closeSheet(); render(false); toast("Now showing the member view");
