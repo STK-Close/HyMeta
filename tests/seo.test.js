@@ -65,6 +65,13 @@ const { start } = require("../scripts/dev-server");
     const r = await get(p);
     if (!/noindex/.test(r.robots) || /index, follow/.test(r.robots) || /doc-title|User-agent/.test(r.body)) bad("open: /" + p + " asked for directly is not noindex, or shows a page it should not (header '" + r.robots + "')");
   }
+  // fail safe: if the host ever hands over the rewritten path instead of the visitor's, / still opens the front door, unlisted
+  { const r = await get("api/app"); if (r.status !== 200 || !/id="come-in"/.test(r.body) || !/noindex/.test(metaRobots(r.body))) bad("open: without the visitor's path, the front door does not load unlisted"); }
+  // a visitor's own headers never pick a page either
+  for (const [k, v] of [["x-hymeta-route", "doc-terms"], ["x-matched-path", "/terms.html"], ["x-forwarded-uri", "/terms.html"]]) {
+    const r = await fetch(server.url + "api/app", { headers: { [k]: v } }), body = await r.text();
+    if (/doc-title/.test(body) || /index, follow/.test(r.headers.get("x-robots-tag") || "")) bad("open: the header " + k + " picks a page or makes /api/app listed");
+  }
   const dup = await get("p/gone-fishing?doc=terms");
   if (dup.status !== 200 || /doc-title/.test(dup.body) || !/id="pack-name"/.test(dup.body)) bad("open: /p/gone-fishing?doc=terms is not the playpack page");
   // canonical tags: on every listed page, pointing at its own address; never on a page that is not listed
@@ -92,8 +99,36 @@ const { start } = require("../scripts/dev-server");
   const matches = (p) => !!rule && new RegExp("^" + rule.source + "$").test(p);
   for (const p of PUBLIC.concat(["robots.txt", "sitemap.xml"])) if (matches("/" + p)) bad("the host stamps noindex on /" + p + " no matter what (vercel.json)");
   for (const p of ["/api/mail", "/api/health", "/icon.svg", "/images/hex-face.jpg"]) if (!matches(p)) bad("the host no longer stamps noindex on " + p + " (vercel.json)");
-  for (const [src, val] of [["/", "home"], ["/p/:id", "pack"], ["/robots.txt", "robots"], ["/sitemap.xml", "sitemap"], ["/terms.html", "doc-terms"], ["/help.html", "doc-help"]])
-    if (!host.rewrites.some((r) => r.source === src && /^\/api\/app(\?|$)/.test(r.destination) && (r.transforms || []).some((t) => t.type === "request.headers" && t.op === "set" && t.target.key === "x-hymeta-route" && t.args === val))) bad("the host does not send " + src + " to the app marked as '" + val + "' (vercel.json)");
+  for (const src of ["/", "/p/:id", "/robots.txt", "/sitemap.xml", "/terms.html", "/privacy.html", "/rules.html", "/help.html", "/credits.html"])
+    if (!host.rewrites.some((r) => r.source === src && /^\/api\/app(\?p=:id)?$/.test(r.destination))) bad("the host does not send " + src + " to the app (vercel.json)");
+  // vercel.json must pass the host's own published rules (https://openapi.vercel.sh/vercel.json, read 2026-12-24),
+  // or the host refuses to build. These are its rules for rewrites and headers, copied here: no network needed.
+  const RULES = {
+    rewrite: { keys: ["source", "destination", "transforms", "has", "missing", "statusCode", "env", "respectOriginCacheControl"], required: ["source", "destination"] },
+    transform: { keys: ["type", "op", "args", "env", "fallback"], required: ["type", "op", "args"], type: ["request.path"], op: ["set"], args: /^\/(?!\/)(?![\s\S]*[?#\s\x00-\x1F\x7F])[\s\S]*$/ },
+    header: { keys: ["source", "headers", "has", "missing"], required: ["source", "headers"] },
+  };
+  const shape = (o, rule, what) => {
+    for (const k of Object.keys(o)) if (!rule.keys.includes(k)) bad(what + " has '" + k + "', which the host does not allow (vercel.json)");
+    for (const k of rule.required) if (!(k in o)) bad(what + " is missing '" + k + "' (vercel.json)");
+  };
+  if (!Array.isArray(host.rewrites) || host.rewrites.length > 2048) bad("vercel.json rewrites is not a list the host accepts");
+  host.rewrites.forEach((r, i) => {
+    const what = "rewrite " + (r.source || i);
+    shape(r, RULES.rewrite, what);
+    if (typeof r.source !== "string" || r.source.length > 4096) bad(what + ": source must be a short text");
+    if (typeof r.destination !== "string" || r.destination.length > 4096) bad(what + ": destination must be a short text");
+    if ("transforms" in r) {
+      if (!Array.isArray(r.transforms) || !r.transforms.length) bad(what + ": transforms must be a non-empty list");
+      else r.transforms.forEach((t) => {
+        shape(t, RULES.transform, what + " transform");
+        if (!RULES.transform.type.includes(t.type)) bad(what + ": a rewrite transform can only be of type request.path, not " + t.type + " (vercel.json)");
+        if (!RULES.transform.op.includes(t.op)) bad(what + ": a rewrite transform can only 'set', not " + t.op + " (vercel.json)");
+        if (typeof t.args !== "string" || t.args.length > 2048 || !RULES.transform.args.test(t.args)) bad(what + ": a rewrite transform's args must be a plain path (vercel.json)");
+      });
+    }
+  });
+  (host.headers || []).forEach((h, i) => shape(h, RULES.header, "header rule " + (h.source || i)));
   if (matches("/api/app") === false) bad("the host does not stamp noindex on /api/app asked for directly (vercel.json)");
   // a file in web/ would be served instead of the server's answer
   for (const f of ["robots.txt", "sitemap.xml", "terms.html", "privacy.html", "rules.html", "help.html", "credits.html"]) if (fs.existsSync(path.join(__dirname, "../web", f))) bad("web/" + f + " exists, so the host would serve it instead of following SITE_OPEN");

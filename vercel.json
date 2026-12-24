@@ -6,129 +6,39 @@
   "rewrites": [
     {
       "source": "/",
-      "destination": "/api/app",
-      "transforms": [
-        {
-          "type": "request.headers",
-          "op": "set",
-          "target": {
-            "key": "x-hymeta-route"
-          },
-          "args": "home"
-        }
-      ]
+      "destination": "/api/app"
     },
     {
       "source": "/p/:id",
-      "destination": "/api/app?p=:id",
-      "transforms": [
-        {
-          "type": "request.headers",
-          "op": "set",
-          "target": {
-            "key": "x-hymeta-route"
-          },
-          "args": "pack"
-        }
-      ]
+      "destination": "/api/app?p=:id"
     },
     {
       "source": "/robots.txt",
-      "destination": "/api/app",
-      "transforms": [
-        {
-          "type": "request.headers",
-          "op": "set",
-          "target": {
-            "key": "x-hymeta-route"
-          },
-          "args": "robots"
-        }
-      ]
+      "destination": "/api/app"
     },
     {
       "source": "/sitemap.xml",
-      "destination": "/api/app",
-      "transforms": [
-        {
-          "type": "request.headers",
-          "op": "set",
-          "target": {
-            "key": "x-hymeta-route"
-          },
-          "args": "sitemap"
-        }
-      ]
+      "destination": "/api/app"
     },
     {
       "source": "/terms.html",
-      "destination": "/api/app",
-      "transforms": [
-        {
-          "type": "request.headers",
-          "op": "set",
-          "target": {
-            "key": "x-hymeta-route"
-          },
-          "args": "doc-terms"
-        }
-      ]
+      "destination": "/api/app"
     },
     {
       "source": "/privacy.html",
-      "destination": "/api/app",
-      "transforms": [
-        {
-          "type": "request.headers",
-          "op": "set",
-          "target": {
-            "key": "x-hymeta-route"
-          },
-          "args": "doc-privacy"
-        }
-      ]
+      "destination": "/api/app"
     },
     {
       "source": "/rules.html",
-      "destination": "/api/app",
-      "transforms": [
-        {
-          "type": "request.headers",
-          "op": "set",
-          "target": {
-            "key": "x-hymeta-route"
-          },
-          "args": "doc-rules"
-        }
-      ]
+      "destination": "/api/app"
     },
     {
       "source": "/help.html",
-      "destination": "/api/app",
-      "transforms": [
-        {
-          "type": "request.headers",
-          "op": "set",
-          "target": {
-            "key": "x-hymeta-route"
-          },
-          "args": "doc-help"
-        }
-      ]
+      "destination": "/api/app"
     },
     {
       "source": "/credits.html",
-      "destination": "/api/app",
-      "transforms": [
-        {
-          "type": "request.headers",
-          "op": "set",
-          "target": {
-            "key": "x-hymeta-route"
-          },
-          "args": "doc-credits"
-        }
-      ]
+      "destination": "/api/app"
     }
   ],
   "headers": [

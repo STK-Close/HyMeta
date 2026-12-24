@@ -157,12 +157,14 @@ function start({ port = 0, pretend = false, password, key, accounts, owners, pay
         const m = u.pathname.match(new RegExp("^" + r.source.replace(/[.]/g, "\\.").replace(/:[a-z]+/g, "([^/]+)") + "$"));
         if (m) {
           let i = 1; rewritten = r.destination.replace(/:[a-z]+/g, () => encodeURIComponent(decodeURIComponent(m[i++])));
-          for (const t of r.transforms || []) if (t.type === "request.headers" && t.op === "set") req.headers[t.target.key.toLowerCase()] = t.args; // replaces any the visitor sent
           break;
         }
       }
-      if (rewritten) { const to = new URL(rewritten, "http://localhost"); u.searchParams.forEach((v, k) => { if (!to.searchParams.has(k)) to.searchParams.append(k, v); }); req.url = to.pathname + to.search; } // the host keeps the visitor's own ?query too
-      const name = (new URL(req.url, "http://localhost").pathname.match(/^\/api\/([a-z]+)$/) || [])[1];
+      // Like the host, a rewritten request keeps the address the visitor asked for in req.url, with the
+      // rewrite's own ?query added to the visitor's (the host keeps both).
+      let target = u.pathname;
+      if (rewritten) { const to = new URL(rewritten, "http://localhost"); target = to.pathname; u.searchParams.forEach((v, k) => { if (!to.searchParams.has(k)) to.searchParams.append(k, v); }); req.url = u.pathname + to.search; }
+      const name = (target.match(/^\/api\/([a-z]+)$/) || [])[1];
       // the host answers form posts too (mail apps use one for one-click unsubscribe)
       if (name && fs.existsSync(path.join(root, "api", name + ".js"))) {
         if (req.method === "POST") { let raw = ""; for await (const c of req) raw += c; try { req.body = JSON.parse(raw); } catch (e) { req.body = {}; } }
