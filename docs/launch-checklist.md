@@ -4,18 +4,22 @@ The site is private until `SITE_OPEN` is set to `1` in the host's settings. Sett
 password away: strangers see the front door, tap "Come in", and are in. Tick these off first.
 
 ## Only Jade can do these
-- [ ] Finish Stripe's business questions and replace the test key with the live key (`sk_live_...`) in `STRIPE_SECRET_KEY`.
+- [x] Finish Stripe's business questions and put the live key in `STRIPE_SECRET_KEY`. Done 2026-12-24: a restricted live
+      key is in place, and checkout was tested without a charge.
 - [ ] In Stripe, set the statement descriptor to **LUMINA ART HOUSE** and the shortened descriptor to **LUMINA**. Stripe insists the main one resembles the business name. HyMeta adds its own name to each charge, so statements should read along the lines of "LUMINA* HYMETA". Check a real statement after the first live payment.
-- [ ] A lawyer reads the privacy policy, the terms, the community rules and the 13-and-up rule.
-- [ ] An accountant says where sales tax applies to memberships. Stripe Tax can then be switched on.
-- [ ] A support email address, added to the Help and contact page.
-- [ ] Connect an email service so password reset and the weekly email switch on (see "Email" below).
+- [x] Legal review of the privacy policy, the terms, the community rules and the 13-and-up rule. Closed 2026-12-13 by the
+      owner's decision. This was not a review by a paid lawyer.
+- [x] Sales tax on memberships. Decided 2026-12-24: no tax registrations for now; Stripe Tax alerts are on, so Stripe
+      emails if any state comes close to needing tax.
+- [x] A support email address, added to the Help and contact page (done 2026-12-23: hello@luminaarthouse.com).
+- [x] Connect an email service so password reset and the weekly email switch on (see "Email" below). Done 2026-12-24:
+      Brevo is connected and a password reset email was tested.
 - [ ] Check Perplexity's terms allow commercial use of the eight original pictures. The four newer ones were made with fal, which allows it.
 - [x] Check Hypixel Studios' rules for fan sites (done 2026-12-23, see docs/rights-check-2026-12-23.md). The "Hy" name goes to the trademark lawyer.
 
 ## Waiting on CurseForge
-- [ ] Their written answer on a paid site, on storing mod details, and on not being treated as a competitor.
-      Opening with live recipes is possible without it. Keeping each week's playpacks as an archive is not.
+- [x] Their written answer on a paid site, on storing mod details, and on not being treated as a competitor.
+      CurseForge said yes in writing on 2026-12-13.
 - [ ] Opening to the public means many more requests to CurseForge with one key. Ask them about usage limits.
 
 ## Claude can build these

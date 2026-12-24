@@ -14,6 +14,7 @@ const page = `<!doctype html>
 <title>HyMeta</title>
 <meta name="description" content="Playpacks for Hytale: sets of mods picked to work together, one for every way you like to play.">
 <meta name="robots" content="noindex, nofollow">
+${require("../lib/legal").META}
 <meta name="hymeta-server" content="1">
 <meta name="theme-color" content="#0e1223">
 <meta name="apple-mobile-web-app-title" content="HyMeta">
