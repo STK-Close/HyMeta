@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-23T02:34:52.613Z",
+ "checked": "2026-12-24T20:43:42.173Z",
  "tool": "promo-maker media check",
  "note": "Each file passed only if problems is empty. The poster compares a file's sha256 with this report before posting it. Contact sheets: one frame a second, left to right, top to bottom.",
  "items": [
