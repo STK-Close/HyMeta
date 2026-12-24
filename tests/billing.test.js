@@ -66,6 +66,48 @@ const { start } = require("../scripts/dev-server");
     if ((await tier(bob)) !== "free") bad("membership appeared without a message or a refresh");
     if ((await bob("api/billing", { op: "sync" })).data.tier !== "member") bad("refreshing after paying did not switch membership on");
   }
+  // deleting an account ends a membership: the Stripe customer goes first (Stripe ends its subscriptions at once),
+  // then the account. If Stripe cannot do it, nothing is deleted.
+  {
+    const db = require("../lib/db");
+    const rowFor = async (email) => (await db.query("select id, stripe_customer from users where email = $1", [email]))[0] || null;
+    const deletes = () => S.state.calls.filter((c) => /^DELETE \/customers\//.test(c)).length;
+    const member = async (email, name) => { const c = await signUp(email, name); const pay = await c("api/billing", { op: "checkout", plan: "month" }); await client()("api/billing", S.pay(pay.data.url.split("/").pop())); return c; };
+
+    const dee = await member("dee@example.test", "Dee Player"), deeRow = await rowFor("dee@example.test");
+    if ((await tier(dee)) !== "member") bad("setup: Dee should be a member");
+    let rowWhenStripeAsked = null; S.state.onDelete = async () => { rowWhenStripeAsked = !!(await rowFor("dee@example.test")); };
+    const gone = await dee("api/account", { op: "delete" }); S.state.onDelete = null;
+    const deeCustomer = S.state.customers.find((c) => c.id === deeRow.stripe_customer);
+    if (gone.status !== 200 || rowWhenStripeAsked !== true || !deeCustomer || !deeCustomer.deleted) bad("deleting a member did not remove the Stripe customer before the account (status " + gone.status + ", account still there when Stripe was asked: " + rowWhenStripeAsked + ")");
+    if (Object.values(S.state.subs).some((x) => x.customer === deeRow.stripe_customer && x.status === "active")) bad("a deleted member's membership is still running");
+    if (await rowFor("dee@example.test")) bad("a deleted member's account is still there");
+
+    const eve = await member("eve@example.test", "Eve Player"); S.state.refuseDelete = true;
+    const kept = await eve("api/account", { op: "delete" }); S.state.refuseDelete = false;
+    if (kept.status === 200 || !/Nothing was deleted/.test(kept.data.message || "") || !/hello@luminaarthouse\.com/.test(kept.data.message || "")) bad("when Stripe fails, deleting did not stop with a plain message: " + JSON.stringify(kept));
+    if (!(await rowFor("eve@example.test")) || (await tier(eve)) !== "member") bad("when Stripe fails, the account was deleted anyway");
+    const key = process.env.STRIPE_SECRET_KEY; delete process.env.STRIPE_SECRET_KEY;
+    const nokey = await eve("api/account", { op: "delete" }); process.env.STRIPE_SECRET_KEY = key;
+    if (nokey.status === 200 || !/Nothing was deleted/.test(nokey.data.message || "") || !(await rowFor("eve@example.test"))) bad("with no Stripe key, a member's account was deleted without ending the membership");
+
+    const fay = await signUp("fay@example.test", "Fay Player"), before = deletes();
+    if ((await fay("api/account", { op: "delete" })).status !== 200 || deletes() !== before || (await rowFor("fay@example.test"))) bad("an account with no Stripe customer was not deleted cleanly, or Stripe was asked anyway");
+
+    const gus = await member("gus@example.test", "Gus Player"), gusRow = await rowFor("gus@example.test");
+    S.state.customers.find((c) => c.id === gusRow.stripe_customer).deleted = true; // already gone at Stripe
+    if ((await gus("api/account", { op: "delete" })).status !== 200 || (await rowFor("gus@example.test"))) bad("a customer Stripe no longer has did not count as done");
+
+    // a checkout finished after the account was deleted (open in another tab): the membership is ended at once
+    const hal = await signUp("hal@example.test", "Hal Player"), late = await hal("api/billing", { op: "checkout", plan: "year" });
+    const lateSession = S.state.sessions[late.data.url.split("/").pop()];
+    await db.query("delete from users where email = $1", ["hal@example.test"]); // deleted before Stripe knew about the customer
+    const lateHook = await client()("api/billing", S.pay(lateSession.id));
+    if (lateHook.status !== 200) bad("a late Stripe message for a deleted account caused an error: " + lateHook.status);
+    if (!S.state.customers.find((c) => c.id === lateSession.customer).deleted || Object.values(S.state.subs).some((x) => x.customer === lateSession.customer && x.status === "active")) bad("a membership bought for a deleted account keeps running");
+    // and a late message about Dee, long gone, changes nothing and breaks nothing
+    if ((await client()("api/billing", S.end(deeRow.stripe_customer))).status !== 200) bad("a late Stripe message about a deleted member caused an error");
+  }
   if ((await client()("api/billing", { op: "checkout", plan: "year" })).status !== 401) bad("checkout was open to a visitor who is not signed in to the site");
   server.close();
   console.log(problems.length ? problems.join("\n") : "BILLING OK");

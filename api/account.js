@@ -31,7 +31,8 @@ module.exports = async (req, res) => {
     if (body.op === "logout") { res.setHeader("Set-Cookie", await accounts.signOut(req)); return json(res, 200, { ok: true }); }
     const user = await accounts.currentUser(req);
     if (!user) return json(res, 401, { error: "signedout", message: "Sign in first." });
-    if (body.op === "delete") { res.setHeader("Set-Cookie", await accounts.deleteAccount(user)); return json(res, 200, { ok: true }); }
+    // Stripe first: if the membership cannot be ended, nothing is deleted
+    if (body.op === "delete") { await billing.forget(user); res.setHeader("Set-Cookie", await accounts.deleteAccount(user)); return json(res, 200, { ok: true }); }
     if (body.op === "vote") { await accounts.vote(user, openPoll(), String(body.idea || "")); return json(res, 200, { ok: true, counts: (await accounts.tally(openPoll(), user)).counts }); }
     if (body.op === "news") { await accounts.setNews(user, body.on === true && news.enabled()); return json(res, 200, { ok: true }); }
     if (body.op === "password") {
@@ -46,6 +47,7 @@ module.exports = async (req, res) => {
     return json(res, 400, { error: "unknown" });
   } catch (e) {
     if (e.code === "invalid") return json(res, 400, { error: "invalid", message: e.message });
+    if (e.code === "kept") return json(res, 503, { error: "kept", message: e.message });
     console.error("account error", e && e.message);
     return json(res, 500, { error: "server", message: "Something went wrong on our side. Try again in a moment." });
   }

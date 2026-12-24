@@ -88,7 +88,16 @@ function pretendStripe() {
     if (path === "/prices") { const p = { id: "price_" + ++st.n, lookup_key: body.get("lookup_key"), unit_amount: +body.get("unit_amount"), interval: body.get("recurring[interval]") }; st.prices.push(p); return send(p); }
     if (path === "/webhook_endpoints" && method === "GET") return send({ data: st.webhooks });
     if (path === "/webhook_endpoints") { const w = { id: "we_" + ++st.n, url: body.get("url"), status: "enabled" }; st.webhooks.push(w); return send(w); }
-    if (path === "/customers") { const c = { id: "cus_" + ++st.n, email: body.get("email") }; st.customers.push(c); return send(c); }
+    if (path.startsWith("/customers/") && method === "DELETE") {
+      const id = path.slice(11), c = st.customers.find((x) => x.id === id && !x.deleted);
+      if (st.onDelete) await st.onDelete(id);
+      if (st.refuseDelete) return send({ error: { message: "Stripe is having trouble" } }, 500);
+      if (!c) return send({ error: { code: "resource_missing", message: "No such customer: '" + id + "'" } }, 404);
+      c.deleted = true; Object.values(st.subs).forEach((x) => { if (x.customer === id) x.status = "canceled"; }); // deleting a customer ends its subscriptions at once
+      return send({ id, object: "customer", deleted: true });
+    }
+    if (path.startsWith("/customers/") && method === "GET") { const c = st.customers.find((x) => x.id === path.slice(11)); return c ? send(c.deleted ? { id: c.id, deleted: true } : c) : send({ error: { code: "resource_missing", message: "No such customer" } }, 404); }
+    if (path === "/customers") { const c = { id: "cus_" + ++st.n, email: body.get("email"), metadata: { hymeta_user: body.get("metadata[hymeta_user]") } }; st.customers.push(c); return send(c); }
     if (path === "/checkout/sessions") { const id = "cs_" + ++st.n; st.sessions[id] = { id, url: "https://checkout.stripe.test/pay/" + id, customer: body.get("customer"), client_reference_id: body.get("client_reference_id"), price: body.get("line_items[0][price]"), mode: body.get("mode"), success_url: body.get("success_url") }; return send(st.sessions[id]); }
     if (path === "/billing_portal/configurations") { st.portalReady = true; return send({ id: "bpc_1" }); }
     if (path === "/billing_portal/sessions") return st.portalReady ? send({ url: "https://billing.stripe.test/p/" + body.get("customer") }) : send({ error: { message: "No configuration provided and your default configuration has not been created." } }, 400);

@@ -20,8 +20,8 @@ const root = path.join(__dirname, "..");
     if (/Draft for review/i.test(docs[f][1])) bad("the " + f + " page still says it is a draft");
     if (!docs[f][1].includes("Last updated December 2026.")) bad("the " + f + " page does not say Last updated December 2026.");
   }
-  // the credits page's "In this preview ... placeholders" line is still true of the sample mode, so it is not checked here
-  for (const f of Object.keys(docs)) if ((f === "credits" ? /\bdraft\b|to be added|lorem/i : /\bdraft\b|placeholder|to be added|in this preview|lorem/i).test(docs[f][1])) bad("the " + f + " page has draft or placeholder wording");
+  for (const f of Object.keys(docs)) if (/\bdraft\b|placeholder|to be added|in this preview|lorem|data-mode/i.test(docs[f][1])) bad("the " + f + " page has draft or placeholder wording");
+  if (!/The mods shown, with their authors, download counts and pictures, come from CurseForge and belong to their creators\./.test(docs.credits[1])) bad("the credits page does not say the mods and their details come from CurseForge");
 
   // the "Private test" note in the app shows while the site is private, never once it is open
   {
@@ -39,6 +39,40 @@ const root = path.join(__dirname, "..");
       if (open && hasNote) bad("open: the app still says it is a private test");
       if (!open && !hasNote) bad("private: the app no longer says it is a private test while the site is private");
       await ctx.close(); server.close();
+    }
+    // credits inside the app: the "placeholders" line only with sample data, the CurseForge line only with live data
+    for (const live of [false, true]) {
+      const server = await start({ pretend: true, password: "gate-pass-1", key: live ? "pretend-key" : "", week: 0, open: true, accounts: false });
+      const ctx = await browser.newContext(); await ctx.addCookies([{ name: "hymeta_in", value: "1", domain: new URL(server.url).hostname, path: "/" }]);
+      const p = await ctx.newPage(); await p.goto(server.url + "#you"); await p.waitForTimeout(live ? 2500 : 800);
+      const opened = await p.evaluate(() => { const b = document.querySelector('[data-action="doc"][data-doc="credits"]'); if (!b) return false; b.click(); return true; }).catch(() => false);
+      await p.waitForTimeout(400);
+      const words = opened ? await p.innerText("#sheet") : "";
+      const sample = /In this preview, all mods/.test(words), curse = /The mods shown, with their authors, download counts and pictures, come from CurseForge/.test(words);
+      if (live && (sample || !curse)) bad("live data: the app's credits still call the mods placeholders, or do not say they come from CurseForge");
+      if (!live && (!sample || curse)) bad("sample data: the app's credits do not say the mods are placeholders");
+      await ctx.close(); server.close();
+    }
+    // the delete button warns a member, before the second tap, that the membership ends right away; a free account is not told
+    {
+      const server = await start({ pretend: true, password: "gate-pass-1", key: "pretend-key", week: 0, open: true, accounts: true, payments: true });
+      const host = new URL(server.url).hostname;
+      const make = async (email) => { const r = await fetch(server.url + "api/account", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "signup", email, password: "correct-horse-9", name: "Tester", over13: true }) }); return (r.headers.getSetCookie()[0] || "").split(";")[0].split("="); };
+      for (const [email, isMember] of [["first@example.test", true], ["second@example.test", false]]) { // the first account is the owner, who counts as a member
+        const [k, v] = await make(email), ctx = await browser.newContext();
+        await ctx.addCookies([{ name: "hymeta_in", value: "1", domain: host, path: "/" }, { name: k, value: v, domain: host, path: "/" }]);
+        const p = await ctx.newPage(); await p.goto(server.url + "#you"); await p.waitForSelector('[data-action="delacct"]', { state: "attached", timeout: 15000 }).catch(() => {});
+        await p.evaluate(() => { const d = document.querySelector("#f-acct"); if (d) d.open = true; });
+        const before = await p.locator("#del-note:visible").count();
+        await p.click('[data-action="delacct"]').catch(() => {});
+        const note = (await p.locator("#del-note:visible").count()) ? await p.innerText("#del-note") : "";
+        const armed = await p.getAttribute('[data-action="delacct"]', "data-armed").catch(() => null);
+        if (isMember && (before || !/ends your membership right away/.test(note) || /refund/i.test(note) || armed !== "1")) bad("a member is not told before the second tap that the membership ends right away (or the button deleted on one tap)");
+        if (!isMember && note) bad("a free account is told about a membership it does not have");
+        if (await p.evaluate(() => fetch("api/account").then((r) => r.json()).then((d) => !d.user)).catch(() => true)) bad("one tap deleted the account");
+        await ctx.close();
+      }
+      server.close();
     }
     await browser.close();
   }
