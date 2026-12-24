@@ -55,7 +55,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "4e01c8d3818e3f8a7c9006bc02e79c6245d813fa1545588234c1c87a0bdc0155"
+   "sha256": "ce0e99bf7b97869085a130960d0e1263348b155384b7b5b0efe0f63c412183b2"
   },
   "wide/everyone.jpg": {
    "w": 1600,
@@ -76,7 +76,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "e7c2ad9d5c9ebe801f8c0b581df9d1dbe034656e36d788e66940e62edba73ac8"
+   "sha256": "5327461166bea0cdd32a41250fdf343cfafa1c6a30fe29a853fc0caaf1244fc4"
   },
   "wide/vote.jpg": {
    "w": 1600,
@@ -100,7 +100,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "0909fc78ae66897d0a78f80083516943d82b478f7edf20dc97fe0623d24d00e6"
+   "sha256": "7512be1ddcb5766588b2aea20a1e81941466d3693045b87aca2ef2a47460ea14"
   },
   "wide/monday.jpg": {
    "w": 1600,
@@ -118,7 +118,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "5a15a1f5456e295dbdee50d55016fb656223a8d520744bd3ca0ec17834ab6a1b"
+   "sha256": "81eb4839da3ffc8674079a62410728a6b4d104e25384ea9249eb13f6aab69131"
   },
   "wide/master-builder.jpg": {
    "w": 1600,
@@ -352,7 +352,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "034fdffa17abf2738e85862e877d8501e8cbffa9556adf80c029e1485181c055"
+   "sha256": "3fa85cfa4f537de5a882ed348aecaaeaf956e5899540d45a979e4592d2f10bda"
   },
   "wide/road-trip.jpg": {
    "w": 1600,
@@ -370,7 +370,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "b3560f9d78e7b76e6f5cb2150590934170064d4d5dd9b7268f6703dc72fc48fd"
+   "sha256": "9923effc6c94ab48efd1916fdea531a8a77b1a0154fdff3db708ac135e76f5e1"
   },
   "wide/potion-problem.jpg": {
    "w": 1600,
@@ -388,7 +388,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "2a80617af44f9d472145c5fe44502b4bca1d64f36ca0d8587e02185d412d095c"
+   "sha256": "699d163f9ab49cc31d930e44c5e60a38c6257a1fed0d1a8ec445e7587036a51e"
   },
   "wide/deep-miner.jpg": {
    "w": 1600,
@@ -406,7 +406,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "cdac5ab89118bed7d4dc3f7d2f140343c41c40306397b578450c0882c8e4833d"
+   "sha256": "f0564fd561a57fc5e3fc4c989f1bbc84d24699c1bf1f4ae5f20b0d61c9f28916"
   },
   "wide/middle-of-the-world.jpg": {
    "w": 1600,
@@ -442,7 +442,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "db8fcde0bf5f20b82d254b722ac8705b4a48a02bcd773a6ef456fc237403b894"
+   "sha256": "2f8a9d4531474b78397fa5022c8582b7082e6ab865b23a9f8e90c5d0b53a09c0"
   },
   "wide/plushie-hoarder.jpg": {
    "w": 1600,
@@ -460,7 +460,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "2757f2e9d8ad100b67f293eae32453705cb3724218abe3ca046f48a55f3ab271"
+   "sha256": "9f5e9520c334b8667189618af3b9995f5c52fdbea937711bec223daeae49f1da"
   },
   "wide/garden-party.jpg": {
    "w": 1600,
@@ -478,7 +478,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "ea8b09be20462381e08ad29afd483cf7f26e09fba9f2779ed85f2035778f4114"
+   "sha256": "f3558ff262b56a2b2ec2cb9631306af2556d11dc3a2fd5e638b376bf5da49ca4"
   },
   "wide/dino-rider.jpg": {
    "w": 1600,
@@ -496,7 +496,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "8e9229203cbbf4c11ea8dddf28797eb3385f929c62f68d53554239a68f6e56f4"
+   "sha256": "b1cf3b741568ffe1d7c209b0b7aa4a60cc20051c43fffefbae980af749e6bb10"
   },
   "wide/sharpshooter.jpg": {
    "w": 1600,
@@ -514,7 +514,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "e9d9123f87b6a3cfa20df2b8c90d5aa9b8b09c2832beda88cf150efa774493c0"
+   "sha256": "487fb655b56889e665717a53dfb85c89a6bbae9aa4bc396d1bd084d1d5a34e78"
   },
   "wide/side-quest.jpg": {
    "w": 1600,
@@ -532,7 +532,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "cd0411b1b2dee0df5fdb0417ffe3c8793f610865f7315d7b480818e805c891d0"
+   "sha256": "71d7ed12fb659896f4006c928bcce46fc9cdcc0e7de0712a59d7802509b2c5eb"
   },
   "wide/pack-rat.jpg": {
    "w": 1600,
@@ -550,7 +550,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "ad970583191176a984ddd0105a8dc754a8f5cd778b0a61aa94387dcb7aa06d56"
+   "sha256": "a771cbe04c0678d9ccbdda749095c6c3d2f108e99ab4fe999c87a52bcafde366"
   },
   "square/hello.jpg": {
    "w": 1080,
@@ -568,7 +568,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "a8a2ce9feb242c4482dc48f4b1d218daf454250b2e123f97d6938fa35adb9c84"
+   "sha256": "e7f8e54c5432dfd82b6ae8892121e6c74573d3209a3a9cde2913fbff5ae4e069"
   },
   "square/vote.jpg": {
    "w": 1080,
@@ -588,7 +588,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "9319bab7fb92e4d581b952aa931c3565b39a1262a9a7dc284847d7e2981957dd"
+   "sha256": "f7c53d9f9f171241c75b670b30ec545e10f1b59d2a033cb38f80d57d90613271"
   },
   "square/everyone.jpg": {
    "w": 1080,
@@ -606,7 +606,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "f130e51d12d19653a74cf5cf1cea226e6af12f037c75923a6da8779bd8f1aca9"
+   "sha256": "323ed81442cab366a341f99b6b0262bf1421786d01fa711dcadaa9a61aed265e"
   },
   "square/monday.jpg": {
    "w": 1080,
@@ -642,7 +642,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "48729f79eb9591c9f429f96a4d8a46347839df86f499f878e37e68ff5de37fba"
+   "sha256": "6abc509a79643ebd1e1ad66a42c2d732f549e4d426f91e03796569c6e9ec1bee"
   },
   "square/pick.jpg": {
    "w": 1080,
@@ -822,7 +822,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "8fa42d5ad21689a0c394a7af1e68fa43004c090dc6fbf5575eccd6197d06135b"
+   "sha256": "fc576c572e936bc3d7dabae60a55f31877cb69e9c2e9287ae3334e60e25c7fc3"
   },
   "square/whole-circus.jpg": {
    "w": 1080,
@@ -912,7 +912,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "a1e89027093f27a94e9051fdbf56a6aa6837a5765228d807b3d5095014644420"
+   "sha256": "6c34e7f64e0408a360056368beca79f2e4f337fc4d6c08f492c58bafd8508335"
   },
   "square/potion-problem.jpg": {
    "w": 1080,
@@ -930,7 +930,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "f3d212dd1e459a9fc91cfbe9acd43bc14a05bf1306ca89b40ff72533b107650e"
+   "sha256": "926ade9a040a9d044a574d2f7b2fe63b4ef3105d481c7f09eee5634ff5e2819f"
   },
   "square/deep-miner.jpg": {
    "w": 1080,
@@ -948,7 +948,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "67f1c9d2f7fa159c99641841ddf3b0db3d538f2f7835c8ecfb0b9db86ec379e2"
+   "sha256": "fdf20b225674459e9acc260a6daeb366ea7c41395c1a4643807e4516a3a2297d"
   },
   "square/road-trip.jpg": {
    "w": 1080,
@@ -966,7 +966,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "8a64a315550ee59aa1ad06c8739c3b3ca508717d02e108d0ae3eca3d616a092b"
+   "sha256": "aa2e7dfb466fb80dcb897c39e021e07b820ca68930a125e92a813c7275d59172"
   },
   "square/cat-cafe.jpg": {
    "w": 1080,
@@ -984,7 +984,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "48ad00cbbfbd27e22b3ffd25842702c245e77f511c347c223999acd341efe4b7"
+   "sha256": "65f64ffc4a36c96e24dee12a9636fd3d3ca9f1e10b8a1691618b8e44c2ee1530"
   },
   "square/garden-party.jpg": {
    "w": 1080,
@@ -1002,7 +1002,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "11a25882e3eeeff14fbca87dd193114f680b24b85144b7728432a7ac6ba672e8"
+   "sha256": "4a1085679e54d393053a13eeccd90d15b6dd3030eeb10999dc10322ca381f5bd"
   },
   "square/sharpshooter.jpg": {
    "w": 1080,
@@ -1020,7 +1020,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "fb0b8c39979a9d4e954c4d9ce8ac743db5b6ffc7706568e851758a3544d041df"
+   "sha256": "3040274fa1f67cb91ff414bc9919cbdf43fe0378ec3b1c908341c1477839293e"
   },
   "square/dino-rider.jpg": {
    "w": 1080,
@@ -1038,7 +1038,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "99b64859f3c415ba185b66dd52c562947fd0fb84468221322ba7ddaf9236abf1"
+   "sha256": "363a6598d953baa1b436e9fecece63e4a80645cc381b9cd2ac7381e06d2dbf44"
   },
   "square/side-quest.jpg": {
    "w": 1080,
@@ -1056,7 +1056,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "fde372dfa118bc677680a4ea27bd30b2c365fe395599bfb12ba5a71b10f704ab"
+   "sha256": "31890e830a83419568b607cdc33810d3eb52c5d2b5d88fd1506f5122a6e19789"
   },
   "square/plushie-hoarder.jpg": {
    "w": 1080,
@@ -1074,7 +1074,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "9d806b6b17a5aaf906563458d61486fd5ced76f602253f8962b04cf9950e7ccb"
+   "sha256": "31b909aae21577e523f07f364d6880237d48bac68425ed723f267735ae2ff790"
   },
   "square/pack-rat.jpg": {
    "w": 1080,
@@ -1092,7 +1092,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "6de72ac53a7c3a88ee7d0124affc20266d43f850de48f092c51b83730967870b"
+   "sha256": "1f37fb88ef7676f7fdcf81ccdc716d57f70511ee5709db26eef2ec4e1d28a19f"
   },
   "tall/hello.jpg": {
    "w": 1080,
@@ -1164,7 +1164,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "223772b926d89755a7ab7641eb9ae9666b226b13ab80eea2a799464194ca7201"
+   "sha256": "91ffabafe70393be5619c3c2af595f2bfeb8b03b9c581e94dee71d2c76f94c70"
   },
   "tall/phone.jpg": {
    "w": 1080,
@@ -1182,7 +1182,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "33bd04206c085a8cce18f5c9e951a1a895ae9169e0a914d1676076cb771ac971"
+   "sha256": "a2e8f49a6967e32b9b0fafe7b2c27663bdb3958e2e70b20e75cb9817fab4d16e"
   },
   "tall/vote.jpg": {
    "w": 1080,
@@ -1293,7 +1293,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "24af930bb7c2674f5d1a14468d8a4e729ff17449aeb33038b1dc6d44d8c6f1f0"
+   "sha256": "9a053117d725344857cd9de626706042b9c184f2c3ca0e852c486223afce2fe8"
   },
   "tall/wizard-dropout.jpg": {
    "w": 1080,
@@ -1311,7 +1311,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "7262d5ee79177f032752b13c6bdc627f71f9b272aa106dd88afb5fae72599c7c"
+   "sha256": "ee3913a507837080a4634960cea3ea550662fe74a1e7dd3a3bcab0d39628bf92"
   },
   "tall/beast-friend.jpg": {
    "w": 1080,
@@ -1365,7 +1365,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "3e362391ab3a1f9800418bb0307f84a25d246c676bf425773a4ee668388ee8ae"
+   "sha256": "5317b9430124d896e7628eb7a423c83153c90ec64fa53c5aa03ee2c77afa2971"
   },
   "tall/gone-fishing.jpg": {
    "w": 1080,
@@ -1437,7 +1437,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "b03d899c339da5f70e5f080af7cb099831aefd426d7ce9ee68defdb90c46b69b"
+   "sha256": "added9df850eb1692c775e9984ee50ccb837497d86faba3ccbad712a75ab734d"
   },
   "tall/road-trip.jpg": {
    "w": 1080,
@@ -1455,7 +1455,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "383d9d4ff77ae445f9048d97bea02704d5648eaf05154003bcd4abbb08a9ae74"
+   "sha256": "2d276cdb24f5ee58a86edda45e4d04e700f78bd0b8ce75503c6d06fde777c6d6"
   },
   "tall/deep-miner.jpg": {
    "w": 1080,
@@ -1473,7 +1473,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "f293042da4f1d9c532ed6c4c546a2e90b2084c54a100996422d0a07536b72245"
+   "sha256": "d9f8ae05c8bf442f9cff01f44a3316433ce085571d936fe104dc8218829f6655"
   },
   "tall/cat-cafe.jpg": {
    "w": 1080,
@@ -1491,7 +1491,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "fed034df95a37832d6821ddd2dc709ca0616c21f03cabb7a1b3f19a020e87214"
+   "sha256": "81365f263b2c52a2c93a48d5559eb02b41813cf8eff64e384e40c3a9c6c895d0"
   },
   "tall/middle-of-the-world.jpg": {
    "w": 1080,
@@ -1527,7 +1527,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "7012fcf19c2e1fc37417de43d5493bed8fa869fc6225605d1c2cc8180c74986d"
+   "sha256": "35206612780df7b2f90a23e6aa95d65c200ea9100d3943ab5e055662556f22a9"
   },
   "tall/plushie-hoarder.jpg": {
    "w": 1080,
@@ -1545,7 +1545,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "1dac39c05bb1b723d79eb0ed8a76ddf4d4fbebe83be4cf5506ca005c4d733847"
+   "sha256": "6ade46617dfbbb8e097c3395ab94b3db29bb51049b4448e15da283262365d297"
   },
   "tall/pack-rat.jpg": {
    "w": 1080,
@@ -1563,7 +1563,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "22776abb9ff967fcec1cf7227f03d42ca6c1a8664e0cca5da587b88a302819d9"
+   "sha256": "72a2898a8eab1182413531cfa00f8febff6db1ecde2ee438d72e07c95888c6b8"
   },
   "tall/sharpshooter.jpg": {
    "w": 1080,
@@ -1581,7 +1581,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "d1ccb503436696357d0be0d67ea305751298f263307aa0a3724e3d7976c999a5"
+   "sha256": "231556ebdaadfce1ea0a0364d545510bfe2f72a6af0541f20501907b38c7bb87"
   },
   "tall/dino-rider.jpg": {
    "w": 1080,
@@ -1599,7 +1599,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "b540355fb2ec9c3555e614a425f7c8a4f7bd4e05d6b94824e4f9fe5093d7bf28"
+   "sha256": "caa252edbd8f983de50586a1e8a2401cc93c89fc231f98606138dbbcbb50644e"
   },
   "tall/garden-party.jpg": {
    "w": 1080,
@@ -1617,7 +1617,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "cc5ca52c5fcb6932a176255cea809c821b4c8c1ae5f2ba566d3478492377398a"
+   "sha256": "696adbca313bb6114cc80bb060450b4c0d74768537497d92ace670aad1a9ba51"
   },
   "tall/side-quest.jpg": {
    "w": 1080,
@@ -1635,7 +1635,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "78f1508b318dde7a6921cd9e57a7d5fc005756e18beebb058acdaec085ece4fe"
+   "sha256": "1b6a8d1c3eefd120fc61d853a53da9020798b78308ba10509e77a7cbf1c41b1c"
   },
   "wide/sunken-treasure.jpg": {
    "w": 1600,
@@ -1653,7 +1653,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "f5cf1941be202cdfe18d49323b1a66493a0713acb24b792bb9cbf7e69baec126"
+   "sha256": "3514657b65c4e78170d0c1a1657299ab360cabac1915bbb28bf36cb36d248e85"
   },
   "square/sunken-treasure.jpg": {
    "w": 1080,
@@ -1689,7 +1689,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "a612005b399528021a7dd9a72da24668433c2395551c71d47fb5e6b5ebc7f0e5"
+   "sha256": "2a10de3264d82873a4c688ad337758e454ccad5250eb891809e8dff6f6705620"
   },
   "wide/up-in-the-clouds.jpg": {
    "w": 1600,
@@ -1743,7 +1743,7 @@
     "An unofficial fan site"
    ],
    "problems": 0,
-   "sha256": "6b4fada6897a19c6485f1f2904d99a4732d18089153da4bcfed35c4fe61f3a1b"
+   "sha256": "46ea5292e2bd514be3ee3f1e7de95f9706673705679fbf899b1efa0fa2797ad6"
   },
   "wide/shopkeeper.jpg": {
    "w": 1600,
@@ -1798,6 +1798,60 @@
    ],
    "problems": 0,
    "sha256": "53f73406276500670a230b0628b4adc275a68c4e77a6e1c6e89b43668bebb5bd"
+  },
+  "wide/snowed-in.jpg": {
+   "w": 1600,
+   "h": 900,
+   "texts": [
+    "HyMeta",
+    "A playpack for Hytale",
+    "Snowed in",
+    "Snow on everything, presents from the sky and a snowman who waves back. Wrap up warm.",
+    "Hex says",
+    "A present fell from the sky. You opened it. It was socks. The snowman got a better present than you.",
+    "Picked by Hex",
+    "hymeta.vercel.app",
+    "·",
+    "An unofficial fan site"
+   ],
+   "problems": 0,
+   "sha256": "47e2634a3c99b6981bc67459007fc7770a2efae0cfa313b1c05bcd5c41ad6e0f"
+  },
+  "square/snowed-in.jpg": {
+   "w": 1080,
+   "h": 1080,
+   "texts": [
+    "HyMeta",
+    "A playpack for Hytale",
+    "Snowed in",
+    "Snow on everything, presents from the sky and a snowman who waves back. Wrap up warm.",
+    "Hex says",
+    "A present fell from the sky. You opened it. It was socks. The snowman got a better present than you.",
+    "Picked by Hex",
+    "hymeta.vercel.app",
+    "·",
+    "An unofficial fan site"
+   ],
+   "problems": 0,
+   "sha256": "5aefeacd6380927fd1496c76daf354bb0a93aad5c9cbd18774361c713a99d44a"
+  },
+  "tall/snowed-in.jpg": {
+   "w": 1080,
+   "h": 1350,
+   "texts": [
+    "HyMeta",
+    "A playpack for Hytale",
+    "Snowed in",
+    "Snow on everything, presents from the sky and a snowman who waves back. Wrap up warm.",
+    "Hex says",
+    "A present fell from the sky. You opened it. It was socks. The snowman got a better present than you.",
+    "Picked by Hex",
+    "hymeta.vercel.app",
+    "·",
+    "An unofficial fan site"
+   ],
+   "problems": 0,
+   "sha256": "309ff8492e3b62461e2fc74b2866fd0ab8a63917cf5811bf5b9b3dad212fc94b"
   }
  }
 }

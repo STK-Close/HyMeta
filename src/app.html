@@ -452,7 +452,7 @@ function rng(seed){
   return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 }
 var ART = { combat:"pack-combat", building:"pack-building", survival:"pack-survival", creatures:"pack-creatures", magic:"pack-magic", exploration:"pack-exploration", everything:"pack-everything", hero:"hymeta-hero", crawlies:"pack-crawlies", factory:"pack-factory", hermit:"pack-hermit", farm:"pack-farm",
-  fishing:"pack-fishing", knights:"pack-knights", catcafe:"pack-catcafe", miner:"pack-miner", potions:"pack-potions", roadtrip:"pack-roadtrip", plushies:"pack-plushies", archer:"pack-archer", garden:"pack-garden", quests:"pack-quests", dinos:"pack-dinos", packrat:"pack-packrat", scenic:"pack-scenic", middle:"pack-middle", sunken:"pack-sunken", clouds:"pack-clouds", shop:"pack-shop" };
+  fishing:"pack-fishing", knights:"pack-knights", catcafe:"pack-catcafe", miner:"pack-miner", potions:"pack-potions", roadtrip:"pack-roadtrip", plushies:"pack-plushies", archer:"pack-archer", garden:"pack-garden", quests:"pack-quests", dinos:"pack-dinos", packrat:"pack-packrat", scenic:"pack-scenic", middle:"pack-middle", sunken:"pack-sunken", clouds:"pack-clouds", shop:"pack-shop", winter:"pack-winter" };
 function art(key, big){ return '<img class="art" src="images/' + (big ? "" : "thumb-") + (ART[key] || ART.hero) + '.jpg" alt="" decoding="async"' + (big ? "" : ' loading="lazy"') + ">"; }
 
 /* ---------- sample data (placeholders until CurseForge is connected) ---------- */
@@ -614,6 +614,13 @@ var WEEKLY = [
             cheeky:"You sold your last apple. Twelve people now want an apple. Nobody wants the forty spoons.",
             unhinged:"OPEN FOR BUSINESS. I am the till now. Give me coins. GIVE ME COINS. That is not a coin. That is a pebble." },
     hint:"Ring the bell. Someone is waiting.", core:["atlas","sort","camp","far"], spice:["trail"] },
+  { id:"snowed-in", family:"building", art:"winter", name:"Snowed in", kind:"Standard", dare:1, icon:"star", sky:NIGHT, moon:"#ffe2a0", hills:HILLS,
+    blurb:"Snow on everything, presents from the sky and a snowman who waves back. Wrap up warm.",
+    warning:"The snowman is very friendly. Do not take his carrot.",
+    pitch:{ gentle:"Fresh snow, a warm window and a little present landing in the garden. Stay in. Make cocoa.",
+            cheeky:"A present fell from the sky. You opened it. It was socks. The snowman got a better present than you.",
+            unhinged:"SNOW. On the roof. On the trees. On ME. The snowman WAVED at me. I waved back. We are best friends now." },
+    hint:"Wrap up warm. It is coming down.", core:["atlas","sort","camp","far"], spice:["trail"] },
   { id:"knights-and-dragons", family:"combat", art:"knights", name:"Knights and dragons", kind:"Standard", dare:2, icon:"crown", sky:NIGHT, moon:"#ffe2a0", hills:HILLS,
     blurb:"Shiny armor, a proper castle and something large asleep on the roof.",
     warning:"The dragon is friendly until someone touches its gold. Do not touch its gold.",
@@ -695,7 +702,7 @@ var WEEKLY = [
 // The vote: three ideas for a playpack that has not been built yet. Each Thursday the weekly run
 // builds the one with the most votes for the following Monday, and puts three new ideas here.
 // (One line, rewritten by scripts/add-weekly.js.)
-var POLL = {"id":"w6","week":6,"ideas":[{"id":"mushroom-village","name":"Mushroom village","line":"Tiny mushroom folk, a festival with music, and soup that is mostly mushrooms."},{"id":"snowed-in","name":"Snowed in","line":"Snow on everything, presents from the sky and a snowman who waves back."},{"id":"tower-climber","name":"Tower climber","line":"One tower, far too many floors and nobody knows what is at the top."}]};
+var POLL = {"id":"w7","week":7,"ideas":[{"id":"stargazer","name":"Stargazer","line":"A telescope, a clear night and shooting stars that land a bit too close."},{"id":"fireworks-night","name":"Fireworks night","line":"Rockets, sparkles and music for a brand new year. Stand well back."},{"id":"too-many-cooks","name":"Too many cooks","line":"Ovens, pies and a kitchen that is mostly flour."}]};
 // ---- the weekly switch ----
 // Week 0 began Monday 16 November 2026 at 09:00 UTC. Each week one playpack is free: a brand-new one
 // while the weekly list lasts, then every playpack takes a turn. The server works out the same thing
