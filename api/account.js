@@ -4,6 +4,7 @@ const { guard, json } = require("../lib/gate");
 const db = require("../lib/db");
 const accounts = require("../lib/accounts");
 const billing = require("../lib/billing");
+const { selling } = require("../lib/plan");
 const mail = require("../lib/mail"), news = require("../lib/news");
 const openPoll = () => require("../lib/catalog").poll;
 
@@ -11,12 +12,12 @@ const publicUser = (u) => ({ name: u.name, email: u.email, tier: u.tier, news: !
 
 module.exports = async (req, res) => {
   if (!guard(req, res)) return;
-  if (!db.enabled()) return json(res, 200, { enabled: false, user: null });
+  if (!db.enabled()) return json(res, 200, { enabled: false, user: null, selling: selling() });
   try {
     if (req.method === "GET") {
       const user = await accounts.currentUser(req);
       const paid = billing.enabled(); // once payments are on, membership is real and comes from the account
-      const flags = { enabled: true, poll: await accounts.tally(openPoll(), user), billing: paid, mail: mail.enabled() && !!mail.siteUrl(req), news: news.enabled() && !!mail.siteUrl(req) };
+      const flags = { enabled: true, poll: await accounts.tally(openPoll(), user), billing: paid, selling: selling(), mail: mail.enabled() && !!mail.siteUrl(req), news: news.enabled() && !!mail.siteUrl(req) };
       return json(res, 200, user ? { ...flags, user: { ...publicUser(user), tier: (await accounts.isMember(user)) ? "member" : "free", owner: await accounts.isOwner(user) }, ...(await accounts.lists(user)) } : { ...flags, user: null });
     }
     if (req.method !== "POST" || !/application\/json/i.test(String(req.headers["content-type"] || ""))) return json(res, 405, { error: "method" });
@@ -49,6 +50,8 @@ module.exports = async (req, res) => {
         if (e.field) { if (e.field === "current") await new Promise((r) => setTimeout(r, 500)); return json(res, 400, { error: "invalid", field: e.field, message: e.message }); } throw e; }
       return json(res, 200, { ok: true });
     }
+    // saving is paused while nothing is sold; removing something always works, and so does the waiting list (playpack names only)
+    if (body.op === "keep" && !selling() && body.on !== false && body.list !== "upnext") return json(res, 403, { error: "paused", message: "Saving is coming soon." });
     if (body.op === "keep") { await accounts.keep(user, body); return json(res, 200, { ok: true }); }
     return json(res, 400, { error: "unknown" });
   } catch (e) {

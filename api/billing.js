@@ -8,7 +8,7 @@ const billing = require("../lib/billing");
 module.exports = async (req, res) => {
   const body = req.body && typeof req.body === "object" ? req.body : {};
   try {
-    if (!billing.enabled() || !db.enabled()) return json(res, 200, { enabled: false });
+    if (!billing.connected() || !db.enabled()) return json(res, 200, { enabled: false });
     // Stripe cannot sign in to the site, so its messages are let through and checked against Stripe itself
     if (req.method === "POST" && body.object === "event") { await billing.handleEvent(body, req); return json(res, 200, { received: true }); }
     if (!authed(req)) return json(res, 401, { error: "locked" });

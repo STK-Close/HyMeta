@@ -24,6 +24,13 @@ password away: strangers see the front door, tap "Come in", and are in. Tick the
 - [ ] Check Perplexity's terms allow commercial use of the eight original pictures. The four newer ones were made with fal, which allows it.
 - [x] Check Hypixel Studios' rules for fan sites (done 2026-12-23, see docs/rights-check-2026-12-23.md). The "Hy" name goes to the trademark lawyer.
 
+## Opening free (decided 2026-12-30)
+- HyMeta opens on January 13 as a free site. One playpack a week is open, the others can be read about, and saving and
+  building say "Coming soon". Nothing can be bought.
+- One switch controls it: `MEMBERSHIP_OPEN` in the host's settings (`lib/plan.js`). It is off unless it is set to 1. Leave it
+  unset until CurseForge agrees in writing. `tests/free-launch.test.js` proves a Stripe key alone sells nothing.
+- The membership settings above matter only once that switch is on.
+
 ## Waiting on CurseForge
 - [ ] Their written answer on a paid site, on storing mod details, and on not being treated as a competitor.
       So far the yes was spoken only (noted 2026-12-13). Written confirmation was asked for on 2026-12-24.

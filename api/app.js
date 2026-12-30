@@ -24,7 +24,7 @@ module.exports = (req, res) => {
     res.setHeader("Content-Type", page ? "text/html; charset=utf-8" : "text/plain; charset=utf-8");
     res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
     res.setHeader("X-Robots-Tag", page && open ? seo.INDEX : seo.NOINDEX);
-    return res.end(page ? require("../lib/shell").shell(page[0], page[1], "", open ? seo.canonical(req, "/" + doc + ".html") : "", open) : "Not found");
+    return res.end(page ? require("../lib/shell").shell(page[0], require("../lib/plan").words(page[1]), "", open ? seo.canonical(req, "/" + doc + ".html") : "", open) : "Not found");
   }
   res.statusCode = 200;
   res.setHeader("Content-Type", "text/html; charset=utf-8");

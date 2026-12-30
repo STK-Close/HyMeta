@@ -197,7 +197,8 @@ function pretendMail() {
 
 // `week` pins the week (see lib/weeks.js). Tests use "after" by default: the first week after the weekly
 // list has run out, when The cozy farmer is free. That stays true however many weekly playpacks are added.
-function start({ port = 0, pretend = false, password, key, accounts, owners, payments, open, mail, week = "after", site = "production" } = {}) {
+function start({ port = 0, pretend = false, password, key, accounts, owners, payments, open, mail, week = "after", site = "production", selling = true } = {}) {
+  if (selling) process.env.MEMBERSHIP_OPEN = "1"; else delete process.env.MEMBERSHIP_OPEN; // tests sell memberships unless they say not to
   if (week === null) delete process.env.HYMETA_WEEK; else process.env.HYMETA_WEEK = String(week);
   for (const k of ["BREVO_API_KEY", "RESEND_API_KEY", "MAIL_FROM", "MAIL_ADDRESS", "SITE_URL", "MAIL_DAILY_CAP"]) delete process.env[k];
   if (mail) { process.env.BREVO_API_KEY = "pretend-mail-key"; process.env.MAIL_FROM = "hello@hymeta.test"; process.env.MAIL_ADDRESS = "1 Pretend Street, Testville, FL 00000"; }
@@ -244,4 +245,4 @@ function start({ port = 0, pretend = false, password, key, accounts, owners, pay
   return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ url: "http://localhost:" + server.address().port + "/", close: () => server.close(), calls, stripe, outbox: post.outbox, mail: post.state })));
 }
 module.exports = { start, pretendCurseForge, pretendMail };
-if (require.main === module) start({ port: +process.env.PORT || 3000 }).then((s) => console.log("HyMeta is running at " + s.url));
+if (require.main === module) start({ port: +process.env.PORT || 3000, selling: process.env.MEMBERSHIP_OPEN === "1" }).then((s) => console.log("HyMeta is running at " + s.url));

@@ -655,7 +655,7 @@ function makeAudit(p, bad) {
       else {
         await q.click('#acct [data-action="forgot"]'); await q.waitForSelector("dialog[open] #fg-later");
         const later = await q.evaluate(() => ({ text: document.querySelector("#fg-later").textContent, form: document.querySelectorAll("dialog[open] form, dialog[open] input").length }));
-        if (later.text !== "Password reset by email is being set up. It will be ready before memberships go on sale." || later.form) bad("with no email service, Forgot your password? does not give the plain message without a form: " + JSON.stringify(later));
+        if (later.text !== "Password reset by email is being set up. It will be ready before HyMeta opens." || later.form) bad("with no email service, Forgot your password? does not give the plain message without a form: " + JSON.stringify(later));
         await makeAudit(q, bad)("forgot password, email not set up yet");
         await q.click('dialog[open] [data-action="signin"]'); await q.waitForSelector("#acct");
       }
