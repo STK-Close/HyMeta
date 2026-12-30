@@ -1095,7 +1095,7 @@ function vPack(id){
   var locked = isLocked(p), n = modCount(p), saved = S.saved.indexOf(p.id) > -1, mine = isMine(p);
   var line = locked ? say(S.selling ? "locked" : "resting") : (p.pitch ? p.pitch[S.mood] : say("community"));
   var acts = locked && !S.selling
-    ? '<a class="btn btn-primary btn-big" href="#home" data-fk="tofree">' + ic("star") + "See this week's free playpack</a>"
+    ? '<a class="btn btn-primary btn-big" href="#home" data-fk="tofree">' + ic("star") + "See this week's pick</a>"
     : locked
     ? '<button type="button" class="btn btn-primary btn-big" data-action="join" data-fk="join">' + ic("lock") + "Unlock with membership</button>"
     : '<button type="button" class="btn btn-primary btn-big" data-action="play" data-id="' + p.id + '" data-fk="play">' + ic("play") + "Play this pack</button>" +
@@ -1327,7 +1327,7 @@ function vYou(){
     fold("f-legal", "Help and legal", '<div style="display:flex;flex-direction:column;align-items:flex-start">' +
       [["support","Help and contact"],["privacy","Privacy policy"],["terms","Terms of use"],["rules","Community rules"],["credits","Copyright and credits"]].map(function(d){
         return '<button type="button" class="linkbtn" data-action="doc" data-doc="' + d[0] + '">' + d[1] + "</button>"; }).join("") + "</div>", false, "", true) +
-    (S.user ? "" : fold("f-reset", "Start over", '<p class="muted">Clears your saved items and anything you built in this preview.</p>' +
+    (S.user ? "" : fold("f-reset", "Start over", '<p class="muted">' + (S.selling ? "Clears your saved items and anything you built in this preview." : "Clears everything HyMeta remembers on this device.") + '</p>' +
       '<div><button type="button" class="btn btn-danger" data-action="reset">Clear my preview data</button></div>', false, "", true)) +
     "</div></section></div>";
 }

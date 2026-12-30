@@ -65,7 +65,8 @@ const SOLD = /\$3\.99|\$24\.99|membership|unlock|(?<!other )members (only|get|se
         const small = await page.evaluate(() => [...document.querySelectorAll("#soon .btn, #soon a, [data-fk=tofree]")].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 44).length); if (small) bad(at + "#" + hash + " has a button under 44px");
       };
       await look("home", ["Not this week"]); await look("explore", ["Not this week"]);
-      await look("pack-" + week.free, ["What is inside"]); await look("pack-" + shut, ["Not open this week", "See this week's free playpack"]);
+      await look("pack-" + week.free, ["What is inside"]); await look("pack-" + shut, ["Not open this week", "See this week's pick"]);
+      const snug = await page.evaluate(() => { const b = document.querySelector("[data-fk=tofree]"), r = document.createRange(); r.selectNodeContents(b); const t = r.getBoundingClientRect(), o = b.getBoundingClientRect(); return t.left < o.left + 8 || t.right > o.right - 8; }); if (snug) bad(at + "the words on the free playpack button touch its edges");
       if (await page.locator(".mod").count()) bad(at + "a closed playpack lists its mods");
       await page.click('[data-fk="tofree"]'); await page.waitForSelector("#h-week");
       await look("saved", ["Coming soon"]); await look("build", ["Coming soon"]); await look("you", ["HyMeta is free", "What it costs"]);
