@@ -4,7 +4,7 @@ const { guard, json } = require("../lib/gate");
 const db = require("../lib/db");
 const accounts = require("../lib/accounts");
 const billing = require("../lib/billing");
-const { selling } = require("../lib/plan");
+const { selling } = require("../lib/plan"), { schedule } = require("../lib/weeks");
 const mail = require("../lib/mail"), news = require("../lib/news");
 const openPoll = () => require("../lib/catalog").poll;
 
@@ -18,7 +18,7 @@ module.exports = async (req, res) => {
       const user = await accounts.currentUser(req);
       const paid = billing.enabled(); // once payments are on, membership is real and comes from the account
       const flags = { enabled: true, poll: await accounts.tally(openPoll(), user), billing: paid, selling: selling(), mail: mail.enabled() && !!mail.siteUrl(req), news: news.enabled() && !!mail.siteUrl(req) };
-      return json(res, 200, user ? { ...flags, user: { ...publicUser(user), tier: (await accounts.isMember(user)) ? "member" : "free", owner: await accounts.isOwner(user) }, ...(await accounts.lists(user)) } : { ...flags, user: null });
+      return json(res, 200, user ? { ...flags, user: { ...publicUser(user), tier: (await accounts.opensAll(user)) ? "member" : "free", owner: await accounts.isOwner(user) }, ...(await accounts.lists(user)) } : { ...flags, user: null });
     }
     if (req.method !== "POST" || !/application\/json/i.test(String(req.headers["content-type"] || ""))) return json(res, 405, { error: "method" });
     const body = req.body && typeof req.body === "object" ? req.body : {};
@@ -50,8 +50,8 @@ module.exports = async (req, res) => {
         if (e.field) { if (e.field === "current") await new Promise((r) => setTimeout(r, 500)); return json(res, 400, { error: "invalid", field: e.field, message: e.message }); } throw e; }
       return json(res, 200, { ok: true });
     }
-    // saving is paused while nothing is sold; removing something always works, and so does the waiting list (playpack names only)
-    if (body.op === "keep" && !selling() && body.on !== false && body.list !== "upnext") return json(res, 403, { error: "paused", message: "Saving is coming soon." });
+    // saving is paused while nothing is sold; removing something always works, and so does the waiting list, for our own playpacks only: no mod id is ever stored
+    if (body.op === "keep" && !selling() && body.on !== false && !(body.list === "upnext" && schedule().released.includes(body.id))) return json(res, 403, { error: "paused", message: "Saving is coming soon." });
     if (body.op === "keep") { await accounts.keep(user, body); return json(res, 200, { ok: true }); }
     return json(res, 400, { error: "unknown" });
   } catch (e) {
