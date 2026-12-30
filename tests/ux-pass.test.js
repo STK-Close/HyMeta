@@ -10,6 +10,9 @@
 // - a second press while a request is on its way sends nothing more (Doherty threshold)
 // - the owner declines a waiting playpack in two taps, not one
 // - a wrong password marks the box for screen readers, with nothing visible changed
+// - the front door: no lone words at 320, 390, 768 and 1440 (quiz answers and results included), "Come in" says
+//   "Checking" while the password is checked, the home banner has no lone word at tablet size, and "Any dare level"
+//   fits its box on the smallest phone
 // Run: node tests/ux-pass.test.js
 const { chromium } = require("playwright");
 const { start } = require("../scripts/dev-server");
@@ -145,6 +148,54 @@ const LONE = () => {
       for (const d of ["terms", "privacy", "rules"]) { await p.locator(`#f-legal [data-doc="${d}"]`).evaluate((e) => e.click()); await p.waitForSelector("dialog[open]"); await look(d + " sheet"); await p.keyboard.press("Escape"); }
       await go(p, "home"); await p.locator('.hero [data-action="play"]').evaluate((e) => e.click()); await p.waitForSelector("dialog[open]"); await look("play sheet"); await p.keyboard.press("Escape");
       await go(p, "pack-dungeon-gremlin"); await p.locator('[data-action="join"]').first().evaluate((e) => e.click()); await p.waitForSelector("dialog[open]"); await look("membership sheet"); await p.keyboard.press("Escape");
+    });
+    await ctx.close();
+  }
+
+  // ---------- the front door and the tablet and smallest-phone sizes ----------
+  for (const w of [320, 390, 768, 1440]) {
+    const bad = (m) => problems.push(`front-${w}: ${m}`);
+    const ctx = await ctxFor(w, 900, "light"), p = await page(ctx, bad);
+    await p.goto(server.url); await p.waitForSelector("#pw"); await p.evaluate(() => document.fonts.ready);
+    await step(bad, "lone words on the front door", async () => {
+      const found = new Set(await p.evaluate(LONE));
+      for (let q = 0; q < 3; q++) { (await p.evaluate(LONE)).forEach((x) => found.add(x)); await p.click(".opt >> nth=0"); }
+      for (let a = 0; a < 4; a++) for (let c = 0; c < 4; c++) { await p.click("#again"); await p.click(".opt >> nth=" + a); await p.click(".opt >> nth=" + a); await p.click(".opt >> nth=" + c); (await p.evaluate(LONE)).forEach((x) => found.add(x)); }
+      if (found.size) bad(`a word sits alone on its last line: ${[...found].slice(0, 4).join(", ")}`);
+    });
+    if (w === 390) await step(bad, "Come in while waiting", async () => {
+      await p.route("**/api/login", async (r) => { await new Promise((ok) => setTimeout(ok, 600)); r.continue(); });
+      await p.fill("#pw", "wrong-guess"); await p.click('button[type="submit"]'); await p.waitForTimeout(100);
+      const now = await p.evaluate(() => { const s = document.querySelector('#f button[type="submit"]'); return s.textContent.trim() + " " + s.getAttribute("aria-disabled"); });
+      if (now !== "Checking true") bad(`while the password is checked, Come in shows no busy state ("${now}")`);
+      await p.waitForSelector("#err:not([hidden])"); await p.unroute("**/api/login");
+      if (await p.textContent('#f button[type="submit"]') !== "Come in") bad("Come in stays busy after a wrong password");
+      // a right password, then Back before the app has loaded: Come in must work again, not just read "Come in"
+      let sent = 0;
+      await p.route("**/api/login", (r) => { sent++; r.fulfill({ status: 200, contentType: "application/json", body: "{}" }); });
+      const home = (u) => u.pathname === "/";
+      await p.route(home, (r) => r.request().isNavigationRequest() ? r.fulfill({ status: 204 }) : r.continue()); // a 204 keeps the page put, as if the app never arrived
+      await p.click('button[type="submit"]'); await p.waitForTimeout(300);
+      await p.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }))); // what Back does
+      await p.unroute("**/api/login"); await p.unroute(home);
+      await p.route("**/api/login", (r) => { sent++; r.fulfill({ status: 401, contentType: "application/json", body: "{}" }); });
+      await p.click('button[type="submit"]'); await p.waitForTimeout(300); await p.unroute("**/api/login");
+      if (sent !== 2) bad(`after going Back, Come in reads "${(await p.textContent('#f button[type="submit"]')).trim()}" but pressing it sends nothing`);
+      await p.goto(server.url); await p.waitForSelector("#pw"); // a fresh page, so a stuck button cannot stop sign-in below
+    });
+    await p.fill("#pw", PASSWORD); await p.click('button[type="submit"]'); await p.waitForSelector("#view .page"); await p.evaluate(() => document.fonts.ready);
+    if (w === 768) await step(bad, "the home banner", async () => {
+      await go(p, "home"); // the quiz above may have sent sign-in to a playpack
+      for (const tier of ["free", "member"]) { await p.click("#tier-" + tier); await p.waitForTimeout(150);
+        const found = await p.evaluate(LONE); if (found.length) bad(`${tier} home: a word sits alone on its last line: ${found.slice(0, 3).join(", ")}`); }
+    });
+    if (w === 320) await step(bad, "the Explore filters", async () => {
+      await go(p, "explore");
+      const cut = await p.evaluate(() => [...document.querySelectorAll(".toolbar.filters select")].filter((e) => {
+        const cs = getComputedStyle(e), c = document.createElement("canvas").getContext("2d"); c.font = cs.font;
+        return c.measureText(e.options[e.selectedIndex].text).width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 20 > e.clientWidth;
+      }).map((e) => e.options[e.selectedIndex].text));
+      if (cut.length) bad("Explore filters cut off their words: " + cut.join(", "));
     });
     await ctx.close();
   }
