@@ -1331,7 +1331,7 @@ function vYou(){
       [["support","Help and contact"],["privacy","Privacy policy"],["terms","Terms of use"],["rules","Community rules"],["credits","Copyright and credits"]].map(function(d){
         return '<button type="button" class="linkbtn" data-action="doc" data-doc="' + d[0] + '">' + d[1] + "</button>"; }).join("") + "</div>", false, "", true) +
     (S.user ? "" : fold("f-reset", "Start over", '<p class="muted">' + (S.selling ? "Clears your saved items and anything you built in this preview." : "Clears everything HyMeta remembers on this device.") + '</p>' +
-      '<div><button type="button" class="btn btn-danger" data-action="reset">Clear my preview data</button></div>', false, "", true)) +
+      '<div><button type="button" class="btn btn-danger" data-action="reset">' + (S.selling ? "Clear my preview data" : "Clear this device") + '</button></div>', false, "", true)) +
     "</div></section></div>";
 }
 
@@ -1896,13 +1896,13 @@ applyTheme();
 current = routeName();
 render(false);
 // a hiccup on the first try must not leave the page on its sample playpacks
-function wake(tries){
+function wake(tries){ // quick tries first, then one every 20 seconds until it answers
   api("api/health").then(function(d){
     if (d && d.open) OPEN = true;
     if (d && d.selling && !d.live){ S.selling = true; S.tier = store.get("tier", "free"); }
     if (d && d.week && d.week.released) setWeek(d.week);
     if (d && d.live) goLive(); else render(false);
-  }).catch(function(){ if (tries > 1) setTimeout(function(){ wake(tries - 1); }, 2000); });
+  }).catch(function(){ setTimeout(function(){ wake(tries - 1); }, tries > 1 ? 2000 : 20000); });
 }
 if (SERVED) wake(5);
 })();

@@ -120,6 +120,19 @@ const sold = (t) => (t.match(SOLD) || t.match(SOLD_TOO) || [])[0];
       if (errors.length) bad("health " + name + ": page error: " + errors[0]);
       await page.close(); if (open) delete process.env.SITE_OPEN;
     }
+    { // a long outage: the page keeps asking, so a visitor who leaves it open still gets the real playpacks
+      const page = await browser.newPage(); let down = true, tries = 0;
+      await page.clock.install(); await page.route("**/api/health", (route) => { tries++; return down ? route.fulfill({ status: 500, contentType: "application/json", body: "{}" }) : route.continue(); });
+      await page.goto(server.url); await page.fill("#pw", PASSWORD); await page.press("#pw", "Enter"); await page.waitForSelector("#h-week");
+      for (let i = 0; i < 9; i++) { await page.clock.runFor(21000); await page.waitForTimeout(60); }
+      if (tries < 7) bad("a long outage: the page stopped asking after " + tries + " tries");
+      down = false; await page.clock.runFor(21000); await page.evaluate((x) => { location.hash = x; }, "pack-" + week.free);
+      let real = false; for (let i = 0; i < 40 && !real; i++) { await page.clock.runFor(200); await page.waitForTimeout(50); real = /Pretend/.test(await page.innerText("#view")); }
+      if (!real) bad("a long outage: the page never recovered to the real mods");
+      await page.evaluate(() => { location.hash = "you"; }); await page.clock.runFor(200); await page.evaluate(() => document.querySelectorAll("#view details").forEach((d) => { d.open = true; }));
+      if (/preview/i.test(await page.innerText("#view"))) bad("#you still talks about a preview");
+      await page.close();
+    }
     { // an old "thanks for paying" address says nothing about payments, even for someone signed in
       const page = await browser.newPage(); await page.goto(server.url); await page.fill("#pw", PASSWORD); await page.press("#pw", "Enter"); await page.waitForSelector("#h-week");
       const made = await page.evaluate(() => fetch("api/account", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "signup", name: "Quinn", email: "quinn@example.test", password: "long-enough-1", over13: true }) }).then((r) => r.status));
