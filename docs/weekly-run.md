@@ -102,14 +102,24 @@ updates itself within a minute or two. Then confirm on the live site:
 - `curl -s https://hymeta.vercel.app/api/mail?poll=1` shows the three new ideas with no votes.
 
 Then refresh Jade's private advert kit page, which is how Jade looks at and saves the adverts
-(https://claude.ai/artifact/TXy75CVURP7sjkmjEHS96J, private to Jade). Only if a tool named `Artifact` is in
-your tool list:
+(https://claude.ai/artifact/TXy75CVURP7sjkmjEHS96J, private to Jade). Use whichever of these is in your tool list.
+
+If the artifact tools `get_artifact`, `list_files` and `publish_files` are there (the newer way, December 2026):
+1. `get_artifact` with that link. Go on only if it is yours (`read` is "owner") and note its `slug` and `version`.
+2. `list_files` with that slug, so you know what the page holds now.
+3. `publish_files` with that same `slug`, `base_version` set to that `version`, and `files` made of
+   `index.html` from `promo/kit-page.html` plus every path that `node scripts/make-promo.js --files` prints, each
+   served at that same path and read from the `promo` folder (`as` "out/wide/x.jpg", `path` the full path to
+   `promo/out/wide/x.jpg`). Leave out `title`, `icon` and `mode`. If it answers with a conflict, run steps 1 to 3 again once.
+
+If instead a tool named `Artifact` is there (the older way):
 1. Call it with action `read` and that `url`. Go on only if the result says you can edit it ("writer").
 2. Publish with that same `url`, `file_path` set to `promo/kit-page.html`, `root` set to the `promo` folder, and
    `files` set to exactly what `node scripts/make-promo.js --files` prints. Leave out `icon` and `title`.
-3. Never publish without the `url` (that would make a second page with a different address), never delete
-   the page, and never change who can see it.
-If there is no `Artifact` tool, or it refuses, change nothing and say in the report: "The advert kit link was
+
+Either way: never publish without that page's slug or `url` (that would make a second page with a different
+address), never delete the page, and never change who can see it.
+If neither set of tools is there, or they refuse, change nothing and say in the report: "The advert kit link was
 not refreshed. Ask Claude to refresh the kit link." The site and the adverts in the project are fine either way.
 
 Nothing else changes for players until Monday 09:00 UTC, when the playpack becomes free and the weekly
