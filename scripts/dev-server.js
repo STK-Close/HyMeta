@@ -3,6 +3,7 @@
 // Tests start it with a pretend CurseForge instead, so they never depend on the real service.
 const http = require("http"), fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
+const HOST = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json", ".txt": "text/plain" };
 
 // A pretend CurseForge with an invented catalog. No real mod data lives in this repository.
@@ -74,7 +75,8 @@ function pretendCurseForge() {
 
 // A pretend Stripe, so payments can be checked without a real account or real money.
 function pretendStripe() {
-  const st = { prices: [], customers: [], sessions: {}, subs: {}, events: {}, webhooks: [], portalReady: false, n: 0, calls: [] };
+  const st = { prices: [], customers: [], sessions: {}, subs: {}, events: {}, webhooks: [], portals: [], portalOpened: [], n: 0, calls: [], keys: {}, elsewhere: {} };
+  const gone = (id) => ({ error: { type: "invalid_request_error", code: "resource_missing", param: "customer", message: "No such customer: '" + id + "'" } });
   const inner = global.fetch;
   global.fetch = async (url, init) => {
     const u = new URL(String(url));
@@ -87,20 +89,85 @@ function pretendStripe() {
     if (path === "/prices") { const p = { id: "price_" + ++st.n, lookup_key: body.get("lookup_key"), unit_amount: +body.get("unit_amount"), interval: body.get("recurring[interval]") }; st.prices.push(p); return send(p); }
     if (path === "/webhook_endpoints" && method === "GET") return send({ data: st.webhooks });
     if (path === "/webhook_endpoints") { const w = { id: "we_" + ++st.n, url: body.get("url"), status: "enabled" }; st.webhooks.push(w); return send(w); }
-    if (path === "/customers") { const c = { id: "cus_" + ++st.n, email: body.get("email") }; st.customers.push(c); return send(c); }
-    if (path === "/checkout/sessions") { const id = "cs_" + ++st.n; st.sessions[id] = { id, url: "https://checkout.stripe.test/pay/" + id, customer: body.get("customer"), client_reference_id: body.get("client_reference_id"), price: body.get("line_items[0][price]"), mode: body.get("mode"), success_url: body.get("success_url") }; return send(st.sessions[id]); }
-    if (path === "/billing_portal/configurations") { st.portalReady = true; return send({ id: "bpc_1" }); }
-    if (path === "/billing_portal/sessions") return st.portalReady ? send({ url: "https://billing.stripe.test/p/" + body.get("customer") }) : send({ error: { message: "No configuration provided and your default configuration has not been created." } }, 400);
+    // a customer this key cannot see: elsewhere[id] is what Stripe adds after "No such customer"
+    const named = path.startsWith("/customers/") ? path.slice(11) : path === "/checkout/sessions" ? body.get("customer") || u.searchParams.get("customer") : path === "/subscriptions" ? u.searchParams.get("customer") : "";
+    if (named && st.elsewhere[named]) { const no = gone(named); no.error.message += st.elsewhere[named]; return send(no, method === "POST" ? 400 : 404); }
+    if (path.startsWith("/customers/") && method === "DELETE") {
+      const id = path.slice(11), c = st.customers.find((x) => x.id === id && !x.deleted);
+      if (st.onDelete) await st.onDelete(id);
+      if (st.loseRequest) throw new TypeError("fetch failed"); // Stripe never heard about it
+      if (st.refuseDelete) return send({ error: { message: "Stripe is having trouble" } }, 500);
+      if (!c) return send({ error: { code: "resource_missing", message: "No such customer: '" + id + "'" } }, 404);
+      c.deleted = true; Object.values(st.subs).forEach((x) => { if (x.customer === id) x.status = "canceled"; }); // deleting a customer ends its subscriptions at once
+      if (st.loseReplies > 0) { st.loseReplies--; throw new TypeError("fetch failed"); } // done, but the answer never arrives
+      return send({ id, object: "customer", deleted: true });
+    }
+    if (path.startsWith("/customers") && method === "GET" && (st.refuseRead || (st.refuseReadAfterDelete && st.calls.some((c) => c.startsWith("DELETE"))))) return send({ error: { message: "Stripe is having trouble" } }, 500);
+    if (path === "/customers" && method === "GET") { // newest first, only the exact email, never a deleted one
+      const all = st.customers.filter((x) => !x.deleted && !st.elsewhere[x.id] && (!u.searchParams.has("email") || x.email === u.searchParams.get("email"))).reverse();
+      const from = u.searchParams.has("starting_after") ? all.findIndex((x) => x.id === u.searchParams.get("starting_after")) + 1 : 0, size = +u.searchParams.get("limit") || 10;
+      return send({ object: "list", data: all.slice(from, from + size), has_more: all.length > from + size });
+    }
+    if (path.startsWith("/customers/") && method === "GET") { const c = st.customers.find((x) => x.id === path.slice(11)); return c ? send(c.deleted ? { id: c.id, deleted: true } : c) : send(gone(path.slice(11)), 404); }
+    if (path === "/customers") {
+      // like Stripe: a repeated Idempotency-Key gets the first answer again (a saved 500 too), a second request with the
+      // same key while the first is running gets 409, and the same key with other details is refused
+      const key = init.headers["Idempotency-Key"], had = key && st.keys[key];
+      if (had && had.body !== init.body) return send({ error: { type: "idempotency_error", message: "Keys can only be used with the same parameters" } }, 400);
+      if (had) return had.done ? send(...had.done) : send({ error: { code: "idempotency_key_in_use", message: "Another request is using this key" } }, 409);
+      const slot = { body: init.body }; if (key) st.keys[key] = slot;
+      await new Promise((r) => setTimeout(r, 60));
+      if (st.refuseCreate) { slot.done = [{ error: { message: "Stripe is having trouble" } }, 500]; return send(...slot.done); }
+      const metadata = {}; body.forEach((v, k) => { const m = k.match(/^metadata\[(.+)\]$/); if (m) metadata[m[1]] = v; });
+      const c = { id: "cus_" + ++st.n, email: body.get("email"), livemode: true, metadata }; st.customers.push(c); slot.done = [{ ...c }]; return send(c);
+    }
+    if (path === "/checkout/sessions" && method === "GET") return send({ data: Object.values(st.sessions).filter((s) => s.customer === u.searchParams.get("customer") && (!u.searchParams.has("status") || s.status === u.searchParams.get("status"))).reverse().slice(0, +u.searchParams.get("limit") || 10) });
+    const page = path.match(/^\/checkout\/sessions\/(cs_\w+)(\/expire)?$/), s = page && st.sessions[page[1]];
+    if (s && !page[2]) return send(s);
+    if (s) { if (st.onExpire) await st.onExpire(s.id); if (s.status !== "open") return send({ error: { message: "Only Checkout Sessions with a status in [\"open\"] can be expired." } }, 400); s.status = "expired"; return send(s); }
+    if (path === "/checkout/sessions") { if (!st.customers.some((x) => x.id === body.get("customer") && !x.deleted)) return send(gone(body.get("customer")), 400); const id = "cs_" + ++st.n; await new Promise((r) => setTimeout(r, 20)); st.sessions[id] = { id, status: "open", created: Math.floor(Date.now() / 1000), url: "https://checkout.stripe.test/pay/" + id, customer: body.get("customer"), client_reference_id: body.get("client_reference_id"), price: body.get("line_items[0][price]"), mode: body.get("mode"), success_url: body.get("success_url") }; return send(st.sessions[id]); }
+    // Portal settings. Like Stripe: made through the API they never become the account's default, a session without an id
+    // uses the default, one that is switched off or unknown is refused, and an Idempotency-Key repeats the first answer.
+    if (path.startsWith("/billing_portal/") && st.refusePortal && st.refusePortal(method, path)) return send({ error: { message: "Stripe is having trouble" } }, 500);
+    if (path === "/billing_portal/configurations" && method === "GET") {
+      const all = st.portals.slice().reverse(), from = u.searchParams.has("starting_after") ? all.findIndex((x) => x.id === u.searchParams.get("starting_after")) + 1 : 0, size = +u.searchParams.get("limit") || 10, data = all.slice(from, from + size);
+      await new Promise((r) => setTimeout(r, 20)); return send({ object: "list", data, has_more: all.length > from + size });
+    }
+    if (path.startsWith("/billing_portal/configurations/") && method === "GET") { const c = st.portals.find((x) => x.id === path.slice(31)); return c ? send(c) : send({ error: { code: "resource_missing", message: "No such configuration" } }, 404); }
+    if (path === "/billing_portal/configurations") {
+      const key = init.headers["Idempotency-Key"], had = key && st.keys[key];
+      if (had && had.body !== init.body) return send({ error: { type: "idempotency_error", message: "Keys can only be used with the same parameters" } }, 400);
+      if (had) return had.done ? send(...had.done) : send({ error: { code: "idempotency_key_in_use", message: "Another request is using this key" } }, 409);
+      const slot = { body: init.body }; if (key) st.keys[key] = slot;
+      await new Promise((r) => setTimeout(r, 60));
+      if (st.refusePortalCreate) { slot.done = [{ error: { message: "Stripe is having trouble" } }, 500]; return send(...slot.done); }
+      const c = st.portalMake(body); slot.done = [JSON.parse(JSON.stringify(c))]; return send(c);
+    }
+    if (path === "/billing_portal/sessions") {
+      const id = st.ignoreChoice ? null : body.get("configuration"), c = id ? st.portals.find((x) => x.id === id) : st.portals.find((x) => x.is_default);
+      if (id && !c) return send({ error: { type: "invalid_request_error", code: "resource_missing", param: "configuration", message: "No such configuration: '" + id + "'" } }, 400);
+      if (id && !c.active) return send({ error: { type: "invalid_request_error", param: "configuration", message: "The configuration " + id + " is not active." } }, 400);
+      if (!c) return send({ error: { message: "No configuration provided and your test mode default configuration has not been created." } }, 400);
+      st.portalOpened.push(c); return send({ url: "https://billing.stripe.test/p/" + body.get("customer"), configuration: c.id });
+    }
     if (path.startsWith("/events/")) { const e = st.events[path.slice(8)]; return e ? send(e) : send({ error: { message: "No such event" } }, 404); }
     if (path === "/subscriptions") return send({ data: Object.values(st.subs).filter((x) => x.customer === u.searchParams.get("customer")) });
     if (path.startsWith("/subscriptions/")) { const x = st.subs[path.slice(15)]; return x ? send(x) : send({ error: { message: "No such subscription" } }, 404); }
     return send({ error: { message: "Unknown route " + path } }, 404);
   };
+  // the settings Stripe would keep for a form like this one, with Stripe's own defaults for what is left out
+  st.portalMake = (body, more) => {
+    const on = (k) => body.get("features[" + k + "][enabled]") === "true", metadata = {}; body.forEach((v, k) => { const m = k.match(/^metadata\[(.+)\]$/); if (m) metadata[m[1]] = v; });
+    const c = { id: "bpc_" + ++st.n, object: "billing_portal.configuration", active: true, is_default: false, livemode: /_live_/.test(process.env.STRIPE_SECRET_KEY || ""), metadata, features: {
+      subscription_cancel: { enabled: on("subscription_cancel"), mode: body.get("features[subscription_cancel][mode]") || "at_period_end", proration_behavior: body.get("features[subscription_cancel][proration_behavior]") || "none" },
+      payment_method_update: { enabled: on("payment_method_update") }, invoice_history: { enabled: on("invoice_history") } }, ...more };
+    st.portals.push(c); return c;
+  };
   const event = (type, object) => { const e = { id: "evt_" + ++st.n, object: "event", type, data: { object } }; st.events[e.id] = e; return e; };
   return {
     state: st,
     // what Stripe does when a member finishes paying: starts the subscription and tells HyMeta
-    pay(sessionId) { const s = st.sessions[sessionId], sub = { id: "sub_" + ++st.n, customer: s.customer, status: "active" }; st.subs[sub.id] = sub; return event("checkout.session.completed", { mode: "subscription", subscription: sub.id, customer: s.customer, client_reference_id: s.client_reference_id }); },
+    pay(sessionId) { const s = st.sessions[sessionId]; if (s.status !== "open") return { object: "event", id: "evt_closed" }; s.status = "complete"; const sub = { id: "sub_" + ++st.n, customer: s.customer, status: "active" }; st.subs[sub.id] = sub; return event("checkout.session.completed", { mode: "subscription", subscription: sub.id, customer: s.customer, client_reference_id: s.client_reference_id }); },
     // what Stripe does when a membership ends
     end(customer) { const sub = Object.values(st.subs).find((x) => x.customer === customer); sub.status = "canceled"; return event("customer.subscription.deleted", { id: sub.id, customer }); },
   };
@@ -130,13 +197,14 @@ function pretendMail() {
 
 // `week` pins the week (see lib/weeks.js). Tests use "after" by default: the first week after the weekly
 // list has run out, when The cozy farmer is free. That stays true however many weekly playpacks are added.
-function start({ port = 0, pretend = false, password, key, accounts, owners, payments, open, mail, week = "after" } = {}) {
+function start({ port = 0, pretend = false, password, key, accounts, owners, payments, open, mail, week = "after", site = "production", selling = true } = {}) {
+  if (selling) process.env.MEMBERSHIP_OPEN = "1"; else delete process.env.MEMBERSHIP_OPEN; // tests sell memberships unless they say not to
   if (week === null) delete process.env.HYMETA_WEEK; else process.env.HYMETA_WEEK = String(week);
   for (const k of ["BREVO_API_KEY", "RESEND_API_KEY", "MAIL_FROM", "MAIL_ADDRESS", "SITE_URL", "MAIL_DAILY_CAP"]) delete process.env[k];
   if (mail) { process.env.BREVO_API_KEY = "pretend-mail-key"; process.env.MAIL_FROM = "hello@hymeta.test"; process.env.MAIL_ADDRESS = "1 Pretend Street, Testville, FL 00000"; }
   if (open) process.env.SITE_OPEN = "1"; else delete process.env.SITE_OPEN;
   if (payments !== undefined) { if (payments) process.env.STRIPE_SECRET_KEY = "sk_test_pretend"; else delete process.env.STRIPE_SECRET_KEY; }
-
+  process.env.VERCEL_ENV = site; // the host says which copy of the site this is
   if (owners !== undefined) { if (owners) process.env.OWNER_EMAILS = owners; else delete process.env.OWNER_EMAILS; }
   if (accounts !== undefined) { if (accounts) process.env.HYMETA_LOCAL_DB = "1"; else delete process.env.HYMETA_LOCAL_DB; }
   if (password !== undefined) { if (password) process.env.SITE_PASSWORD = password; else delete process.env.SITE_PASSWORD; }
@@ -147,9 +215,23 @@ function start({ port = 0, pretend = false, password, key, accounts, owners, pay
   const server = http.createServer(async (req, res) => {
     try {
       const u = new URL(req.url, "http://localhost");
-      const sharedPack = u.pathname.match(/^\/p\/([^/]+)$/); // the host rewrites /p/<playpack> the same way (vercel.json)
-      if (sharedPack) req.url = "/api/app?p=" + encodeURIComponent(decodeURIComponent(sharedPack[1]));
-      const name = u.pathname === "/" || sharedPack ? "app" : (u.pathname.match(/^\/api\/([a-z]+)$/) || [])[1];
+      // The host's headers and rewrites, read from vercel.json so the two can never differ. Like the host,
+      // a file in web/ wins over a rewrite, and a header rule matches the address as it was asked for.
+      for (const h of HOST.headers) if (new RegExp("^" + h.source + "$").test(u.pathname)) h.headers.forEach(({ key, value }) => res.setHeader(key, value));
+      const isFile = (p) => { const f = path.join(root, "web", path.normalize(p)); return f.startsWith(path.join(root, "web") + path.sep) && fs.existsSync(f) && !fs.statSync(f).isDirectory(); };
+      let rewritten = null;
+      if (!isFile(u.pathname)) for (const r of HOST.rewrites) {
+        const m = u.pathname.match(new RegExp("^" + r.source.replace(/[.]/g, "\\.").replace(/:[a-z]+/g, "([^/]+)") + "$"));
+        if (m) {
+          let i = 1; rewritten = r.destination.replace(/:[a-z]+/g, () => encodeURIComponent(decodeURIComponent(m[i++])));
+          break;
+        }
+      }
+      // Like the host, a rewritten request keeps the address the visitor asked for in req.url, with the
+      // rewrite's own ?query added to the visitor's (the host keeps both).
+      let target = u.pathname;
+      if (rewritten) { const to = new URL(rewritten, "http://localhost"); target = to.pathname; u.searchParams.forEach((v, k) => { if (!to.searchParams.has(k)) to.searchParams.append(k, v); }); req.url = u.pathname + to.search; }
+      const name = (target.match(/^\/api\/([a-z]+)$/) || [])[1];
       // the host answers form posts too (mail apps use one for one-click unsubscribe)
       if (name && fs.existsSync(path.join(root, "api", name + ".js"))) {
         if (req.method === "POST") { let raw = ""; for await (const c of req) raw += c; try { req.body = JSON.parse(raw); } catch (e) { req.body = {}; } }
@@ -163,4 +245,4 @@ function start({ port = 0, pretend = false, password, key, accounts, owners, pay
   return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ url: "http://localhost:" + server.address().port + "/", close: () => server.close(), calls, stripe, outbox: post.outbox, mail: post.state })));
 }
 module.exports = { start, pretendCurseForge, pretendMail };
-if (require.main === module) start({ port: +process.env.PORT || 3000 }).then((s) => console.log("HyMeta is running at " + s.url));
+if (require.main === module) start({ port: +process.env.PORT || 3000, selling: process.env.MEMBERSHIP_OPEN === "1" }).then((s) => console.log("HyMeta is running at " + s.url));

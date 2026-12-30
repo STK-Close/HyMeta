@@ -1,6 +1,7 @@
 // Checks password reset, the weekly email and the daily allowance against a throwaway database
 // and a pretend email service. Nothing is really sent.
 // Run: node tests/mail.test.js
+process.env.MEMBERSHIP_OPEN = "1"; // sharing is part of membership (lib/plan.js)
 process.env.HYMETA_LOCAL_DB = "1"; process.env.HYMETA_WEEK = "after"; // the week The cozy farmer is free
 const { pretendMail } = require("../scripts/dev-server");
 const post = pretendMail();

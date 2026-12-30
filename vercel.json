@@ -11,6 +11,34 @@
     {
       "source": "/p/:id",
       "destination": "/api/app?p=:id"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/app"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/app"
+    },
+    {
+      "source": "/terms.html",
+      "destination": "/api/app"
+    },
+    {
+      "source": "/privacy.html",
+      "destination": "/api/app"
+    },
+    {
+      "source": "/rules.html",
+      "destination": "/api/app"
+    },
+    {
+      "source": "/help.html",
+      "destination": "/api/app"
+    },
+    {
+      "source": "/credits.html",
+      "destination": "/api/app"
     }
   ],
   "headers": [
@@ -18,16 +46,21 @@
       "source": "/(.*)",
       "headers": [
         {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        },
-        {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
         },
         {
           "key": "Referrer-Policy",
           "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/((?!$|p/[^/]+$|robots\\.txt$|sitemap\\.xml$|terms\\.html$|privacy\\.html$|rules\\.html$|help\\.html$|credits\\.html$).*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }

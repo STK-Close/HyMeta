@@ -3,6 +3,7 @@
 const { guard, json } = require("../lib/gate");
 const db = require("../lib/db");
 const accounts = require("../lib/accounts");
+const { selling } = require("../lib/plan");
 const community = require("../lib/community"), broken = require("../lib/broken");
 
 // A note to the owner: a playpack is waiting for review (at most one an hour), or a mod has just been benched.
@@ -29,9 +30,10 @@ module.exports = async (req, res) => {
     const user = await accounts.currentUser(req);
     if (!user) return json(res, 401, { error: "signedout", message: "Sign in first." });
     const owner = await accounts.isOwner(user);
-    if (req.method === "GET") return json(res, 200, { enabled: true, ...(await community.view(user)), broken: await broken.mine(user), ...(owner ? { queue: { ...(await community.queue()), broken: await broken.queue() } } : {}) });
+    if (req.method === "GET") return json(res, 200, { enabled: true, ...(await community.view(user)), ...(selling() ? {} : { packs: [] }), broken: await broken.mine(user), ...(owner ? { queue: { ...(await community.queue()), broken: await broken.queue() } } : {}) });
     if (req.method !== "POST" || !/application\/json/i.test(String(req.headers["content-type"] || ""))) return json(res, 405, { error: "method" });
     const body = req.body && typeof req.body === "object" ? req.body : {};
+    if (body.op === "submit" && !selling()) return json(res, 403, { error: "paused", message: "Building your own playpack is coming soon." });
     if (body.op === "submit") {
       const id = await community.submit(user, body);
       await tellOwner(req).catch((e) => console.error("review note not sent", e && e.message)); // never blocks the member

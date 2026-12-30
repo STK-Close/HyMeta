@@ -4,18 +4,36 @@ The site is private until `SITE_OPEN` is set to `1` in the host's settings. Sett
 password away: strangers see the front door, tap "Come in", and are in. Tick these off first.
 
 ## Only Jade can do these
-- [ ] Finish Stripe's business questions and replace the test key with the live key (`sk_live_...`) in `STRIPE_SECRET_KEY`.
+- [x] Finish Stripe's business questions and put the live key in `STRIPE_SECRET_KEY`. Done 2026-12-24: a restricted live
+      key is in place, and checkout was tested without a charge.
 - [ ] In Stripe, set the statement descriptor to **LUMINA ART HOUSE** and the shortened descriptor to **LUMINA**. Stripe insists the main one resembles the business name. HyMeta adds its own name to each charge, so statements should read along the lines of "LUMINA* HYMETA". Check a real statement after the first live payment.
-- [ ] A lawyer reads the privacy policy, the terms, the community rules and the 13-and-up rule.
-- [ ] An accountant says where sales tax applies to memberships. Stripe Tax can then be switched on.
-- [ ] A support email address, added to the Help and contact page.
-- [ ] Connect an email service so password reset and the weekly email switch on (see "Email" below).
+- [x] Legal review of the privacy policy, the terms, the community rules and the 13-and-up rule. Closed 2026-12-13 by the
+      owner's decision. This was not a review by a paid lawyer.
+- [x] Sales tax on memberships. Decided 2026-12-24: no tax registrations for now; Stripe Tax alerts are on, so Stripe
+      emails if any state comes close to needing tax.
+- [x] A support email address, added to the Help and contact page (done 2026-12-23: hello@luminaarthouse.com).
+- [x] Connect an email service so password reset and the weekly email switch on (see "Email" below). Done 2026-12-24:
+      Brevo is connected and a password reset email was tested.
+- [x] Stripe customer portal: nothing to set. HyMeta makes and uses its own settings (cancelling at the end of the paid
+      period, no refund for unused time) and ignores any others saved in Stripe. The key needs Customer portal: Write.
+- [ ] In Vercel, under Settings, Environment Variables, confirm that access to system environment variables is switched on.
+      Without it nobody can start a membership, on purpose, because HyMeta cannot tell the real site from a preview.
+- [ ] In Vercel, confirm that previews hold neither the live Stripe key (`STRIPE_SECRET_KEY`) nor the production database
+      address (`DATABASE_URL`, `POSTGRES_URL`, or either with a prefix). Both belong to Production only.
+- [ ] In Vercel, confirm that `BREVO_API_KEY` is set for Production. If it is missing, password reset and the weekly email stop.
 - [ ] Check Perplexity's terms allow commercial use of the eight original pictures. The four newer ones were made with fal, which allows it.
 - [x] Check Hypixel Studios' rules for fan sites (done 2026-12-23, see docs/rights-check-2026-12-23.md). The "Hy" name goes to the trademark lawyer.
 
+## Opening free (decided 2026-12-30)
+- HyMeta opens on January 13 as a free site. One playpack a week is open, the others can be read about, and saving and
+  building say "Coming soon". Nothing can be bought.
+- One switch controls it: `MEMBERSHIP_OPEN` in the host's settings (`lib/plan.js`). It is off unless it is set to 1. Leave it
+  unset until CurseForge agrees in writing. `tests/free-launch.test.js` proves a Stripe key alone sells nothing.
+- The membership settings above matter only once that switch is on.
+
 ## Waiting on CurseForge
 - [ ] Their written answer on a paid site, on storing mod details, and on not being treated as a competitor.
-      Opening with live recipes is possible without it. Keeping each week's playpacks as an archive is not.
+      So far the yes was spoken only (noted 2026-12-13). Written confirmation was asked for on 2026-12-24.
 - [ ] Opening to the public means many more requests to CurseForge with one key. Ask them about usage limits.
 
 ## Claude can build these
@@ -29,14 +47,19 @@ password away: strangers see the front door, tap "Come in", and are in. Tick the
 - [x] The weekly run: every Thursday a scheduled session writes next Monday's playpack from the players' vote
       and the newest mods, with new art (`docs/weekly-run.md`). The twelve written in advance are now the reserve.
 - [ ] A record of exactly which mods were in each past week (needs CurseForge's answer).
-- [ ] Decide whether search engines may list the site. It is hidden from them today, even when open.
+- [x] Decide whether search engines may list the site. Decided 2026-12-24 (errand H11, the owner's decision): yes, once
+      the site is open. Built: with `SITE_OPEN` on, the front door, the legal pages and the shared-playpack pages may be
+      listed, and `/sitemap.xml` lists them. The app itself, the email pages and everything under `/api/` (sign-in,
+      accounts, password reset, unsubscribe, billing) stay unlisted. AI crawlers are blocked by name in `robots.txt`
+      either way (`lib/robots.js`). While the site is private nothing changes: every page says noindex and there is no sitemap.
 - [x] A way to be told when a playpack is waiting for review: an email to the owner, at most one an hour (needs the email service).
 
 ## Pages anyone can see, even while the site is private
 - The front door (`/`), the legal pages, and one page per playpack for shared links (`/p/<playpack>`).
 - A shared-link page shows only HyMeta's own picture and words for that playpack, so link previews work in
   Discord and Messages. It never shows mods, and never a playpack before its week.
-- All of them tell search engines not to list them.
+- While the site is private, all of them tell search engines not to list them. Once it is open, search engines may
+  list them (see the search-engine decision above); AI crawlers stay blocked.
 
 ## Email
 Off until these are added under Settings, Environment Variables in Vercel, followed by a redeploy.
